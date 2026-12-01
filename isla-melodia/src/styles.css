@@ -104,6 +104,14 @@ textarea { min-height: 72px; font-size: .8rem; font-family: ui-monospace, monosp
 .avb { width: 48px; height: 48px; font-size: 1.6rem; border-radius: 12px; border: 2px solid var(--line); background: var(--surface-2); }
 .avb.on { border-color: var(--coral); background: color-mix(in srgb, var(--coral) 18%, var(--surface)); transform: scale(1.08); }
 
+.dob { display: grid; grid-template-columns: 1fr 1.6fr 1.2fr; gap: 8px; }
+.course-box { background: var(--surface-2); border: 2px dashed var(--sea); border-radius: 14px; padding: 12px; display: flex; flex-direction: column; gap: 8px; margin-top: 6px; }
+.adj { display: flex; align-items: center; gap: 12px; }
+.adj .btn { width: 44px; height: 44px; padding: 0; font-size: 1.3rem; }
+.setup { position: relative; }
+.celebrate { gap: 18px; }
+.cake { font-size: 5.5rem; animation: hop 1s ease-in-out infinite; }
+
 /* ---------- barra superior y navegación ---------- */
 .top { position: sticky; top: env(safe-area-inset-top, 0px); z-index: 5; display: flex; align-items: center; justify-content: space-between; gap: 10px;
   padding: 10px 0; background: var(--bg); }

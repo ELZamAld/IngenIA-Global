@@ -60,6 +60,7 @@ const ITEMS = [
   ['🐼', 'Panda', 18, 'animal'], ['🦒', 'Jirafa', 18, 'animal'], ['🐘', 'Elefante', 20, 'animal'],
   ['🦄', 'Unicornio', 45, 'animal'],
   ['🦉', 'Búho', 0, 'animal', 1], ['🐸', 'Rana', 0, 'animal', 1], ['🦋', 'Mariposa', 0, 'animal', 1],
+  ['🎂', 'Tarta de cumpleaños', 0, 'deco', 1],
   ['🎷', 'Saxofón', 6, 'music'], ['🥁', 'Tambor', 8, 'music'], ['🎸', 'Guitarra', 10, 'music'],
   ['🎺', 'Trompeta', 12, 'music'], ['🎻', 'Violín', 12, 'music'], ['🎹', 'Piano', 14, 'music'],
   ['🔊', 'Altavoz', 16, 'music'], ['🎤', 'Micrófono', 18, 'music'], ['✨', 'Luces mágicas', 25, 'music'],

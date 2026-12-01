@@ -1,6 +1,6 @@
 # Isla Melodía
 
-Juego educativo para el móvil, pensado para 3.º y 5.º de Primaria en un colegio bilingüe de España.
+Juego educativo para el móvil (de 3.º a 6.º de Primaria), pensado para un colegio bilingüe de España.
 
 El Gato Silencio se ha llevado la música de la isla. Cada misterio es un cofre con candados: cada candado se abre respondiendo bien una pregunta. Con las notas ♪ que ganan, las niñas construyen su isla, y los instrumentos que colocan suenan en la fiesta mientras los animales bailan.
 
@@ -8,11 +8,13 @@ El Gato Silencio se ha llevado la música de la isla. Cada misterio es un cofre 
 
 - **5 zonas y 50 casos**: Matemáticas, Lengua, English, Science (en inglés, como en el cole) y el Gran Escenario (de todo).
 - **Matemáticas generadas**: nunca se repiten. División con «:», euros, romanos, fracciones, decimales, porcentajes…
-- **Se adapta al curso** de cada jugadora y sube la dificultad a partir del caso 6.
+- **Sabe el curso solo**: al abrirla por primera vez pregunta el nombre y la fecha de nacimiento. Calcula el curso con el sistema español (por año de nacimiento, cambia en septiembre), permite ajustarlo y lo sube cada septiembre. La dificultad también sube a partir del caso 6.
+- **Cumpleaños**: ese día felicita, toca «Cumpleaños feliz» y regala una tarta para la isla.
+- **Un perfil por móvil**: si solo hay uno, entra directo. Desde la zona de padres se pueden añadir más.
 - **Repaso del búho**: lo que fallan vuelve 1, 3 y 7 días después (repaso espaciado).
 - **Voz en inglés británico** (🔊) y preguntas de *listening*.
 - **Juego de baile** (copiar la secuencia), con un tope de notas por día.
-- **Zona de papá con PIN**: progreso por materia, temas para reforzar, límite de minutos al día, copia de seguridad.
+- **Zona de padres con PIN**: progreso por materia, temas para reforzar, límite de minutos al día, copia de seguridad.
 - **Funciona sin internet** una vez instalada (PWA).
 
 ## Estructura

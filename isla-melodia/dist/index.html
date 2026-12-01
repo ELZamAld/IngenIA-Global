@@ -125,6 +125,14 @@ textarea { min-height: 72px; font-size: .8rem; font-family: ui-monospace, monosp
 .avb { width: 48px; height: 48px; font-size: 1.6rem; border-radius: 12px; border: 2px solid var(--line); background: var(--surface-2); }
 .avb.on { border-color: var(--coral); background: color-mix(in srgb, var(--coral) 18%, var(--surface)); transform: scale(1.08); }
 
+.dob { display: grid; grid-template-columns: 1fr 1.6fr 1.2fr; gap: 8px; }
+.course-box { background: var(--surface-2); border: 2px dashed var(--sea); border-radius: 14px; padding: 12px; display: flex; flex-direction: column; gap: 8px; margin-top: 6px; }
+.adj { display: flex; align-items: center; gap: 12px; }
+.adj .btn { width: 44px; height: 44px; padding: 0; font-size: 1.3rem; }
+.setup { position: relative; }
+.celebrate { gap: 18px; }
+.cake { font-size: 5.5rem; animation: hop 1s ease-in-out infinite; }
+
 /* ---------- barra superior y navegación ---------- */
 .top { position: sticky; top: env(safe-area-inset-top, 0px); z-index: 5; display: flex; align-items: center; justify-content: space-between; gap: 10px;
   padding: 10px 0; background: var(--bg); }
@@ -412,6 +420,7 @@ const ITEMS = [
   ['🐼', 'Panda', 18, 'animal'], ['🦒', 'Jirafa', 18, 'animal'], ['🐘', 'Elefante', 20, 'animal'],
   ['🦄', 'Unicornio', 45, 'animal'],
   ['🦉', 'Búho', 0, 'animal', 1], ['🐸', 'Rana', 0, 'animal', 1], ['🦋', 'Mariposa', 0, 'animal', 1],
+  ['🎂', 'Tarta de cumpleaños', 0, 'deco', 1],
   ['🎷', 'Saxofón', 6, 'music'], ['🥁', 'Tambor', 8, 'music'], ['🎸', 'Guitarra', 10, 'music'],
   ['🎺', 'Trompeta', 12, 'music'], ['🎻', 'Violín', 12, 'music'], ['🎹', 'Piano', 14, 'music'],
   ['🔊', 'Altavoz', 16, 'music'], ['🎤', 'Micrófono', 18, 'music'], ['✨', 'Luces mágicas', 25, 'music'],
@@ -1027,8 +1036,39 @@ const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': 
 const dayStr = (d = new Date()) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
 const yesterday = () => { const d = new Date(); d.setDate(d.getDate() - 1); return dayStr(d); };
 
-function newProfile(name, grade, avatar) {
-  return fixProfile({ id: 'p' + Math.random().toString(36).slice(2, 9), name, grade, avatar, notes: 15 });
+function newProfile(name, birth, adj, avatar) {
+  const p = fixProfile({ id: 'p' + Math.random().toString(36).slice(2, 9), name, birth, adj, avatar, notes: 15 });
+  syncGrade(p); p.lastCourse = p.course; p.bdayYear = isBirthday(p) ? new Date().getFullYear() : null;
+  return p;
+}
+
+/* ---------- Curso según la fecha de nacimiento (sistema español) ----------
+   En España el curso depende del AÑO de nacimiento y cambia cada septiembre:
+   1.º de Primaria empieza en septiembre del año en que se cumplen 6.
+   «adj» guarda el ajuste manual (repetir, adelantar, otro sistema educativo). */
+const MONTHS = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'];
+const schoolYear = (d = new Date()) => (d.getMonth() >= 8 ? d.getFullYear() : d.getFullYear() - 1);
+const baseCourse = birth => schoolYear() - Number(birth.slice(0, 4)) - 5;
+const courseOf = p => (p.birth ? baseCourse(p.birth) + (p.adj || 0) : (p.grade || 3));
+const courseName = c => (c <= 0 ? 'Educación Infantil' : c <= 6 ? `${c}.º de Primaria` : c <= 10 ? `${c - 6}.º de la ESO` : 'Bachillerato');
+function syncGrade(p) { const c = courseOf(p); p.course = c; p.grade = Math.max(3, Math.min(6, c)); return c; }
+function ageOf(p) {
+  if (!p.birth) return null;
+  const [y, m, d] = p.birth.split('-').map(Number), now = new Date();
+  return now.getFullYear() - y - ((now.getMonth() + 1 < m || (now.getMonth() + 1 === m && now.getDate() < d)) ? 1 : 0);
+}
+function isBirthday(p) {
+  if (!p.birth) return false;
+  const [, m, d] = p.birth.split('-').map(Number), now = new Date();
+  return now.getMonth() + 1 === m && now.getDate() === d;
+}
+/* Lo que hay que celebrar al entrar: cumpleaños y paso de curso en septiembre */
+function celebrationFor(p) {
+  syncGrade(p);
+  if (isBirthday(p) && p.bdayYear !== new Date().getFullYear()) return 'bday';
+  if (p.lastCourse != null && p.course > p.lastCourse) return 'course';
+  if (p.lastCourse == null || p.course < p.lastCourse) { p.lastCourse = p.course; save(); }
+  return null;
 }
 function fixProfile(p) {
   p.cases ||= {}; p.inv ||= {}; p.stats ||= {}; p.review ||= []; p.seen ||= {};
@@ -1038,9 +1078,15 @@ function fixProfile(p) {
   return p;
 }
 
-let V = { name: S.profiles.length ? 'profiles' : 'setup' };
+let V = { name: 'setup' };
 let C = null; // partida (caso) en curso
-let SETUP = [{ name: '', grade: 3, avatar: '🦩' }, { name: '', grade: 5, avatar: '🐬' }];
+let SETUP = blankSetup();
+function blankSetup(pid) {
+  const p = pid && S.profiles.find(x => x.id === pid);
+  const [y, m, d] = p && p.birth ? p.birth.split('-') : ['', '', ''];
+  return { pid: pid || null, name: p ? p.name : '', y, m: m ? String(+m) : '', d: d ? String(+d) : '', adj: p ? (p.adj || 0) : 0, adjOpen: !!(p && p.adj), avatar: p ? p.avatar : pick(AVATARS) };
+}
+const setupBirth = () => (SETUP.y && SETUP.m && SETUP.d ? `${SETUP.y}-${String(SETUP.m).padStart(2, '0')}-${String(SETUP.d).padStart(2, '0')}` : null);
 
 /* ============================================================
    Sonido: efectos, voz y la música de la fiesta
@@ -1293,7 +1339,7 @@ function overLimit() {
 
 function topbar(p) {
   return `<header class="top">
-    <button class="who" data-a="go" data-v="profiles" aria-label="Cambiar de jugadora"><span class="av">${p.avatar}</span><span class="nm">${esc(p.name)}</span></button>
+    <button class="who" data-a="go" data-v="profiles" aria-label="Cambiar de perfil"><span class="av">${p.avatar}</span><span class="nm">${esc(p.name)}</span></button>
     <div class="pills">${p.streak.n > 1 && p.streak.last === dayStr() ? `<span class="pill" title="Días seguidos jugando">☀️ ${p.streak.n} días</span>` : ''}
     <span class="pill notes" title="Notas musicales para gastar en tu isla">♪ <b>${p.notes}</b></span></div>
   </header>`;
@@ -1304,19 +1350,52 @@ function nav(cur) {
 }
 
 function vSetup() {
+  const st = SETUP, birth = setupBirth(), editing = !!st.pid, others = S.profiles.length > (editing ? 1 : 0);
+  const years = []; for (let y = new Date().getFullYear() - 4; y >= new Date().getFullYear() - 14; y--) years.push(y);
+  const dim = st.y && st.m ? new Date(+st.y, +st.m, 0).getDate() : 31;
+  const course = birth ? baseCourse(birth) + st.adj : null;
   return `<main class="screen setup">
+    ${others ? `<button class="back abs" data-a="go" data-v="profiles" aria-label="Volver">‹</button>` : ''}
     <div class="logo"><div class="isle-mark" aria-hidden="true">🏝️</div><h1>Isla Melodía</h1>
-    <p class="sub">El Gato Silencio se ha llevado la música de la isla. ¿Quién va a ayudar a recuperarla?</p></div>
-    ${SETUP.map((s, i) => `<section class="card setup-card">
-      <label for="setup-name-${i}">Nombre de la jugadora ${i + 1}</label>
-      <input id="setup-name-${i}" data-setup="${i}" data-f="name" value="${esc(s.name)}" placeholder="Por ejemplo: Sofía" maxlength="14" autocomplete="off">
-      <label for="setup-grade-${i}">Curso</label>
-      <select id="setup-grade-${i}" data-setup="${i}" data-f="grade">${[3, 4, 5, 6].map(g => `<option value="${g}" ${s.grade === g ? 'selected' : ''}>${g}.º de Primaria</option>`).join('')}</select>
+    <p class="sub">${editing ? 'Completa tus datos para que el juego sepa tu curso.' : 'El Gato Silencio se ha llevado la música de la isla. ¿Nos ayudas a recuperarla?'}</p></div>
+    <section class="card setup-card">
+      <label for="setup-name">¿Cómo te llamas?</label>
+      <input id="setup-name" data-setup="name" value="${esc(st.name)}" placeholder="Escribe tu nombre" maxlength="14" autocomplete="off">
+      <span class="lbl" id="birth-lbl">¿Cuándo naciste?</span>
+      <div class="dob" role="group" aria-labelledby="birth-lbl">
+        <select id="setup-d" data-setup="d" aria-label="Día"><option value="">Día</option>${Array.from({ length: dim }, (_, k) => k + 1).map(d => `<option value="${d}" ${+st.d === d ? 'selected' : ''}>${d}</option>`).join('')}</select>
+        <select id="setup-m" data-setup="m" aria-label="Mes"><option value="">Mes</option>${MONTHS.map((m, k) => `<option value="${k + 1}" ${+st.m === k + 1 ? 'selected' : ''}>${m}</option>`).join('')}</select>
+        <select id="setup-y" data-setup="y" aria-label="Año"><option value="">Año</option>${years.map(y => `<option value="${y}" ${+st.y === y ? 'selected' : ''}>${y}</option>`).join('')}</select>
+      </div>
+      ${course != null ? `<div class="course-box">
+        <p>Este curso estás en <b>${courseName(course)}</b>${st.adj ? '' : ' (por tu año de nacimiento)'}.</p>
+        ${st.adjOpen ? `<div class="adj"><button class="btn small" data-a="setupAdj" data-v="-1" aria-label="Un curso menos">−</button><b>${courseName(course)}</b><button class="btn small" data-a="setupAdj" data-v="1" aria-label="Un curso más">+</button></div>
+          <p class="fine">Cada septiembre el juego te subirá de curso automáticamente.</p>`
+        : `<button class="link" data-a="setupAdjOpen">¿No es tu curso? Cámbialo aquí</button>`}
+      </div>` : ''}
       <span class="lbl">Elige tu animal</span>
-      <div class="avs">${AVATARS.map(a => `<button class="avb ${s.avatar === a ? 'on' : ''}" data-a="setupAv" data-v="${i}|${a}" aria-label="Elegir ${a}">${a}</button>`).join('')}</div>
-    </section>`).join('')}
-    <button class="btn big primary" data-a="setupDone">¡A la isla! 🏝️</button>
-    <p class="fine">Todo se guarda en este móvil. No hace falta crear cuentas ni dar correos.</p>
+      <div class="avs">${AVATARS.map(a => `<button class="avb ${st.avatar === a ? 'on' : ''}" data-a="setupAv" data-v="${a}" aria-label="Elegir ${a}">${a}</button>`).join('')}</div>
+    </section>
+    <button class="btn big primary" data-a="setupDone">${editing ? 'Guardar' : '¡A la isla! 🏝️'}</button>
+    <p class="fine center">Todo se guarda solo en este móvil. No hace falta crear cuentas ni dar correos.</p>
+  </main>`;
+}
+
+function vCelebrate(p) {
+  if (V.kind === 'bday') return `<main class="screen center celebrate">
+    <div class="cake" aria-hidden="true">🎂</div>
+    <h2>¡Feliz cumpleaños, ${esc(p.name)}!</h2>
+    <p class="sub">Hoy cumples ${ageOf(p)} años. Todos los animales de la isla te han preparado una fiesta.</p>
+    <div class="gift"><span aria-hidden="true">🎂</span><div><b>Regalo: una tarta para tu isla y 20 notas ♪</b><br>Ya están en tu mochila.</div></div>
+    <button class="btn big" data-a="bdaySong">🎵 Tocar «Cumpleaños feliz»</button>
+    <button class="btn big primary" data-a="celebrateDone">¡Gracias!</button>
+  </main>`;
+  return `<main class="screen center celebrate">
+    <div class="cake" aria-hidden="true">🎒</div>
+    <h2>¡Nuevo curso, ${esc(p.name)}!</h2>
+    <p class="sub">Ahora estás en <b>${courseName(p.course)}</b>. Los misterios tendrán preguntas un poco más difíciles. ¡Tú puedes!</p>
+    <div class="gift"><span aria-hidden="true">✨</span><div><b>Regalo de vuelta al cole: 15 notas ♪</b></div></div>
+    <button class="btn big primary" data-a="celebrateDone">¡Vamos!</button>
   </main>`;
 }
 
@@ -1325,8 +1404,8 @@ function vProfiles() {
     <div class="logo"><div class="isle-mark" aria-hidden="true">🏝️</div><h1>Isla Melodía</h1><p class="sub">¿Quién juega hoy?</p></div>
     <div class="plist">${S.profiles.map(p => `<button class="pcard" data-a="choose" data-v="${p.id}">
       <span class="pav">${p.avatar}</span><span class="pinfo"><span class="pname">${esc(p.name)}</span>
-      <span class="pmeta">${p.grade}.º de Primaria · ♪ ${p.notes} · ${totalSolved(p) + solvedIn(p, 'stage')} casos</span></span><span class="go-arrow" aria-hidden="true">›</span></button>`).join('')}</div>
-    <button class="btn ghost" data-a="go" data-v="parent">🔒 Zona de papá</button>
+      <span class="pmeta">${courseName(courseOf(p))} · ♪ ${p.notes} · ${totalSolved(p) + solvedIn(p, 'stage')} casos</span></span><span class="go-arrow" aria-hidden="true">›</span></button>`).join('')}</div>
+    <button class="btn ghost" data-a="go" data-v="parent">🔒 Zona de padres</button>
   </main>`;
 }
 
@@ -1413,7 +1492,7 @@ function vCase(p) {
       <div class="stars" aria-label="${r.stars} estrellas">${'★'.repeat(r.stars)}<span>${'☆'.repeat(3 - r.stars)}</span></div>
       <p class="gain">+${r.gain} notas ♪</p>
       ${r.gift ? `<div class="gift"><span aria-hidden="true">${r.gift}</span><div><b>¡Has rescatado a un nuevo amigo: ${ITEM[r.gift].n}!</b><br>Está en tu mochila. Colócalo en tu isla.</div></div>` : ''}
-      ${C.mistakes ? `<p class="fine">Las preguntas que fallaste volverán en el Repaso del búho.</p>` : '<p class="fine">¡Sin ningún fallo! Eres una detective de primera.</p>'}
+      ${C.mistakes ? `<p class="fine">Las preguntas que fallaste volverán en el Repaso del búho.</p>` : '<p class="fine">¡Sin ningún fallo! Detective de primera.</p>'}
       <div class="row">${nextOpen ? `<button class="btn big primary" data-a="case" data-v="${C.idx + 1}" data-z="${C.zone}">Siguiente caso</button>` : ''}
       <button class="btn big ${nextOpen ? '' : 'primary'}" data-a="go" data-v="island">Ir a mi isla 🏝️</button>
       <button class="btn ghost" data-a="go" data-v="${C.zone === 'review' ? 'map' : 'zone'}" ${C.zone !== 'review' ? `data-z="${C.zone}"` : ''}>Volver</button></div></div></main>`;
@@ -1548,22 +1627,22 @@ function vRest(p) {
     <div class="rest-moon" aria-hidden="true">🌙</div>
     <h2>¡Hora de descansar, ${esc(p?.name || '')}!</h2>
     <p class="sub">Hoy has jugado ${min} minutos. Tus animales se van a dormir y te esperan mañana con más misterios.</p>
-    <button class="btn big" data-a="go" data-v="profiles">Cambiar de jugadora</button>
-    <button class="btn ghost" data-a="go" data-v="parent">🔒 Zona de papá</button>
+    ${S.profiles.length > 1 ? '<button class="btn big" data-a="go" data-v="profiles">Cambiar de perfil</button>' : ''}
+    <button class="btn ghost" data-a="go" data-v="parent">🔒 Zona de padres</button>
   </main>`;
 }
 
-/* ---------- Zona de papá ---------- */
+/* ---------- Zona de padres ---------- */
 function vParent() {
   const st = V.stage || (S.pin ? 'enter' : 'create');
   if (st !== 'panel') {
     const title = st === 'create' ? 'Crea un PIN de 4 cifras' : 'Escribe el PIN';
     return `<main class="screen center">
       <button class="back abs" data-a="go" data-v="${S.profiles.length ? 'profiles' : 'setup'}" aria-label="Volver">‹</button>
-      <div class="isle-mark small" aria-hidden="true">🔒</div><h2>Zona de papá</h2><p class="sub">${title}</p>
+      <div class="isle-mark small" aria-hidden="true">🔒</div><h2>Zona de padres</h2><p class="sub">${title}</p>
       <div class="pindots ${V.bad ? 'shake' : ''}" aria-label="${(V.pin || '').length} de 4 cifras">${[0, 1, 2, 3].map(i => `<i class="${(V.pin || '').length > i ? 'on' : ''}"></i>`).join('')}</div>
       <div class="keypad pin">${[1, 2, 3, 4, 5, 6, 7, 8, 9].map(n => `<button data-a="pin" data-v="${n}">${n}</button>`).join('')}<span></span><button data-a="pin" data-v="0">0</button><button data-a="pin" data-v="del" aria-label="Borrar">⌫</button></div>
-      ${st === 'create' ? '<p class="fine">Este PIN protege los ajustes y el progreso. Las niñas no lo necesitan para jugar.</p>' : ''}
+      ${st === 'create' ? '<p class="fine">Este PIN protege los ajustes y el progreso. No hace falta para jugar.</p>' : ''}
     </main>`;
   }
   const profCard = p => {
@@ -1578,33 +1657,35 @@ function vParent() {
     const mins = p.time.day === dayStr() ? Math.round(p.time.ms / 60000) : 0;
     const conf = V.confirm;
     return `<section class="card pcard-parent">
-      <div class="pp-head"><span class="pav">${p.avatar}</span><div><h3>${esc(p.name)}</h3><span class="fine">${p.grade}.º · ${totalSolved(p) + solvedIn(p, 'stage')}/50 casos · ♪ ${p.notes} · hoy ${mins} min · ${dueReviews(p).length} en repaso</span></div></div>
+      <div class="pp-head"><span class="pav">${p.avatar}</span><div><h3>${esc(p.name)}</h3><span class="fine">${courseName(courseOf(p))}${p.birth ? ` · ${ageOf(p)} años` : ''} · ${totalSolved(p) + solvedIn(p, 'stage')}/50 casos · ♪ ${p.notes} · hoy ${mins} min · ${dueReviews(p).length} en repaso</span></div></div>
       ${subj}
       <h4>Temas para reforzar</h4>
       ${w.length ? `<ul class="weak">${w.map(x => `<li><span>${SUBJECTS[x.z].icon} ${esc(TOPIC_NAMES[x.t] || cap(x.t))}</span><b>${x.pct} %</b><small>${x.n} resp.</small></li>`).join('')}</ul>` : '<p class="fine">Aún no hay suficientes respuestas (o todo va de maravilla).</p>'}
       <details><summary>Ajustes de ${esc(p.name)}</summary>
         <label for="pf-name-${p.id}">Nombre</label><input id="pf-name-${p.id}" data-pf="name" data-id="${p.id}" value="${esc(p.name)}" maxlength="14">
-        <label for="pf-grade-${p.id}">Curso</label><select id="pf-grade-${p.id}" data-pf="grade" data-id="${p.id}">${[3, 4, 5, 6].map(g => `<option value="${g}" ${p.grade === g ? 'selected' : ''}>${g}.º de Primaria</option>`).join('')}</select>
+        <label for="pf-birth-${p.id}">Fecha de nacimiento</label><input type="date" id="pf-birth-${p.id}" data-pf="birth" data-id="${p.id}" value="${esc(p.birth || '')}">
+        <span class="lbl">Curso</span><div class="adj"><button class="btn small" data-a="pfAdj" data-v="${p.id}|-1" aria-label="Un curso menos">−</button><b>${courseName(courseOf(p))}</b><button class="btn small" data-a="pfAdj" data-v="${p.id}|1" aria-label="Un curso más">+</button></div>
+        <p class="fine">${p.birth ? (p.adj ? `Ajustado ${p.adj > 0 ? '+' : ''}${p.adj} respecto a su año de nacimiento.` : 'Calculado por su año de nacimiento.') : 'Sin fecha de nacimiento.'} Sube solo cada septiembre.</p>
         <span class="lbl">Animal</span><div class="avs">${AVATARS.map(a => `<button class="avb ${p.avatar === a ? 'on' : ''}" data-a="pfAv" data-v="${p.id}|${a}">${a}</button>`).join('')}</div>
         <div class="row wrap">
           <button class="btn small" data-a="gift10" data-v="${p.id}">🎁 Regalar 10 notas</button>
           <button class="btn small" data-a="more15" data-v="${p.id}">⏱ +15 min hoy</button>
           ${conf === 'reset:' + p.id ? `<button class="btn small danger" data-a="doReset" data-v="${p.id}">Sí, borrar su progreso</button><button class="btn ghost small" data-a="noConfirm">No</button>` : `<button class="btn ghost small" data-a="confirm" data-v="reset:${p.id}">Reiniciar progreso</button>`}
-          ${conf === 'del:' + p.id ? `<button class="btn small danger" data-a="doDel" data-v="${p.id}">Sí, eliminar a ${esc(p.name)}</button><button class="btn ghost small" data-a="noConfirm">No</button>` : `<button class="btn ghost small" data-a="confirm" data-v="del:${p.id}">Eliminar jugadora</button>`}
+          ${conf === 'del:' + p.id ? `<button class="btn small danger" data-a="doDel" data-v="${p.id}">Sí, eliminar a ${esc(p.name)}</button><button class="btn ghost small" data-a="noConfirm">No</button>` : `<button class="btn ghost small" data-a="confirm" data-v="del:${p.id}">Eliminar perfil</button>`}
         </div>
       </details>
     </section>`;
   };
   return `<main class="screen">
-    <div class="zhead"><button class="back" data-a="go" data-v="profiles" aria-label="Salir">‹</button><span class="zi" aria-hidden="true">🔒</span><div><h2>Zona de papá</h2><p>Progreso y ajustes</p></div></div>
+    <div class="zhead"><button class="back" data-a="go" data-v="profiles" aria-label="Salir">‹</button><span class="zi" aria-hidden="true">🔒</span><div><h2>Zona de padres</h2><p>Progreso y ajustes</p></div></div>
     ${S.profiles.map(profCard).join('')}
     <section class="card">
       <h3>Ajustes generales</h3>
-      <label for="set-limit">Tiempo máximo de juego al día (por jugadora)</label>
+      <label for="set-limit">Tiempo máximo de juego al día (por perfil)</label>
       <select id="set-limit" data-set="limit">${[0, 20, 30, 45, 60, 90].map(m => `<option value="${m}" ${S.limit === m ? 'selected' : ''}>${m ? m + ' minutos' : 'Sin límite'}</option>`).join('')}</select>
       <label class="check"><input type="checkbox" id="set-sound" data-set="sound" ${S.sound ? 'checked' : ''}> Efectos de sonido</label>
       <div class="row wrap">
-        ${S.profiles.length < 4 ? '<button class="btn small" data-a="addProfile">➕ Añadir jugadora</button>' : ''}
+        ${S.profiles.length < 4 ? '<button class="btn small" data-a="addProfile">➕ Añadir otro perfil</button>' : ''}
         <button class="btn ghost small" data-a="changePin">Cambiar PIN</button>
       </div>
     </section>
@@ -1628,6 +1709,7 @@ function render() {
     case 'profiles': h = vProfiles(); break;
     case 'parent': h = vParent(); break;
     case 'rest': h = vRest(p); break;
+    case 'celebrate': h = vCelebrate(p); break;
     case 'case': h = topbar(p) + vCase(p); break;
     case 'map': h = topbar(p) + vMap(p) + nav('map'); break;
     case 'zone': h = topbar(p) + vZone(p) + nav('map'); break;
@@ -1653,13 +1735,32 @@ function toast(msg) {
    Acciones
    ============================================================ */
 const ACT = {
-  go(v, b) { if (v === 'zone' && b.dataset.z) { go('zone', { zone: b.dataset.z }); return; } if (v === 'profiles') S.active = null, save(); go(v); },
-  setupAv(v) { const [i, a] = v.split('|'); SETUP[+i].avatar = a; render(); },
+  go(v, b) { if (v === 'zone' && b.dataset.z) { go('zone', { zone: b.dataset.z }); return; } if (v === 'profiles') { S.active = null; save(); } go(v); },
+  setupAv(v) { SETUP.avatar = v; render(); },
+  setupAdjOpen() { SETUP.adjOpen = true; render(); },
+  setupAdj(v) { const b = setupBirth(); if (!b) return; const c = baseCourse(b) + SETUP.adj + (+v); if (c < 1 || c > 10) return; SETUP.adj += +v; render(); },
   setupDone() {
-    SETUP.forEach((s, i) => { const n = s.name.trim() || `Jugadora ${i + 1}`; S.profiles.push(newProfile(n, s.grade, s.avatar)); });
-    save(); go('profiles'); toast('¡Listo! Elige quién juega primero.');
+    const name = SETUP.name.trim(), birth = setupBirth();
+    if (!name) { toast('Escribe tu nombre.'); document.getElementById('setup-name')?.focus(); return; }
+    if (!birth) { toast('Elige el día, el mes y el año en que naciste.'); return; }
+    if (SETUP.pid) {
+      const p = S.profiles.find(x => x.id === SETUP.pid);
+      Object.assign(p, { name, birth, adj: SETUP.adj, avatar: SETUP.avatar }); syncGrade(p); p.lastCourse = p.course;
+      S.active = p.id;
+    } else {
+      const p = newProfile(name, birth, SETUP.adj, SETUP.avatar); S.profiles.push(p); S.active = p.id;
+    }
+    SETUP = blankSetup(); save(); enter();
   },
-  choose(v) { S.active = v; save(); go('map'); },
+  choose(v) { S.active = v; save(); enter(); },
+  celebrateDone() {
+    const p = P();
+    if (V.kind === 'bday') { p.bdayYear = new Date().getFullYear(); p.notes += 20; p.inv['🎂'] = (p.inv['🎂'] || 0) + 1; }
+    else { p.lastCourse = p.course; p.notes += 15; }
+    save(); enter();
+  },
+  bdaySong() { playBirthday(); },
+  pfAdj(v) { const [id, d] = v.split('|'); const p = S.profiles.find(x => x.id === id); const c = courseOf(p) + (+d); if (!p || c < 1 || c > 10) return; if (p.birth) p.adj = (p.adj || 0) + (+d); else p.grade = Math.max(3, Math.min(6, c)); syncGrade(p); p.lastCourse = p.course; save(); render(); },
   zone(v) { go('zone', { zone: v }); },
   lockedStage() { toast('Resuelve 3 casos en las otras zonas para abrir el Gran Escenario.'); },
   lockedCase() { toast('Resuelve el caso anterior para abrir este.'); },
@@ -1721,9 +1822,9 @@ const ACT = {
   more15(v) { const p = S.profiles.find(x => x.id === v); if (p.time.day === dayStr()) p.time.ms = Math.max(0, p.time.ms - 15 * 60000); save(); toast(`${p.name} tiene 15 minutos más hoy.`); render(); },
   confirm(v) { V.confirm = v; render(); },
   noConfirm() { V.confirm = null; render(); },
-  doReset(v) { const p = S.profiles.find(x => x.id === v); const fresh = newProfile(p.name, p.grade, p.avatar); Object.assign(p, fresh, { id: p.id }); V.confirm = null; save(); toast('Progreso reiniciado.'); render(); },
+  doReset(v) { const p = S.profiles.find(x => x.id === v); const fresh = newProfile(p.name, p.birth, p.adj, p.avatar); if (!p.birth) fresh.grade = p.grade; Object.assign(p, fresh, { id: p.id }); V.confirm = null; save(); toast('Progreso reiniciado.'); render(); },
   doDel(v) { S.profiles = S.profiles.filter(x => x.id !== v); if (S.active === v) S.active = null; V.confirm = null; save(); render(); },
-  addProfile() { S.profiles.push(newProfile(`Jugadora ${S.profiles.length + 1}`, 3, pick(AVATARS))); save(); render(); toast('Jugadora añadida. Cambia su nombre en sus ajustes.'); },
+  addProfile() { S.active = null; SETUP = blankSetup(); go('setup'); },
   changePin() { V.stage = 'create'; V.pin = ''; render(); },
   backup() {
     V.showBackup = true; render();
@@ -1736,7 +1837,7 @@ const ACT = {
     try {
       const d = JSON.parse(box.value.trim());
       if (!d || d.v !== 1 || !Array.isArray(d.profiles)) throw new Error('formato');
-      d.profiles.forEach(fixProfile); S = d; S.active = null; save(); toast('Copia restaurada.'); V = { name: 'parent', stage: 'panel' }; render();
+      d.profiles.forEach(fixProfile); d.profiles.forEach(syncGrade); S = d; S.active = null; save(); toast('Copia restaurada.'); V = { name: 'parent', stage: 'panel' }; render();
     } catch (e) { toast('Ese texto no es una copia válida. Cópialo completo e inténtalo otra vez.'); }
   },
 };
@@ -1747,13 +1848,17 @@ app.addEventListener('click', e => {
 });
 app.addEventListener('input', e => {
   const t = e.target;
-  if (t.dataset.setup != null) { const s = SETUP[+t.dataset.setup]; if (t.dataset.f === 'grade') s.grade = +t.value; else s.name = t.value; }
-  if (t.dataset.pf) { const p = S.profiles.find(x => x.id === t.dataset.id); if (p) { p[t.dataset.pf] = t.dataset.pf === 'grade' ? +t.value : t.value.slice(0, 14); save(); } }
+  if (t.dataset.setup === 'name') SETUP.name = t.value;
+  if (t.dataset.pf === 'name') { const p = S.profiles.find(x => x.id === t.dataset.id); if (p) { p.name = t.value.slice(0, 14); save(); } }
 });
 app.addEventListener('change', e => {
   const t = e.target;
-  if (t.dataset.setup != null && t.dataset.f === 'grade') SETUP[+t.dataset.setup].grade = +t.value;
-  if (t.dataset.pf === 'grade') { const p = S.profiles.find(x => x.id === t.dataset.id); if (p) { p.grade = +t.value; save(); } }
+  if (['d', 'm', 'y'].includes(t.dataset.setup)) {
+    SETUP[t.dataset.setup] = t.value;
+    if (SETUP.y && SETUP.m && +SETUP.d > new Date(+SETUP.y, +SETUP.m, 0).getDate()) SETUP.d = '';
+    render();
+  }
+  if (t.dataset.pf === 'birth') { const p = S.profiles.find(x => x.id === t.dataset.id); if (p && /^\d{4}-\d{2}-\d{2}$/.test(t.value)) { p.birth = t.value; syncGrade(p); p.lastCourse = p.course; save(); render(); } }
   if (t.dataset.set === 'limit') { S.limit = +t.value; save(); toast(S.limit ? `Límite: ${S.limit} minutos al día.` : 'Sin límite de tiempo.'); }
   if (t.dataset.set === 'sound') { S.sound = t.checked; save(); }
 });
@@ -1767,11 +1872,37 @@ setInterval(() => {
 }, 10000);
 document.addEventListener('visibilitychange', () => { if (document.hidden) { stopFiesta(); if (V.name === 'island') render(); } });
 
+/* Entrar al juego con el perfil activo: datos que falten, celebraciones y mapa */
+function enter() {
+  const p = P();
+  if (!p) { go(S.profiles.length ? 'profiles' : 'setup'); return; }
+  if (!p.birth) { SETUP = blankSetup(p.id); go('setup'); return; }
+  const c = celebrationFor(p);
+  if (c) { stopFiesta(); V = { name: 'celebrate', kind: c }; render(); window.scrollTo(0, 0); if (c === 'bday') setTimeout(() => sfx.fanfare(), 200); return; }
+  go('map');
+}
+function boot() {
+  if (!S.active && S.profiles.length === 1) S.active = S.profiles[0].id;
+  if (S.active && !P()) S.active = null;
+  S.profiles.forEach(syncGrade);
+  if (S.active) { enter(); return; }
+  V = { name: S.profiles.length ? 'profiles' : 'setup' }; render();
+}
+
+/* «Cumpleaños feliz» (melodía tradicional, de dominio público) */
+function playBirthday() {
+  const a = ac(); if (!a) return;
+  const N = [[67, .75], [67, .25], [69, 1], [67, 1], [72, 1], [71, 2], [67, .75], [67, .25], [69, 1], [67, 1], [74, 1], [72, 2],
+    [67, .75], [67, .25], [79, 1], [76, 1], [72, 1], [71, 1], [69, 2], [77, .75], [77, .25], [76, 1], [72, 1], [74, 1], [72, 2]];
+  let t = a.currentTime + 0.05; const beat = 0.42;
+  N.forEach(([n, d]) => { tone(mtof(n), t, beat * d * 0.95, 'triangle', 0.16); tone(mtof(n - 12), t, beat * d * 0.9, 'sine', 0.06); t += beat * d; });
+}
+
 if ('speechSynthesis' in window) { try { speechSynthesis.getVoices(); speechSynthesis.onvoiceschanged = () => speechSynthesis.getVoices(); } catch (e) { /* nada */ } }
 if ('serviceWorker' in navigator && location.protocol === 'https:' && !/claude|anthropic|claudeusercontent/.test(location.hostname)) {
   window.addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
 }
-render();
+boot();
 
 </script>
 
