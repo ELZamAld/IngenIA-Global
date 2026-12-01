@@ -1,0 +1,1768 @@
+<title>Isla Melodía</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<meta name="description" content="Juego educativo: resuelve misterios de Matemáticas, Lengua, English y Science y construye tu isla musical.">
+<meta name="theme-color" content="#13A0AF">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Isla Melodía">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Grandstander:wght@700;800&family=Nunito:wght@600;700;800&display=swap">
+<style>
+/* Isla Melodía — una isla tropical de día (claro) y de noche (oscuro).
+   Botones gruesos de juguete con sombra inferior; tipografía redonda para leer fácil en el móvil. */
+:root {
+  --bg: #FFF3DC; --surface: #FFFFFF; --surface-2: #FFF8EA; --ink: #173440; --muted: #587380; --line: #EDD6AA;
+  --sea: #13A0AF; --sea-deep: #0B6873; --sand: #F6D58F; --sand-2: #EDC271; --grass: #78C463; --grass-2: #5DAE4B;
+  --coral: #FF6B57; --sun: #FFC233; --leaf: #2E9E5E; --pink: #E5508C;
+  --c-math: #F05A45; --c-lengua: #D99400; --c-english: #0F94A3; --c-science: #2E9E5E; --c-stage: #E0457F;
+  --on-accent: #FFFFFF; --ok: #1E9A55; --ok-bg: #E2F6E9; --ko: #CF3F3F; --ko-bg: #FDE7E4;
+  --shadow: rgba(23, 52, 64, .16); --sea-glint: rgba(255, 255, 255, .22);
+  --f-display: 'Grandstander', 'Baloo 2', 'Trebuchet MS', system-ui, sans-serif;
+  --f-body: 'Nunito', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --r: 18px;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #0C1B24; --surface: #142D39; --surface-2: #1B3A48; --ink: #F5EBD6; --muted: #A2B8C2; --line: #24485A;
+    --sea: #1A8C9A; --sea-deep: #0FA9B9; --sand: #B89254; --sand-2: #A07C42; --grass: #4C9445; --grass-2: #3E7F38;
+    --coral: #FF7D69; --sun: #FFCB4D; --leaf: #46B977; --pink: #F06A9F;
+    --c-math: #FF7A66; --c-lengua: #F2B33A; --c-english: #2DC0CF; --c-science: #4CC07E; --c-stage: #F2689C;
+    --on-accent: #0C1B24; --ok: #5ED88F; --ok-bg: #173F2B; --ko: #FF8A80; --ko-bg: #46201E;
+    --shadow: rgba(0, 0, 0, .45); --sea-glint: rgba(255, 255, 255, .10);
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #0C1B24; --surface: #142D39; --surface-2: #1B3A48; --ink: #F5EBD6; --muted: #A2B8C2; --line: #24485A;
+  --sea: #1A8C9A; --sea-deep: #0FA9B9; --sand: #B89254; --sand-2: #A07C42; --grass: #4C9445; --grass-2: #3E7F38;
+  --coral: #FF7D69; --sun: #FFCB4D; --leaf: #46B977; --pink: #F06A9F;
+  --c-math: #FF7A66; --c-lengua: #F2B33A; --c-english: #2DC0CF; --c-science: #4CC07E; --c-stage: #F2689C;
+  --on-accent: #0C1B24; --ok: #5ED88F; --ok-bg: #173F2B; --ko: #FF8A80; --ko-bg: #46201E;
+  --shadow: rgba(0, 0, 0, .45); --sea-glint: rgba(255, 255, 255, .10);
+  color-scheme: dark;
+}
+
+html, body { min-height: 100%; }
+body {
+  background: var(--bg); color: var(--ink); font-family: var(--f-body); font-size: 17px; line-height: 1.45;
+  -webkit-tap-highlight-color: transparent; overscroll-behavior-y: none;
+}
+* { box-sizing: border-box; }
+button, input, select, textarea { font: inherit; color: inherit; }
+button { cursor: pointer; touch-action: manipulation; }
+h1, h2, h3, h4 { font-family: var(--f-display); line-height: 1.12; margin: 0; text-wrap: balance; }
+p { margin: 0; }
+:focus-visible { outline: 3px solid var(--sun); outline-offset: 2px; border-radius: 8px; }
+
+#app {
+  max-width: 560px; margin: 0 auto; min-height: 100vh;
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px));
+  padding-block: 0 calc(96px + env(safe-area-inset-bottom, 0px));
+}
+#app[data-view="setup"], #app[data-view="profiles"], #app[data-view="parent"], #app[data-view="rest"], #app[data-view="case"] { padding-bottom: calc(32px + env(safe-area-inset-bottom, 0px)); }
+.screen { display: flex; flex-direction: column; gap: 16px; padding-top: 12px; }
+.screen.center { align-items: center; text-align: center; padding-top: 48px; }
+.center { text-align: center; }
+.sub { color: var(--muted); font-size: 1.02rem; }
+.fine { color: var(--muted); font-size: .86rem; font-weight: 600; }
+.row { display: flex; gap: 10px; flex-wrap: wrap; justify-content: center; }
+.row.wrap { justify-content: flex-start; }
+
+/* ---------- botones ---------- */
+.btn {
+  appearance: none; border: 2px solid var(--line); background: var(--surface); color: var(--ink);
+  border-radius: 14px; padding: 10px 16px; font-weight: 800; box-shadow: 0 4px 0 var(--line);
+  transition: transform .08s ease, box-shadow .08s ease;
+}
+.btn:active { transform: translateY(3px); box-shadow: 0 1px 0 var(--line); }
+.btn.big { font-size: 1.12rem; padding: 14px 22px; min-height: 56px; }
+.btn.small { font-size: .9rem; padding: 8px 12px; box-shadow: 0 3px 0 var(--line); }
+.btn.primary { background: var(--coral); border-color: var(--coral); color: var(--on-accent); box-shadow: 0 4px 0 color-mix(in srgb, var(--coral) 55%, #000); }
+.btn.primary:active { box-shadow: 0 1px 0 color-mix(in srgb, var(--coral) 55%, #000); }
+.btn.ghost { background: transparent; box-shadow: none; border-color: transparent; color: var(--muted); }
+.btn.danger { background: var(--ko); border-color: var(--ko); color: var(--on-accent); box-shadow: none; }
+.btn[disabled] { opacity: .5; }
+.link { background: none; border: 0; color: var(--sea-deep); font-weight: 800; text-decoration: underline; padding: 0 4px; }
+.icon-btn { border: 2px solid var(--line); background: var(--surface-2); border-radius: 12px; width: 44px; height: 44px; font-size: 1.25rem; display: grid; place-items: center; }
+.back { width: 44px; height: 44px; flex: none; border-radius: 12px; border: 2px solid var(--line); background: var(--surface); font-size: 1.8rem; line-height: 1; font-weight: 800; display: grid; place-items: center; padding-bottom: 4px; }
+.back.abs { position: absolute; left: max(16px, env(safe-area-inset-left, 0px)); top: calc(12px + env(safe-area-inset-top, 0px)); }
+.card { background: var(--surface); border: 2px solid var(--line); border-radius: var(--r); padding: 16px; }
+
+/* ---------- logo y perfiles ---------- */
+.logo { display: flex; flex-direction: column; align-items: center; gap: 6px; text-align: center; padding-top: 18px; }
+.logo h1 { font-size: clamp(2.3rem, 10vw, 3.1rem); font-weight: 800; color: var(--sea-deep); letter-spacing: -.5px; }
+.isle-mark { font-size: 3.4rem; width: 96px; height: 96px; display: grid; place-items: center; border-radius: 50%;
+  background: radial-gradient(circle at 50% 62%, var(--sand) 0 40%, var(--sea) 41% 100%); box-shadow: inset 0 -6px 0 var(--sea-deep); animation: bob 3.2s ease-in-out infinite; }
+.isle-mark.small { width: 72px; height: 72px; font-size: 2.2rem; }
+.plist { display: grid; gap: 12px; }
+.pcard { display: flex; align-items: center; gap: 14px; text-align: left; width: 100%; background: var(--surface); border: 2px solid var(--line);
+  border-radius: var(--r); padding: 14px; box-shadow: 0 5px 0 var(--line); }
+.pcard:active { transform: translateY(3px); box-shadow: 0 2px 0 var(--line); }
+.pav { font-size: 2.4rem; width: 64px; height: 64px; flex: none; display: grid; place-items: center; border-radius: 50%; background: var(--surface-2); border: 2px solid var(--line); }
+.pinfo { display: flex; flex-direction: column; min-width: 0; flex: 1; }
+.pname { font-family: var(--f-display); font-size: 1.45rem; font-weight: 800; }
+.pmeta { color: var(--muted); font-size: .9rem; font-weight: 700; }
+.go-arrow { font-size: 2rem; color: var(--muted); font-weight: 800; }
+
+.setup-card { display: flex; flex-direction: column; gap: 6px; }
+label, .lbl { font-weight: 800; font-size: .92rem; margin-top: 6px; }
+input:not([type]), input[type="text"], select, textarea { width: 100%; border: 2px solid var(--line); border-radius: 12px; padding: 10px 12px; background: var(--surface-2); min-height: 48px; }
+textarea { min-height: 72px; font-size: .8rem; font-family: ui-monospace, monospace; }
+.check { display: flex; gap: 10px; align-items: center; }
+.check input { width: 22px; height: 22px; }
+.avs { display: flex; flex-wrap: wrap; gap: 8px; }
+.avb { width: 48px; height: 48px; font-size: 1.6rem; border-radius: 12px; border: 2px solid var(--line); background: var(--surface-2); }
+.avb.on { border-color: var(--coral); background: color-mix(in srgb, var(--coral) 18%, var(--surface)); transform: scale(1.08); }
+
+/* ---------- barra superior y navegación ---------- */
+.top { position: sticky; top: env(safe-area-inset-top, 0px); z-index: 5; display: flex; align-items: center; justify-content: space-between; gap: 10px;
+  padding: 10px 0; background: var(--bg); }
+body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px); z-index: 10; background: var(--bg); }
+.who { display: flex; align-items: center; gap: 8px; border: 0; background: none; padding: 0; font-weight: 800; min-width: 0; }
+.who .av { font-size: 1.6rem; width: 44px; height: 44px; display: grid; place-items: center; border-radius: 50%; background: var(--surface); border: 2px solid var(--line); flex: none; }
+.who .nm { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.pills { display: flex; gap: 6px; flex: none; }
+.pill { border-radius: 999px; padding: 6px 12px; background: var(--surface); border: 2px solid var(--line); font-weight: 800; font-size: .9rem; white-space: nowrap; }
+.pill.notes { background: var(--sun); border-color: var(--sun); color: #3A2A00; }
+.nav { position: fixed; left: 0; right: 0; bottom: 0; z-index: 6; display: flex; justify-content: center; gap: 6px;
+  padding: 8px max(16px, env(safe-area-inset-right, 0px)) calc(8px + env(safe-area-inset-bottom, 0px)) max(16px, env(safe-area-inset-left, 0px));
+  background: var(--surface); border-top: 2px solid var(--line); }
+.nav button { flex: 1; max-width: 170px; display: flex; flex-direction: column; align-items: center; gap: 2px; border: 0; background: none; border-radius: 14px; padding: 6px; font-weight: 800; font-size: .82rem; color: var(--muted); }
+.nav .ni { font-size: 1.5rem; }
+.nav button.on { background: color-mix(in srgb, var(--sea) 16%, transparent); color: var(--ink); }
+
+/* ---------- mapa ---------- */
+.hello { font-size: 1.7rem; }
+.story { display: flex; gap: 12px; align-items: flex-start; background: var(--surface-2); }
+.story-cat { font-size: 2.4rem; animation: sneak 4s ease-in-out infinite; }
+.progress-line { display: flex; justify-content: space-between; font-weight: 800; }
+.bar { height: 14px; border-radius: 99px; background: var(--surface); border: 2px solid var(--line); overflow: hidden; }
+.bar i { display: block; height: 100%; background: repeating-linear-gradient(-45deg, var(--sun) 0 10px, var(--coral) 10px 20px); border-radius: 99px; }
+.zones { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.zone, .review { position: relative; display: flex; flex-direction: column; align-items: flex-start; gap: 8px; text-align: left;
+  border: 2px solid var(--line); background: var(--surface); border-radius: var(--r); padding: 14px; box-shadow: 0 5px 0 var(--line); min-width: 0; }
+.zone:active, .review:active { transform: translateY(3px); box-shadow: 0 2px 0 var(--line); }
+.zone .zi, .zhead .zi, .review .zi { font-size: 1.7rem; width: 52px; height: 52px; border-radius: 14px; display: grid; place-items: center;
+  background: color-mix(in srgb, var(--zc, var(--sea)) 20%, var(--surface)); }
+.zt { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.zt b { font-family: var(--f-display); font-size: 1.08rem; line-height: 1.15; }
+.zt span { color: var(--muted); font-size: .82rem; font-weight: 700; }
+.zbar { width: 100%; height: 8px; border-radius: 99px; background: var(--surface-2); border: 1px solid var(--line); overflow: hidden; }
+.zbar i { display: block; height: 100%; background: var(--zc); }
+.zone.stage { flex-direction: row; align-items: center; flex-wrap: wrap; }
+.zone.stage .zt { flex: 1; }
+.zone.locked { opacity: .7; }
+.review { flex-direction: row; align-items: center; border-color: var(--sea); box-shadow: 0 5px 0 var(--sea); --zc: var(--sea); }
+.review .zt { flex: 1; }
+
+/* ---------- casos ---------- */
+.zhead, .chead { display: flex; align-items: center; gap: 12px; }
+.zhead h2 { font-size: 1.45rem; }
+.zhead p { color: var(--muted); font-weight: 700; font-size: .9rem; }
+.cases { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.case { width: 100%; height: 100%; display: flex; flex-direction: column; align-items: flex-start; gap: 4px; text-align: left; padding: 12px;
+  border-radius: var(--r); border: 2px solid var(--line); background: var(--surface); box-shadow: 0 5px 0 var(--line); }
+.case:active { transform: translateY(3px); box-shadow: 0 2px 0 var(--line); }
+.case.done { border-color: color-mix(in srgb, var(--zc) 55%, var(--line)); }
+.case.locked { opacity: .55; }
+.cn { font-size: .75rem; font-weight: 800; text-transform: uppercase; letter-spacing: .08em; color: var(--zc, var(--muted)); }
+.cw { font-size: 1.9rem; }
+.ct { font-weight: 800; line-height: 1.2; flex: 1; }
+.cs { color: var(--sun); font-size: 1.15rem; letter-spacing: 2px; text-shadow: 0 1px 0 var(--shadow); }
+.giftchip { font-size: .8rem; color: var(--muted); letter-spacing: 0; font-weight: 800; text-shadow: none; }
+
+.case-screen { gap: 14px; }
+.chead h2 { font-size: 1.3rem; }
+.intro { display: flex; flex-direction: column; align-items: center; text-align: center; gap: 14px; }
+.who-big { font-size: 4rem; animation: bob 2.6s ease-in-out infinite; }
+.chest { display: flex; align-items: center; justify-content: center; gap: 10px; }
+.chest-box { font-size: 2.2rem; }
+.locks { display: flex; gap: 4px; flex-wrap: wrap; }
+.lock { font-size: 1.5rem; width: 40px; height: 40px; display: grid; place-items: center; border-radius: 12px; background: var(--surface); border: 2px solid var(--line); }
+.lock.open { background: var(--ok-bg); border-color: var(--ok); animation: pop .4s ease; }
+
+.qcard { display: flex; flex-direction: column; gap: 14px; border-color: color-mix(in srgb, var(--qc) 45%, var(--line)); }
+.qhead { display: flex; justify-content: space-between; align-items: center; }
+.chip { border-radius: 999px; padding: 5px 12px; font-weight: 800; font-size: .85rem; background: color-mix(in srgb, var(--qc) 18%, var(--surface)); }
+.big { font-size: 4.2rem; text-align: center; line-height: 1.1; }
+.big.wide { font-size: 2.1rem; letter-spacing: 2px; word-break: break-all; }
+.qtext { font-size: 1.32rem; font-weight: 800; line-height: 1.35; }
+.blank { display: inline-block; width: 64px; border-bottom: 3px solid var(--ink); margin: 0 4px; transform: translateY(-4px); }
+.opts { display: grid; grid-template-columns: 1fr; gap: 10px; }
+.opts.emo { grid-template-columns: repeat(2, 1fr); }
+.opt { min-height: 56px; border-radius: 14px; border: 2px solid var(--line); background: var(--surface-2); font-weight: 800; font-size: 1.12rem;
+  padding: 10px 14px; box-shadow: 0 4px 0 var(--line); text-align: center; overflow-wrap: anywhere; }
+.opts.emo .opt { font-size: 2.8rem; min-height: 92px; }
+.opt:active:not([disabled]) { transform: translateY(3px); box-shadow: 0 1px 0 var(--line); }
+.opt.right { background: var(--ok-bg); border-color: var(--ok); box-shadow: 0 4px 0 var(--ok); }
+.opt.wrong { background: var(--ko-bg); border-color: var(--ko); box-shadow: 0 4px 0 var(--ko); animation: shake .35s; }
+.opt[disabled]:not(.right):not(.wrong) { opacity: .55; }
+.opt.gone { visibility: hidden; }
+.hint { align-self: center; }
+
+.numbox { font-family: var(--f-display); font-size: 2.4rem; font-weight: 800; text-align: center; min-height: 72px; border-radius: 14px;
+  border: 3px dashed var(--line); display: grid; place-items: center; font-variant-numeric: tabular-nums; }
+.numbox .ph, .orderline .ph { color: var(--muted); font-size: 1rem; font-family: var(--f-body); font-weight: 700; }
+.numbox.right, .orderline.right { border-style: solid; border-color: var(--ok); background: var(--ok-bg); }
+.numbox.wrong, .orderline.wrong { border-style: solid; border-color: var(--ko); background: var(--ko-bg); }
+.keypad { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.keypad button { min-height: 58px; border-radius: 14px; border: 2px solid var(--line); background: var(--surface-2); font-size: 1.6rem; font-weight: 800; box-shadow: 0 4px 0 var(--line); font-variant-numeric: tabular-nums; }
+.keypad button:active { transform: translateY(3px); box-shadow: 0 1px 0 var(--line); }
+.keypad button.ok { background: var(--ok); border-color: var(--ok); color: var(--on-accent); box-shadow: 0 4px 0 color-mix(in srgb, var(--ok) 55%, #000); }
+.keypad.pin { width: min(300px, 100%); margin-top: 8px; }
+.orderline { min-height: 64px; border-radius: 14px; border: 3px dashed var(--line); padding: 8px; display: flex; flex-wrap: wrap; gap: 6px; align-items: center; justify-content: center; }
+.tokens { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; }
+.tok { border-radius: 12px; border: 2px solid var(--line); background: var(--surface-2); padding: 10px 14px; font-weight: 800; font-size: 1.1rem; box-shadow: 0 3px 0 var(--line); }
+.tok.on { background: color-mix(in srgb, var(--qc) 16%, var(--surface)); }
+.tok.ghost { opacity: .25; box-shadow: none; }
+
+.fb { border-radius: 14px; padding: 14px; display: flex; flex-direction: column; gap: 8px; animation: rise .25s ease; }
+.fb.ok { background: var(--ok-bg); border: 2px solid var(--ok); }
+.fb.ko { background: var(--ko-bg); border: 2px solid var(--ko); }
+.fb b { font-size: 1.12rem; }
+.fb .ans { display: inline-block; background: var(--surface); border-radius: 8px; padding: 0 8px; }
+
+.done { display: flex; flex-direction: column; align-items: center; text-align: center; gap: 12px; }
+.burst { font-size: 4.4rem; animation: open 0.9s ease; }
+.done h2 { font-size: 1.9rem; }
+.stars { font-size: 2.6rem; color: var(--sun); letter-spacing: 4px; text-shadow: 0 2px 0 var(--shadow); }
+.stars span { color: var(--line); }
+.gain { font-family: var(--f-display); font-size: 1.5rem; font-weight: 800; color: var(--sea-deep); }
+.gift { display: flex; gap: 12px; align-items: center; text-align: left; background: var(--surface-2); border: 2px dashed var(--sun); border-radius: 14px; padding: 12px; }
+.gift > span { font-size: 2.8rem; animation: bob 2s ease-in-out infinite; }
+
+/* ---------- isla ---------- */
+.island-wrap { position: relative; border-radius: 28px; padding: 22px 18px; overflow: hidden;
+  background: radial-gradient(ellipse at 30% 20%, var(--sea-glint) 0 12%, transparent 13%), radial-gradient(ellipse at 80% 85%, var(--sea-glint) 0 9%, transparent 10%), var(--sea);
+  box-shadow: inset 0 -8px 0 var(--sea-deep); }
+.island { display: grid; grid-template-columns: repeat(5, 1fr); gap: 4px; padding: 18px 16px 22px; border-radius: 34% 40% 30% 44% / 26% 22% 30% 24%;
+  background: radial-gradient(ellipse 58% 44% at 42% 40%, var(--grass) 0 78%, transparent 80%), radial-gradient(ellipse 40% 34% at 66% 66%, var(--grass) 0 78%, transparent 80%),
+    radial-gradient(ellipse 64% 50% at 44% 42%, var(--grass-2) 0 80%, transparent 82%), radial-gradient(ellipse 46% 40% at 66% 66%, var(--grass-2) 0 80%, transparent 82%), var(--sand);
+  box-shadow: 0 0 0 7px var(--sand-2), 0 12px 0 7px var(--shadow); }
+.tile { aspect-ratio: 1; max-width: 100%; border-radius: 12px; border: 2px dashed transparent; background: transparent; font-size: clamp(1.6rem, 8vw, 2.4rem); display: grid; place-items: center; padding: 0; line-height: 1; }
+.tile.empty { border-color: rgba(23, 52, 64, .10); }
+.tile.target { border-color: rgba(255, 255, 255, .9); background: rgba(255, 255, 255, .25); animation: glow 1.2s ease-in-out infinite; }
+.tile.picked { background: rgba(255, 255, 255, .45); border-color: var(--coral); border-style: solid; }
+.tile.animal span { display: inline-block; animation: bob 2.4s ease-in-out infinite; }
+.tile.animal.d1 span { animation-delay: -.6s; } .tile.animal.d2 span { animation-delay: -1.2s; } .tile.animal.d3 span { animation-delay: -1.8s; }
+.party .tile.animal.d0 span { animation: hop .54s ease-in-out infinite; }
+.party .tile.animal.d1 span { animation: wiggle .54s ease-in-out infinite; }
+.party .tile.animal.d2 span { animation: spin 1.07s ease-in-out infinite; }
+.party .tile.animal.d3 span { animation: sway 1.07s ease-in-out infinite; }
+.party .tile.music span { display: inline-block; animation: pulse .54s ease-in-out infinite; }
+.lights::after { content: ""; position: absolute; inset: 0; pointer-events: none; mix-blend-mode: screen;
+  background: radial-gradient(circle at 20% 30%, rgba(255, 90, 140, .45), transparent 35%), radial-gradient(circle at 80% 40%, rgba(80, 200, 255, .45), transparent 35%), radial-gradient(circle at 50% 85%, rgba(255, 210, 60, .45), transparent 35%);
+  animation: lights 1.07s steps(2) infinite; }
+.isl-bar { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+.isl-bar .fine { flex: 1; min-width: 140px; }
+.pop { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; padding: 10px 14px; }
+.pop .pe { font-size: 2rem; }
+.pop > span:nth-child(2) { font-weight: 800; flex: 1; }
+.hintline { font-weight: 800; color: var(--sea-deep); text-align: center; }
+section.card h3 { font-size: 1.2rem; display: flex; justify-content: space-between; align-items: baseline; gap: 8px; margin-bottom: 10px; }
+.inv { display: flex; flex-wrap: wrap; gap: 8px; }
+.invb { position: relative; width: 58px; height: 58px; border-radius: 14px; border: 2px solid var(--line); background: var(--surface-2); font-size: 2rem; }
+.invb.on { border-color: var(--coral); background: color-mix(in srgb, var(--coral) 18%, var(--surface)); }
+.invb i { position: absolute; right: -6px; top: -6px; font-style: normal; font-size: .75rem; font-weight: 800; background: var(--coral); color: var(--on-accent); border-radius: 99px; padding: 1px 6px; }
+.tabs { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 4px; margin-bottom: 10px; }
+.tabs button { flex: none; border-radius: 999px; border: 2px solid var(--line); background: var(--surface-2); padding: 6px 12px; font-weight: 800; font-size: .9rem; }
+.tabs button.on { background: var(--sea-deep); border-color: var(--sea-deep); color: var(--on-accent); }
+.shop { display: grid; grid-template-columns: repeat(auto-fill, minmax(92px, 1fr)); gap: 8px; }
+.sitem { display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 10px 4px; border-radius: 14px; border: 2px solid var(--line); background: var(--surface-2); box-shadow: 0 3px 0 var(--line); min-width: 0; }
+.sitem:active:not([disabled]) { transform: translateY(2px); box-shadow: 0 1px 0 var(--line); }
+.sitem .se { font-size: 2rem; }
+.sitem .sn { font-weight: 800; font-size: .8rem; text-align: center; line-height: 1.15; }
+.sitem .sp { font-weight: 800; font-size: .85rem; background: var(--sun); color: #3A2A00; border-radius: 99px; padding: 0 8px; }
+.sitem[disabled] { opacity: .45; }
+
+/* ---------- baile ---------- */
+.simon { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.pad { aspect-ratio: 1.15; max-width: 100%; border-radius: 24px; border: 0; font-size: 3.4rem; box-shadow: 0 6px 0 var(--shadow); transition: transform .1s, filter .1s; }
+.pad-a { background: var(--coral); } .pad-b { background: var(--sun); } .pad-c { background: var(--leaf); } .pad-d { background: var(--sea); }
+.pad[disabled] { filter: saturate(.75); }
+.pad.lit { transform: scale(1.06) rotate(-3deg); filter: brightness(1.25) saturate(1.2); box-shadow: 0 0 0 6px var(--surface), 0 0 0 10px var(--ink); }
+.sim-info { display: flex; justify-content: space-around; font-weight: 800; }
+.tipcard { background: var(--surface-2); }
+
+/* ---------- papá ---------- */
+.pindots { display: flex; gap: 14px; margin: 6px 0; }
+.pindots i { width: 18px; height: 18px; border-radius: 50%; border: 3px solid var(--ink); }
+.pindots i.on { background: var(--ink); }
+.pindots.shake { animation: shake .4s; }
+.pcard-parent { display: flex; flex-direction: column; gap: 8px; }
+.pp-head { display: flex; gap: 12px; align-items: center; }
+.pp-head h3 { font-size: 1.3rem; margin: 0; }
+.srow { display: grid; grid-template-columns: 9.5em 1fr 4.6em; gap: 8px; align-items: center; font-weight: 700; font-size: .9rem; }
+.sbar { height: 12px; border-radius: 99px; background: var(--surface-2); border: 1px solid var(--line); overflow: hidden; }
+.sbar i { display: block; height: 100%; background: var(--zc); }
+.snum { text-align: right; font-variant-numeric: tabular-nums; font-weight: 800; display: flex; flex-direction: column; line-height: 1.1; }
+.snum small, .weak small { color: var(--muted); font-weight: 700; font-size: .72rem; }
+h4 { font-size: 1rem; margin-top: 6px; }
+.weak { list-style: none; padding: 0; margin: 0; display: grid; gap: 6px; }
+.weak li { display: grid; grid-template-columns: 1fr auto 4.5em; gap: 8px; align-items: baseline; background: var(--surface-2); border-radius: 10px; padding: 6px 10px; font-weight: 700; font-variant-numeric: tabular-nums; }
+.weak small { text-align: right; }
+details { border-top: 2px dashed var(--line); padding-top: 8px; display: flex; flex-direction: column; gap: 6px; }
+details[open] { display: flex; }
+summary { font-weight: 800; cursor: pointer; padding: 6px 0; }
+details > label, details > input, details > select, details > .avs, details > .row { margin-top: 6px; display: block; }
+details > .avs, details > .row { display: flex; }
+.rest-moon { font-size: 5rem; animation: bob 3s ease-in-out infinite; }
+
+#toast { position: fixed; left: 50%; bottom: calc(96px + env(safe-area-inset-bottom, 0px)); transform: translate(-50%, 30px); opacity: 0; z-index: 20;
+  background: var(--ink); color: var(--bg); padding: 12px 18px; border-radius: 14px; font-weight: 800; max-width: min(92vw, 480px); text-align: center; pointer-events: none; transition: .25s ease; }
+#toast.show { opacity: 1; transform: translate(-50%, 0); }
+
+/* ---------- animaciones ---------- */
+@keyframes bob { 50% { transform: translateY(-5px); } }
+@keyframes hop { 0%, 100% { transform: translateY(0) scale(1, 1); } 40% { transform: translateY(-12px) scale(.95, 1.06); } 80% { transform: translateY(0) scale(1.08, .92); } }
+@keyframes wiggle { 0%, 100% { transform: rotate(-12deg); } 50% { transform: rotate(12deg) translateY(-4px); } }
+@keyframes spin { 0% { transform: rotate(0) translateY(0); } 50% { transform: rotate(180deg) translateY(-6px); } 100% { transform: rotate(360deg) translateY(0); } }
+@keyframes sway { 0%, 100% { transform: translateX(-6px) rotate(-6deg); } 50% { transform: translateX(6px) rotate(6deg); } }
+@keyframes pulse { 50% { transform: scale(1.18); } }
+@keyframes pop { 0% { transform: scale(.6); } 70% { transform: scale(1.2); } 100% { transform: scale(1); } }
+@keyframes open { 0% { transform: scale(.4) rotate(-20deg); } 60% { transform: scale(1.25) rotate(8deg); } 100% { transform: scale(1) rotate(0); } }
+@keyframes shake { 20%, 60% { transform: translateX(-6px); } 40%, 80% { transform: translateX(6px); } }
+@keyframes rise { from { transform: translateY(8px); opacity: 0; } to { transform: none; opacity: 1; } }
+@keyframes glow { 50% { background: rgba(255, 255, 255, .45); } }
+@keyframes sneak { 0%, 100% { transform: translateX(0); } 50% { transform: translateX(6px) rotate(4deg); } }
+@keyframes lights { 0% { filter: hue-rotate(0deg); opacity: .9; } 100% { filter: hue-rotate(140deg); opacity: .6; } }
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition: none !important; }
+}
+@media (max-width: 370px) {
+  .zones, .cases { grid-template-columns: 1fr; }
+  .srow { grid-template-columns: 7.5em 1fr 4.2em; }
+}
+
+</style>
+<div id="app"></div>
+<div id="toast" role="status" aria-live="polite"></div>
+<noscript>Isla Melodía necesita JavaScript para funcionar.</noscript>
+<script>
+/* ============================================================
+   Isla Melodía — contenido educativo
+   Niveles: 1 = 3.º de Primaria · 2 = 3.º-5.º · 3 = 5.º-6.º
+   Formato del banco: [tema, nivel, pregunta, correcta, [incorrectas] | 'order', explicación, emoji grande]
+   ============================================================ */
+
+const SUBJECTS = {
+  math:    { name: 'Matemáticas', zone: 'Cueva de los Números', icon: '🔢', lang: 'es', color: 'var(--c-math)' },
+  lengua:  { name: 'Lengua',      zone: 'Faro de las Palabras', icon: '📖', lang: 'es', color: 'var(--c-lengua)' },
+  english: { name: 'English',     zone: 'Puerto English',       icon: '⚓', lang: 'en', color: 'var(--c-english)' },
+  science: { name: 'Science',     zone: 'Selva Science',        icon: '🔬', lang: 'en', color: 'var(--c-science)' },
+  stage:   { name: 'Gran Escenario', zone: 'Gran Escenario',    icon: '🎤', lang: 'es', color: 'var(--c-stage)' },
+};
+
+const CASES = {
+  math: [
+    ['Las maracas perdidas', '🐒'], ['El tambor sin ritmo', '🐘'], ['La cuenta del concierto', '🦩'],
+    ['Huellas con números', '🐢'], ['El cofre de las tablas', '🐼'], ['La flauta partida en trozos', '🦜'],
+    ['El mapa de las medidas', '🦒'], ['La caja fuerte de Bongo', '🐒'], ['El código de la cueva', '🦊'],
+    ['El tesoro de los números', '🐘'],
+  ],
+  lengua: [
+    ['La carta borrosa', '🦉'], ['Palabras desordenadas', '🐰'], ['El poema perdido', '🦩'],
+    ['La canción sin tildes', '🐱'], ['El diccionario mágico', '🦉'], ['Rimas escondidas', '🐶'],
+    ['El mensaje del faro', '🐢'], ['La biblioteca encantada', '🐨'], ['El libro de los verbos', '🦉'],
+    ['La última palabra', '🐨'],
+  ],
+  english: [
+    ['The lost suitcase', '🦜'], ['Messages in bottles', '🐬'], ['The pirate parrot', '🦜'],
+    ["The ship's menu", '🐧'], ['The dancing crabs', '🦀'], ['The storm at sea', '🐬'],
+    ["The captain's diary", '🦜'], ['The secret port', '🐧'], ['The golden anchor', '🐬'],
+    ['The big voyage', '🐬'],
+  ],
+  science: [
+    ['The silent jungle', '🐸'], ['Footprints in the mud', '🐒'], ['The secret garden', '🦋'],
+    ['The sleeping volcano', '🦎'], ['The river mystery', '🐸'], ['The night sky', '🦉'],
+    ["The bee's message", '🐝'], ['The magnet cave', '🦇'], ['The rainbow waterfall', '🦋'],
+    ['The heart of the jungle', '🐸'],
+  ],
+  stage: [
+    ['Ensayo general', '🦩'], ['Las luces apagadas', '🐒'], ['El micrófono mudo', '🦜'],
+    ['El vestuario revuelto', '🐼'], ['La partitura rota', '🐘'], ['Los bailarines perdidos', '🦩'],
+    ['El telón atascado', '🦒'], ['Las huellas del gato', '🦊'], ['¿Quién es el Gato Silencio?', '🐈‍⬛'],
+    ['¡El Gran Baile!', '🦄'],
+  ],
+};
+
+/* Animales que se rescatan al resolver los casos 5 y 10 de cada zona */
+const GIFTS = {
+  math: { 4: '🐒', 9: '🦊' }, lengua: { 4: '🦉', 9: '🐨' }, english: { 4: '🦜', 9: '🐬' },
+  science: { 4: '🐸', 9: '🦋' }, stage: { 4: '🦩', 9: '🦄' },
+};
+
+/* Tienda de la isla: [emoji, nombre, precio en notas, tipo, solo regalo] */
+const ITEMS = [
+  ['🐰', 'Conejo', 8, 'animal'], ['🐱', 'Gatito', 8, 'animal'], ['🐶', 'Perrito', 8, 'animal'],
+  ['🐢', 'Tortuga', 10, 'animal'], ['🦜', 'Loro', 10, 'animal'], ['🐧', 'Pingüino', 12, 'animal'],
+  ['🦩', 'Flamenco', 12, 'animal'], ['🐒', 'Mono', 12, 'animal'], ['🦊', 'Zorro', 14, 'animal'],
+  ['🦦', 'Nutria', 14, 'animal'], ['🐨', 'Koala', 16, 'animal'], ['🐬', 'Delfín', 16, 'animal'],
+  ['🐼', 'Panda', 18, 'animal'], ['🦒', 'Jirafa', 18, 'animal'], ['🐘', 'Elefante', 20, 'animal'],
+  ['🦄', 'Unicornio', 45, 'animal'],
+  ['🦉', 'Búho', 0, 'animal', 1], ['🐸', 'Rana', 0, 'animal', 1], ['🦋', 'Mariposa', 0, 'animal', 1],
+  ['🎷', 'Saxofón', 6, 'music'], ['🥁', 'Tambor', 8, 'music'], ['🎸', 'Guitarra', 10, 'music'],
+  ['🎺', 'Trompeta', 12, 'music'], ['🎻', 'Violín', 12, 'music'], ['🎹', 'Piano', 14, 'music'],
+  ['🔊', 'Altavoz', 16, 'music'], ['🎤', 'Micrófono', 18, 'music'], ['✨', 'Luces mágicas', 25, 'music'],
+  ['🌺', 'Flor', 3, 'deco'], ['🌻', 'Girasol', 3, 'deco'], ['🍄', 'Seta', 4, 'deco'],
+  ['🌴', 'Palmera', 5, 'deco'], ['🌵', 'Cactus', 5, 'deco'], ['🌳', 'Árbol', 6, 'deco'],
+  ['🌈', 'Arcoíris', 20, 'deco'],
+  ['⛺', 'Tienda de campaña', 8, 'build'], ['🛖', 'Cabaña', 12, 'build'], ['🏠', 'Casita', 15, 'build'],
+  ['⛲', 'Fuente', 20, 'build'], ['🎪', 'Carpa de circo', 30, 'build'], ['🎠', 'Tiovivo', 35, 'build'],
+  ['🎡', 'Noria', 40, 'build'], ['🏰', 'Castillo', 60, 'build'],
+].map(([e, n, p, k, g]) => ({ e, n, p, k, gift: !!g }));
+const ITEM = Object.fromEntries(ITEMS.map(i => [i.e, i]));
+
+const TOPIC_NAMES = {
+  sumas: 'Sumas', restas: 'Restas', tablas: 'Multiplicación', division: 'División', posicional: 'Valor de posición',
+  redondeo: 'Redondeo', series: 'Series', dobles: 'Doble, triple y mitad', fracciones: 'Fracciones',
+  problemas: 'Problemas', geometria: 'Geometría', medidas: 'Medidas y tiempo', romanos: 'Números romanos',
+  decimales: 'Decimales', porcentajes: 'Porcentajes', multiplos: 'Múltiplos, divisores y primos', potencias: 'Potencias',
+  vocab: 'Vocabulary', listening: 'Listening', spelling: 'Spelling', numbers: 'Numbers',
+};
+
+/* ---------- utilidades ---------- */
+const R = (a, b) => a + Math.floor(Math.random() * (b - a + 1));
+const pick = a => a[Math.floor(Math.random() * a.length)];
+const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+const fmt = n => Number(n).toLocaleString('es-ES', { maximumFractionDigits: 2 });
+const dec = n => (Math.round(n * 100) / 100).toLocaleString('es-ES', { maximumFractionDigits: 2 });
+
+function numWrongs(a, opts) {
+  const o = opts || {};
+  const steps = o.steps || [1, -1, 2, -2, 10, -10];
+  const s = new Set([a]);
+  let guard = 0;
+  while (s.size < 4 && guard++ < 80) {
+    const v = a + pick(steps);
+    if (v >= (o.min ?? 0)) s.add(v);
+  }
+  return [...s].slice(1).map(o.f || fmt);
+}
+
+/* ============================================================
+   MATEMÁTICAS (generadas: nunca se acaban)
+   ============================================================ */
+const PEOPLE = ['la flamenca Lola', 'el mono Bongo', 'la tortuga Tula', 'el loro Coco', 'la panda Mei', 'el delfín Nilo', 'la jirafa Jazz', 'el elefante Tambo'];
+const THINGS = [['maracas', 'maraca'], ['pulseras', 'pulsera'], ['entradas', 'entrada'], ['flautas', 'flauta'], ['helados', 'helado'], ['camisetas', 'camiseta']];
+const cap = s => s.charAt(0).toUpperCase() + s.slice(1);
+
+function MQ(t, q, correct, x, wrongs, big) {
+  return wrongs
+    ? { s: 'math', t, q, type: 'choice', correct: String(correct), wrongs: [...new Set(wrongs.map(String))].filter(w => w !== String(correct)), x, big }
+    : { s: 'math', t, q, type: 'num', correct: String(correct), x, big };
+}
+
+function toRoman(n) {
+  const m = [[1000, 'M'], [900, 'CM'], [500, 'D'], [400, 'CD'], [100, 'C'], [90, 'XC'], [50, 'L'], [40, 'XL'], [10, 'X'], [9, 'IX'], [5, 'V'], [4, 'IV'], [1, 'I']];
+  let r = ''; for (const [v, s] of m) while (n >= v) { r += s; n -= v; } return r;
+}
+
+const MATH_GENS = [
+  { t: 'sumas', g: [3, 6], f(g, h) {
+    const a = g >= 5 ? R(1200, h ? 68000 : 9800) : R(h ? 245 : 105, h ? 2890 : 680);
+    const b = g >= 5 ? R(900, h ? 39000 : 7900) : R(h ? 168 : 102, h ? 1990 : 319);
+    return MQ('sumas', `${fmt(a)} + ${fmt(b)} = ?`, a + b, `${fmt(a)} + ${fmt(b)} = ${fmt(a + b)}. Suma de derecha a izquierda y no olvides «las que te llevas».`);
+  } },
+  { t: 'restas', g: [3, 6], f(g, h) {
+    const a = g >= 5 ? R(5000, h ? 90000 : 12000) : R(h ? 400 : 120, h ? 1500 : 999);
+    const b = g >= 5 ? R(1000, a - 500) : R(h ? 108 : 51, a - 20);
+    return MQ('restas', `${fmt(a)} − ${fmt(b)} = ?`, a - b, `${fmt(a)} − ${fmt(b)} = ${fmt(a - b)}. Comprueba: ${fmt(a - b)} + ${fmt(b)} = ${fmt(a)}.`);
+  } },
+  { t: 'tablas', g: [3, 6], f(g, h) {
+    if (g <= 3 || (g === 4 && !h)) {
+      const a = h ? R(6, 9) : R(2, 9), b = R(2, 10);
+      return MQ('tablas', `${a} × ${b} = ?`, a * b, `${a} × ${b} = ${a * b}. Es sumar ${a} un total de ${b} veces.`);
+    }
+    const a = h ? R(12, 48) : R(13, 99), b = h ? R(11, 35) : R(3, 9);
+    return MQ('tablas', `${a} × ${b} = ?`, a * b, `${a} × ${b} = ${fmt(a * b)}.`);
+  } },
+  { t: 'division', g: [3, 6], f(g, h) {
+    let b, c;
+    if (g <= 3) { b = R(2, h ? 9 : 5); c = R(2, h ? 10 : 9); }
+    else if (g === 4) { b = R(3, 9); c = R(6, h ? 60 : 20); }
+    else { b = h ? R(12, 25) : R(3, 9); c = h ? R(4, 30) : R(12, 120); }
+    const a = b * c;
+    return MQ('division', `${fmt(a)} : ${b} = ?`, c, `${fmt(a)} : ${b} = ${c}, porque ${c} × ${b} = ${fmt(a)}.`);
+  } },
+  { t: 'posicional', g: [3, 6], f(g, h) {
+    if (g <= 4) {
+      const n = R(1000, 9999), d = String(n).split('');
+      const names = ['unidades de millar', 'centenas', 'decenas', 'unidades'];
+      const i = R(0, 3);
+      const wrongs = [...new Set(d.filter((x, j) => j !== i && x !== d[i]))];
+      while (wrongs.length < 2) { const r = String(R(0, 9)); if (r !== d[i] && !wrongs.includes(r)) wrongs.push(r); }
+      return MQ('posicional', `¿Qué cifra ocupa las ${names[i]} en el número ${n}?`, d[i], `En ${n}: ${d[0]} unidades de millar, ${d[1]} centenas, ${d[2]} decenas y ${d[3]} unidades.`, wrongs.slice(0, 3));
+    }
+    const n = R(h ? 1000000 : 100000, h ? 9999999 : 999999), s = String(n);
+    let i; do { i = R(0, s.length - 1); } while (s[i] === '0');
+    const val = Number(s[i]) * 10 ** (s.length - 1 - i);
+    const wrongs = [val * 10, val / 10, val * 100].filter(v => v >= 1 && Number.isInteger(v)).map(fmt);
+    return MQ('posicional', `¿Cuánto vale la cifra ${s[i]} que está en la posición ${i + 1}.ª de ${fmt(n)}?`, fmt(val), `Esa cifra ${s[i]} está en el lugar de las ${['unidades', 'decenas', 'centenas', 'unidades de millar', 'decenas de millar', 'centenas de millar', 'unidades de millón'][s.length - 1 - i]}: vale ${fmt(val)}.`, wrongs);
+  } },
+  { t: 'redondeo', g: [3, 6], f(g, h) {
+    if (g <= 3) {
+      if (!h) { const n = R(11, 99); const r = Math.round(n / 10) * 10; return MQ('redondeo', `Redondea ${n} a la decena más cercana.`, r, `${n} está más cerca de ${r}. Si la unidad es 5 o más, redondeamos hacia arriba.`); }
+      const n = R(110, 990); const r = Math.round(n / 100) * 100; return MQ('redondeo', `Redondea ${n} a la centena más cercana.`, r, `Mira las decenas: ${n} → ${r}.`);
+    }
+    const n = R(1100, h ? 98999 : 9899); const r = Math.round(n / 1000) * 1000;
+    return MQ('redondeo', `Redondea ${fmt(n)} al millar más cercano.`, r, `Mira la cifra de las centenas: si es 5 o más, sube. ${fmt(n)} → ${fmt(r)}.`);
+  } },
+  { t: 'series', g: [3, 6], f(g, h) {
+    if (g <= 4) {
+      const step = pick(h ? [3, 4, 6, 7, 9, 25] : [2, 5, 10, 3]); const down = h && Math.random() < .4;
+      const start = down ? R(step * 4, step * 4 + 60) : R(0, 30); const sq = [0, 1, 2, 3].map(k => start + (down ? -1 : 1) * step * k);
+      const nx = start + (down ? -1 : 1) * step * 4;
+      return MQ('series', `¿Qué número sigue? ${sq.join(', ')}, …`, nx, `La serie ${down ? 'baja' : 'sube'} de ${step} en ${step}: ${sq[3]} ${down ? '−' : '+'} ${step} = ${nx}.`);
+    }
+    if (Math.random() < .5) { const st = R(2, 7); const sq = [st, st * 2, st * 4, st * 8]; return MQ('series', `¿Qué número sigue? ${sq.join(', ')}, …`, st * 16, `Cada número es el doble del anterior: ${st * 8} × 2 = ${st * 16}.`); }
+    const step = pick([25, 50, 75, 125, 250]); const st = R(1, 20) * 25; const sq = [0, 1, 2, 3].map(k => st + step * k);
+    return MQ('series', `¿Qué número sigue? ${sq.map(fmt).join(', ')}, …`, st + step * 4, `Suma ${step} cada vez: ${fmt(sq[3])} + ${step} = ${fmt(st + step * 4)}.`);
+  } },
+  { t: 'dobles', g: [3, 4], f(g, h) {
+    const k = R(0, h ? 2 : 1);
+    if (k === 0) { const n = R(6, h ? 75 : 45); return MQ('dobles', `¿Cuál es el doble de ${n}?`, n * 2, `El doble es multiplicar por 2: ${n} × 2 = ${n * 2}.`); }
+    if (k === 1) { const n = R(5, h ? 99 : 49) * 2; return MQ('dobles', `¿Cuál es la mitad de ${n}?`, n / 2, `La mitad es dividir entre 2: ${n} : 2 = ${n / 2}.`); }
+    const n = R(4, 33); return MQ('dobles', `¿Cuál es el triple de ${n}?`, n * 3, `El triple es multiplicar por 3: ${n} × 3 = ${n * 3}.`);
+  } },
+  { t: 'fracciones', g: [3, 4], f(g, h) {
+    if (Math.random() < .55) {
+      const d = R(2, h ? 8 : 6), k = R(1, d - 1);
+      const big = '🟧'.repeat(k) + '⬜'.repeat(d - k);
+      const w = new Set([`${d - k}/${d}`, `${k}/${d + 1}`, `${d}/${k}`, `${k + 1}/${d}`].filter(x => x !== `${k}/${d}`));
+      return MQ('fracciones', '¿Qué fracción de la barra está pintada?', `${k}/${d}`, `Hay ${d} partes iguales (denominador) y ${k} pintadas (numerador): ${k}/${d}.`, [...w].slice(0, 3), big);
+    }
+    const d = pick(h ? [2, 3, 4, 5, 10] : [2, 4]); const n = d * R(2, h ? 12 : 10);
+    const word = { 2: 'la mitad (1/2)', 3: 'un tercio (1/3)', 4: 'un cuarto (1/4)', 5: 'un quinto (1/5)', 10: 'un décimo (1/10)' }[d];
+    return MQ('fracciones', `¿Cuánto es ${word} de ${n}?`, n / d, `Para calcular 1/${d} de ${n} dividimos ${n} : ${d} = ${n / d}.`);
+  } },
+  { t: 'fracciones', g: [4, 6], f(g, h) {
+    const k = R(0, 3);
+    if (k === 0) { const b = R(3, 8), a = R(2, b - 1), n = b * R(3, 12); return MQ('fracciones', `¿Cuánto es ${a}/${b} de ${n}?`, n / b * a, `Divide entre el denominador y multiplica por el numerador: ${n} : ${b} = ${n / b}; ${n / b} × ${a} = ${n / b * a}.`); }
+    if (k === 1) { const b = R(3, 7), a = R(1, b - 1), m = R(2, 4); return MQ('fracciones', `¿Qué fracción es equivalente a ${a}/${b}?`, `${a * m}/${b * m}`, `Si multiplicas el numerador y el denominador por el mismo número (${m}), obtienes una fracción equivalente: ${a * m}/${b * m}.`, [`${a + m}/${b + m}`, `${a * m}/${b}`, `${b}/${a}`]); }
+    if (k === 2) { const d = R(5, 12); let a = R(1, d - 1), b; do { b = R(1, d - 1); } while (b === a); const c = Math.max(a, b);
+      return MQ('fracciones', '¿Qué fracción es mayor?', `${c}/${d}`, `Con el mismo denominador, es mayor la que tiene el numerador más grande: ${c}/${d}.`, [`${Math.min(a, b)}/${d}`]); }
+    const d = R(5, 12), a = R(1, d - 3), b = R(1, d - a - 1);
+    return MQ('fracciones', `${a}/${d} + ${b}/${d} = ?`, `${a + b}/${d}`, `Con el mismo denominador se suman los numeradores y el denominador se queda igual: ${a + b}/${d}.`, [`${a + b}/${d * 2}`, `${a * b}/${d}`, `${a + b + 1}/${d}`, `${a + b - 1}/${d}`]);
+  } },
+  { t: 'problemas', g: [3, 6], f(g, h) {
+    const who = pick(PEOPLE), [pl] = pick(THINGS), k = R(0, 3);
+    if (g <= 3) {
+      if (k === 0) { const n = R(2, h ? 9 : 5), p = R(2, h ? 9 : 5); return MQ('problemas', `${cap(who)} compra ${n} ${pl} a ${p} € cada una. ¿Cuántos euros paga?`, n * p, `${n} × ${p} € = ${n * p} €.`); }
+      if (k === 1) { const t = R(h ? 30 : 15, h ? 90 : 50), s = R(5, t - 3); return MQ('problemas', `${cap(who)} tiene ${t} € y gasta ${s} € en ${pl}. ¿Cuántos euros le quedan?`, t - s, `Es una resta: ${t} − ${s} = ${t - s} €.`); }
+      if (k === 2) { const r = R(2, h ? 9 : 5), c = R(3, 9); return MQ('problemas', `En el gran baile hay ${r} filas con ${c} bailarines en cada fila. ¿Cuántos bailarines hay?`, r * c, `${r} filas × ${c} bailarines = ${r * c}.`); }
+      const kids = R(2, 6), each = R(2, h ? 9 : 6); return MQ('problemas', `${cap(who)} reparte ${kids * each} ${pl} entre ${kids} amigos a partes iguales. ¿Cuántas recibe cada uno?`, each, `Es una división: ${kids * each} : ${kids} = ${each}.`);
+    }
+    if (k === 0) { const n = R(3, 9), p = R(12, 35), tot = n * p, bill = [50, 100, 200, 500].find(b => b > tot); return MQ('problemas', `${cap(who)} compra ${n} ${pl} a ${p} € cada una y paga con un billete de ${bill} €. ¿Cuántos euros le devuelven?`, bill - tot, `Primero multiplica: ${n} × ${p} = ${tot} €. Después resta: ${bill} − ${tot} = ${bill - tot} €.`); }
+    if (k === 1) { const shows = R(3, 8), seats = R(45, 160); return MQ('problemas', `Un teatro tiene ${seats} butacas. Si se llena en ${shows} funciones, ¿cuántas entradas se venden en total?`, seats * shows, `${seats} × ${shows} = ${fmt(seats * shows)} entradas.`); }
+    if (k === 2) { const groups = R(4, 9), per = R(12, 28), extra = R(1, groups - 1); return MQ('problemas', `${cap(who)} tiene ${groups * per + extra} pegatinas y las pega en páginas de ${per}. ¿Cuántas páginas llena completas?`, groups, `${fmt(groups * per + extra)} : ${per} = ${groups} y sobran ${extra}.`); }
+    const a = R(120, 480), b = R(60, 300), c = R(50, a + b - 20); return MQ('problemas', `En una fiesta había ${a} personas, llegaron ${b} más y se fueron ${c}. ¿Cuántas personas quedan?`, a + b - c, `${a} + ${b} = ${a + b}; ${a + b} − ${c} = ${a + b - c}.`);
+  } },
+  { t: 'geometria', g: [3, 6], f(g, h) {
+    const polys = [['triángulo', 3], ['cuadrilátero', 4], ['pentágono', 5], ['hexágono', 6], ['octógono', 8]];
+    if (g <= 3) {
+      const k = R(0, 2);
+      if (k === 0) { const [n, s] = pick(polys); return MQ('geometria', `¿Cuántos lados tiene un ${n}?`, s, `Un ${n} tiene ${s} lados.`); }
+      if (k === 1) { const l = R(2, h ? 15 : 9); return MQ('geometria', `Un cuadrado tiene lados de ${l} cm. ¿Cuál es su perímetro en cm?`, l * 4, `El perímetro es la suma de todos los lados: ${l} × 4 = ${l * 4} cm.`); }
+      const a = R(3, 12), b = R(2, 9); return MQ('geometria', `Un rectángulo mide ${a} cm de largo y ${b} cm de ancho. ¿Cuál es su perímetro en cm?`, 2 * (a + b), `${a} + ${b} + ${a} + ${b} = ${2 * (a + b)} cm.`);
+    }
+    const k = R(0, 3);
+    if (k === 0) { const a = R(4, 25), b = R(3, 15); return MQ('geometria', `¿Cuál es el área de un rectángulo de ${a} m de largo y ${b} m de ancho? (en m²)`, a * b, `Área = largo × ancho = ${a} × ${b} = ${a * b} m².`); }
+    if (k === 1) { const b = R(2, 12) * 2, hh = R(3, 14); return MQ('geometria', `Un triángulo tiene ${b} cm de base y ${hh} cm de altura. ¿Cuál es su área en cm²?`, b * hh / 2, `Área = base × altura : 2 = ${b} × ${hh} : 2 = ${b * hh / 2} cm².`); }
+    if (k === 2) { const d = pick([R(10, 85), 90, R(95, 175), 180]); const name = d < 90 ? 'agudo' : d === 90 ? 'recto' : d < 180 ? 'obtuso' : 'llano';
+      return MQ('geometria', `Un ángulo de ${d}° es…`, name, 'Agudo: menos de 90°. Recto: 90°. Obtuso: entre 90° y 180°. Llano: 180°.', ['agudo', 'recto', 'obtuso', 'llano'].filter(x => x !== name)); }
+    const a = R(30, 90), b = R(20, 150 - a); return MQ('geometria', `Dos ángulos de un triángulo miden ${a}° y ${b}°. ¿Cuántos grados mide el tercero?`, 180 - a - b, `Los ángulos de un triángulo suman 180°: 180 − ${a} − ${b} = ${180 - a - b}°.`);
+  } },
+  { t: 'medidas', g: [3, 6], f(g, h) {
+    if (g <= 3) {
+      const opts = [
+        ['¿Cuántos centímetros hay en 1 metro?', 100, '1 m = 100 cm.'],
+        ['¿Cuántos minutos hay en media hora?', 30, 'Una hora tiene 60 minutos; la mitad son 30.'],
+        ['¿Cuántos minutos hay en un cuarto de hora?', 15, '60 : 4 = 15 minutos.'],
+        ['¿Cuántos días tiene una semana?', 7, 'Lunes, martes, miércoles, jueves, viernes, sábado y domingo: 7.'],
+        ['¿Cuántos meses tiene un año?', 12, 'De enero a diciembre hay 12 meses.'],
+        ['¿Cuántos gramos hay en 1 kilo?', 1000, '1 kg = 1000 g.'],
+      ];
+      if (h || Math.random() < .5) { const n = R(2, 6); return Math.random() < .5
+        ? MQ('medidas', `¿Cuántos centímetros son ${n} metros?`, n * 100, `1 m = 100 cm, así que ${n} m = ${n * 100} cm.`)
+        : MQ('medidas', `¿Cuántos minutos son ${n} horas?`, n * 60, `1 hora = 60 minutos, así que ${n} × 60 = ${n * 60}.`); }
+      const [q, a, x] = pick(opts); return MQ('medidas', q, a, x);
+    }
+    const k = R(0, 4);
+    if (k === 0) { const n = R(2, 15); return MQ('medidas', `¿Cuántos metros son ${n} km?`, n * 1000, `1 km = 1000 m: ${n} × 1000 = ${fmt(n * 1000)} m.`); }
+    if (k === 1) { const n = R(2, 9); return MQ('medidas', `¿Cuántos mililitros son ${n} litros?`, n * 1000, `1 l = 1000 ml: ${fmt(n * 1000)} ml.`); }
+    if (k === 2) { const n = R(12, 95) * 10; return MQ('medidas', `${n} cm son… ¿cuántos metros?`, dec(n / 100), `Divide entre 100: ${n} : 100 = ${dec(n / 100)} m.`, [dec(n / 10), dec(n / 1000), dec(n / 100 + 1)]); }
+    if (k === 3) { const n = R(2, 8), m = R(1, 9) * 100; return MQ('medidas', `¿Cuántos gramos son ${n} kg y ${m} g?`, n * 1000 + m, `${n} kg = ${fmt(n * 1000)} g; más ${m} g = ${fmt(n * 1000 + m)} g.`); }
+    const hh = R(2, 5), mm = pick([15, 30, 45]); return MQ('medidas', `Una película dura ${hh} horas y ${mm} minutos. ¿Cuántos minutos dura en total?`, hh * 60 + mm, `${hh} × 60 = ${hh * 60}; ${hh * 60} + ${mm} = ${hh * 60 + mm} minutos.`);
+  } },
+  { t: 'romanos', g: [3, 6], f(g, h) {
+    const n = g <= 3 ? R(1, h ? 50 : 20) : R(h ? 40 : 10, h ? 2030 : 400);
+    const ws = new Set(); let guard = 0; while (ws.size < 3 && guard++ < 50) { const v = n + pick([1, -1, 10, -10, 5, -5, 4, -4]); if (v > 0 && v !== n) ws.add(v); }
+    if (Math.random() < .5) return MQ('romanos', `¿Qué número es ${toRoman(n)}?`, n, `${toRoman(n)} = ${n}. Recuerda: I=1, V=5, X=10, L=50, C=100, D=500, M=1000.`, [...ws]);
+    return MQ('romanos', `¿Cómo se escribe ${n} en números romanos?`, toRoman(n), `${n} = ${toRoman(n)}.`, [...ws].map(toRoman));
+  } },
+  { t: 'decimales', g: [4, 6], f(g, h) {
+    const k = R(0, 2);
+    if (k === 0) { const a = R(11, 99) / 10, b = R(11, 99) / 10; const s = Math.round((a + b) * 10) / 10;
+      return MQ('decimales', `${dec(a)} + ${dec(b)} = ?`, dec(s), `Coloca la coma debajo de la coma: ${dec(a)} + ${dec(b)} = ${dec(s)}.`, [dec(s + 0.1), dec(s - 1), dec(s * 10)]); }
+    if (k === 1) { const x = R(2, 9) / 10; let yc; do { yc = R(11, 99); } while (yc % 10 === 0); const y = yc / 100; const big = Math.max(x, y);
+      return MQ('decimales', '¿Qué número es mayor?', dec(big), `Piensa en centésimas: ${dec(x)} = ${dec(x)}0 y ${dec(y)}. El mayor es ${dec(big)}.`, [dec(Math.min(x, y))]); }
+    const p = R(2, 9) + pick([0.5, 0.25, 0.75]), n = R(2, 4); const t = p * n;
+    return MQ('decimales', `Una entrada cuesta ${dec(p)} €. ¿Cuánto cuestan ${n} entradas?`, dec(t) + ' €', `${dec(p)} × ${n} = ${dec(t)} €.`, [dec(t + 1) + ' €', dec(t - 0.5) + ' €', dec(p + n) + ' €', dec(t + 0.5) + ' €']);
+  } },
+  { t: 'porcentajes', g: [5, 6], f(g, h) {
+    const p = pick(h ? [10, 20, 25, 50, 75] : [10, 50, 25]); const base = { 10: 10, 20: 5, 25: 4, 50: 2, 75: 4 }[p]; const n = base * R(2, 25) * (p === 10 ? 1 : 1);
+    const v = n * p / 100;
+    return MQ('porcentajes', `¿Cuánto es el ${p} % de ${n}?`, v, p === 50 ? `El 50 % es la mitad: ${n} : 2 = ${v}.` : p === 25 ? `El 25 % es la cuarta parte: ${n} : 4 = ${v}.` : p === 10 ? `El 10 % es dividir entre 10: ${n} : 10 = ${v}.` : `${n} × ${p} : 100 = ${v}.`);
+  } },
+  { t: 'multiplos', g: [5, 6], f(g, h) {
+    const k = R(0, 2);
+    if (k === 0) { const b = R(3, 9), m = b * R(3, 12); const ws = new Set(); while (ws.size < 3) { const v = m + R(1, b - 1) * pick([1, -1]); if (v % b) ws.add(v); }
+      return MQ('multiplos', `¿Cuál es múltiplo de ${b}?`, m, `${m} = ${b} × ${m / b}, así que es múltiplo de ${b}.`, [...ws]); }
+    if (k === 1) { const n = pick([12, 18, 20, 24, 30, 36, 40, 42, 48]); const divs = []; for (let i = 2; i < n; i++) if (n % i === 0) divs.push(i); const d = pick(divs);
+      const ws = new Set(); while (ws.size < 3) { const v = R(2, n - 1); if (n % v) ws.add(v); }
+      return MQ('multiplos', `¿Cuál es divisor de ${n}?`, d, `${n} : ${d} = ${n / d}, división exacta, así que ${d} es divisor de ${n}.`, [...ws]); }
+    const pr = pick([2, 3, 5, 7, 11, 13, 17, 19, 23, 29, 31, 37, 41, 43]); const comp = shuffle([9, 15, 21, 25, 27, 33, 35, 39, 49, 51, 57, 12, 14]).slice(0, 3);
+    return MQ('multiplos', '¿Cuál es un número primo?', pr, `Un número primo solo se puede dividir de forma exacta entre 1 y entre sí mismo. ${pr} es primo.`, comp);
+  } },
+  { t: 'potencias', g: [5, 6], f(g, h) {
+    const b = R(2, h ? 10 : 6), e = b > 5 ? 2 : R(2, 3); const sup = { 2: '²', 3: '³' }[e];
+    return MQ('potencias', `${b}${sup} = ?`, b ** e, `${b}${sup} = ${Array(e).fill(b).join(' × ')} = ${b ** e}. ¡Ojo! No es ${b} × ${e}.`);
+  } },
+];
+
+function genMath(grade, hard) {
+  const g = Math.max(3, Math.min(6, grade));
+  const gens = MATH_GENS.filter(x => g >= x.g[0] && g <= x.g[1]);
+  const q = pick(gens).f(g, hard);
+  q.id = 'm:' + q.q + '=' + q.correct;
+  return q;
+}
+
+/* ============================================================
+   LENGUA
+   ============================================================ */
+const SPELL = [
+  ['ambulancia', 'anbulancia', 'ambulansia', 1, 'Antes de b siempre va m: «mb».'],
+  ['campana', 'canpana', 'canpanna', 1, 'Antes de p siempre va m: «mp».'],
+  ['tambor', 'tanbor', 'tamvor', 1, 'Antes de b siempre va m: «mb».'],
+  ['cumpleaños', 'cunpleaños', 'cumpleanos', 1, 'Antes de p va m («mp») y lleva ñ.'],
+  ['cantaba', 'cantava', 'kantaba', 1, 'Los verbos terminados en -aba se escriben con b.'],
+  ['bailaba', 'bailava', 'vailaba', 1, 'Los verbos terminados en -aba van con b: bailaba.'],
+  ['bailarina', 'vailarina', 'bailarína', 1, 'Bailarina viene de «bailar», con b.'],
+  ['guitarra', 'gitarra', 'guitara', 1, 'Para el sonido «gui» escribimos gu, y entre vocales la r fuerte es rr.'],
+  ['queso', 'keso', 'cueso', 1, 'El sonido /k/ delante de e, i se escribe qu.'],
+  ['zapato', 'sapato', 'capato', 1, 'Za, zo, zu se escriben con z.'],
+  ['cereza', 'zereza', 'seresa', 1, 'Ce, ci se escriben con c; za, zo, zu con z.'],
+  ['hormiga', 'ormiga', 'hormija', 1, 'Hormiga empieza por h y se escribe con g.'],
+  ['huevo', 'güevo', 'uevo', 1, 'Las palabras que empiezan por hue- llevan h.'],
+  ['jirafa', 'girafa', 'jiraffa', 1, 'Jirafa se escribe con j.'],
+  ['llave', 'yave', 'llabe', 1, 'Llave se escribe con ll y con v.'],
+  ['ballena', 'vallena', 'ballenna', 1, 'Ballena se escribe con b y con ll.'],
+  ['nube', 'nuve', 'nubbe', 1, 'Nube se escribe con b.'],
+  ['vaso', 'baso', 'vazo', 1, 'Vaso (para beber) se escribe con v.'],
+  ['girasol', 'jirasol', 'girazol', 2, 'Girasol viene de «girar» y «sol»: con g.'],
+  ['hielo', 'yelo', 'ielo', 2, 'Las palabras que empiezan por hie- llevan h.'],
+  ['lluvia', 'yuvia', 'llubia', 2, 'Lluvia: ll al principio y v en medio.'],
+  ['escribir', 'escrivir', 'escrebir', 2, 'Los verbos terminados en -bir se escriben con b (menos hervir, servir y vivir).'],
+  ['vivir', 'bibir', 'vibir', 2, 'Vivir es una excepción de la regla -bir: se escribe con v.'],
+  ['cigüeña', 'cigueña', 'sigüeña', 2, 'Ponemos diéresis (ü) para que suene la u: güe.'],
+  ['pingüino', 'pinguino', 'pingüíno', 2, 'La diéresis hace sonar la u: güi.'],
+  ['invierno', 'imbierno', 'inbierno', 2, 'Después de n se escribe v: «nv».'],
+  ['ratón', 'raton', 'rratón', 2, 'Al principio de palabra la r ya suena fuerte. Ratón es aguda terminada en n: lleva tilde.'],
+  ['música', 'musica', 'múzica', 2, 'Música es esdrújula: las esdrújulas siempre llevan tilde.'],
+  ['canción', 'cancion', 'canzión', 2, 'Canción es aguda terminada en n: lleva tilde.'],
+  ['murciélago', 'murcielago', 'murziélago', 2, 'Murciélago es esdrújula: siempre lleva tilde.'],
+  ['hacer', 'aser', 'acer', 2, 'Hacer se escribe con h y con c.'],
+  ['árbol', 'arbol', 'árvol', 3, 'Árbol es llana y termina en l (no en n, s o vocal): lleva tilde.'],
+  ['lápiz', 'lapiz', 'lápis', 3, 'Lápiz es llana terminada en z: lleva tilde.'],
+  ['examen', 'exámen', 'esamen', 3, 'Examen es llana terminada en n: no lleva tilde.'],
+  ['joven', 'jóven', 'joben', 3, 'Joven es llana terminada en n: no lleva tilde.'],
+  ['exámenes', 'examenes', 'esámenes', 3, 'Exámenes es esdrújula: siempre lleva tilde.'],
+  ['había', 'habia', 'avía', 3, 'Había lleva h (verbo haber) y tilde en la í porque forma hiato.'],
+  ['dirección', 'direción', 'dirreción', 3, 'Dirección lleva «cc» porque tenemos «director» (con c).'],
+  ['ayer', 'aller', 'ayyer', 3, 'Ayer se escribe con y.'],
+  ['tuvo', 'tubo', 'tuvó', 3, '«Tuvo» (del verbo tener) se escribe con v. «Tubo» es un cilindro hueco.'],
+];
+
+const LENGUA = [
+  ['gramática', 1, '¿Qué palabra es un sustantivo?', 'elefante', ['saltar', 'alegre'], 'Un sustantivo nombra personas, animales, cosas o lugares.'],
+  ['gramática', 1, '¿Qué palabra es un adjetivo?', 'divertido', ['bailar', 'mesa'], 'Un adjetivo dice cómo es un sustantivo: «un baile divertido».'],
+  ['gramática', 1, '¿Qué palabra es un verbo?', 'cantar', ['canción', 'feliz'], 'Los verbos expresan acciones: cantar, bailar, saltar…'],
+  ['gramática', 1, '¿Cuál es un nombre propio?', 'Madrid', ['ciudad', 'río'], 'Los nombres propios nombran a un ser concreto y empiezan por mayúscula.'],
+  ['gramática', 1, '¿Cuál es el plural de «pez»?', 'peces', ['pezes', 'pezs'], 'Las palabras que terminan en z forman el plural con -ces: pez → peces.'],
+  ['gramática', 1, '¿Cuál es el femenino de «actor»?', 'actriz', ['actora', 'actriza'], 'Actor → actriz.'],
+  ['gramática', 1, '¿Cuál es el femenino de «caballo»?', 'yegua', ['caballa', 'vaca'], 'Algunos animales tienen una palabra distinta para el femenino: caballo → yegua.'],
+  ['gramática', 1, '¿Cuál es el diminutivo de «perro»?', 'perrito', ['perrazo', 'perrera'], 'Los diminutivos (-ito, -illo) hacen las cosas pequeñas.'],
+  ['gramática', 1, '¿Cuál es el aumentativo de «casa»?', 'casona', ['casita', 'caserío'], 'Los aumentativos (-ón, -ona, -azo) hacen las cosas grandes.'],
+  ['vocabulario', 1, '¿Cuál es el antónimo (lo contrario) de «alegre»?', 'triste', ['contento', 'feliz'], 'Los antónimos significan lo contrario: alegre ↔ triste.'],
+  ['vocabulario', 1, '¿Cuál es el antónimo de «rápido»?', 'lento', ['veloz', 'ligero'], 'Rápido ↔ lento.'],
+  ['vocabulario', 1, '¿Cuál es el antónimo de «abrir»?', 'cerrar', ['empezar', 'abrazar'], 'Abrir ↔ cerrar.'],
+  ['vocabulario', 1, '¿Cuál es un sinónimo de «bonito»?', 'precioso', ['feo', 'grande'], 'Los sinónimos significan lo mismo o casi lo mismo.'],
+  ['vocabulario', 1, '¿Cuál es un sinónimo de «empezar»?', 'comenzar', ['terminar', 'parar'], 'Empezar y comenzar significan lo mismo.'],
+  ['vocabulario', 1, '¿Cuál es un sinónimo de «contento»?', 'feliz', ['enfadado', 'cansado'], 'Contento y feliz son sinónimos.'],
+  ['sílabas', 1, '¿Cuántas sílabas tiene «mariposa»?', '4', ['3', '5'], 'Ma-ri-po-sa: 4 sílabas.'],
+  ['sílabas', 1, '¿Cuántas sílabas tiene «elefante»?', '4', ['3', '5'], 'E-le-fan-te: 4 sílabas.'],
+  ['sílabas', 1, '¿Cuántas sílabas tiene «sol»?', '1', ['2', '3'], 'Sol tiene una sola sílaba: es monosílaba.'],
+  ['sílabas', 1, '«Pato» tiene dos sílabas. ¿Cómo se llama?', 'bisílaba', ['monosílaba', 'trisílaba'], 'Mono = 1, bi = 2, tri = 3, poli = muchas.'],
+  ['orden alfabético', 1, '¿Qué palabra va primero en el diccionario?', 'abeja', ['burro', 'casa'], 'Se ordenan por la primera letra: a, b, c…'],
+  ['orden alfabético', 2, '¿Qué palabra va primero en el diccionario?', 'bailar', ['baile', 'bajo'], 'Si empiezan igual, miramos la siguiente letra: baila-r va antes que baile porque a va antes que e.'],
+  ['puntuación', 1, '¿Qué frase está bien escrita?', '¿Bailamos juntas?', ['Bailamos juntas?', '¿Bailamos juntas'], 'En español las preguntas se abren con ¿ y se cierran con ?'],
+  ['puntuación', 1, '¿Qué frase está bien escrita?', 'Mi perro se llama Toby.', ['mi perro se llama Toby.', 'Mi perro se llama toby.'], 'Mayúscula al empezar la frase y en los nombres propios.'],
+  ['comprensión', 1, 'Lola ensaya cada tarde para el festival. Está nerviosa, pero muy feliz. ¿Cómo se siente Lola?', 'nerviosa y feliz', ['triste y aburrida', 'enfadada'], 'El texto dice: «Está nerviosa, pero muy feliz».'],
+  ['comprensión', 1, 'El mono Bongo perdió su tambor en la playa. Lo buscó detrás de las palmeras y lo encontró dentro de una cueva. ¿Dónde estaba el tambor?', 'en una cueva', ['detrás de las palmeras', 'en el mar'], 'Lee hasta el final: «lo encontró dentro de una cueva».'],
+  ['ordenar', 1, 'Ordena la frase', 'Las jirafas bailan en la playa', 'order', 'Sujeto (Las jirafas) + verbo (bailan) + dónde (en la playa).'],
+  ['ordenar', 1, 'Ordena la frase', 'Mi hermana toca la guitarra', 'order', '¿Quién? Mi hermana. ¿Qué hace? Toca la guitarra.'],
+  ['ordenar', 2, 'Ordena la frase', 'Los delfines saltan muy alto', 'order', '¿Quién? Los delfines. ¿Qué hacen? Saltan muy alto.'],
+  ['vocabulario', 2, '¿Qué palabra es de la familia de «mar»?', 'marinero', ['mariposa', 'martes'], 'Marinero viene de «mar». Mariposa y martes empiezan igual, pero no tienen nada que ver.'],
+  ['vocabulario', 2, '¿Cuál es una palabra compuesta?', 'sacapuntas', ['lapicero', 'cuaderno'], 'Saca + puntas = sacapuntas: dos palabras unidas.'],
+  ['vocabulario', 2, '¿Cuál es un sinónimo de «veloz»?', 'rápido', ['lento', 'pesado'], 'Veloz y rápido significan lo mismo.'],
+  ['gramática', 2, '¿Cuál es el plural de «canción»?', 'canciones', ['canciónes', 'cancions'], 'Canción → canciones. ¡En el plural ya no lleva tilde!'],
+  ['gramática', 2, '«Bailaremos» está en tiempo…', 'futuro', ['pasado', 'presente'], 'Bailaremos = lo haremos más adelante: futuro.'],
+  ['gramática', 2, 'Completa: Ayer ___ en el concierto.', 'canté', ['cantaré', 'canto'], '«Ayer» indica pasado: canté.'],
+  ['gramática', 2, '¿Cuál es el infinitivo de «bebían»?', 'beber', ['bebido', 'bebiendo'], 'El infinitivo es el nombre del verbo y termina en -ar, -er o -ir.'],
+  ['gramática', 2, 'En «Las ballenas cantan en el mar», ¿cuál es el sujeto?', 'Las ballenas', ['cantan en el mar', 'el mar'], 'El sujeto es quien realiza la acción: ¿quién canta? Las ballenas.'],
+  ['gramática', 2, '¿Cuál es un pronombre personal?', 'nosotras', ['mesa', 'bonita'], 'Yo, tú, él, ella, nosotros, nosotras, vosotros, ellos… son pronombres personales.'],
+  ['ortografía', 2, 'Completa: Las ___ del mar son enormes.', 'olas', ['holas', 'ollas'], '«Ola» (del mar) no lleva h. «Hola» es un saludo.'],
+  ['gramática', 3, 'En «Nosotros cantamos», ¿qué persona es?', '1.ª persona del plural', ['3.ª persona del plural', '1.ª persona del singular'], 'Nosotros = 1.ª persona del plural.'],
+  ['gramática', 3, '¿De qué conjugación es el verbo «partir»?', '3.ª conjugación', ['1.ª conjugación', '2.ª conjugación'], '-ar = 1.ª, -er = 2.ª, -ir = 3.ª.'],
+  ['gramática', 3, 'En «Mi hermana baila salsa», ¿cuál es el núcleo del predicado?', 'baila', ['salsa', 'hermana'], 'El núcleo del predicado es el verbo: baila.'],
+  ['gramática', 3, 'En «esta guitarra», la palabra «esta» es un…', 'determinante demostrativo', ['pronombre personal', 'adjetivo calificativo'], 'Este, esta, ese, aquel… acompañan al sustantivo e indican cercanía: demostrativos.'],
+  ['gramática', 3, '¿Qué palabra tiene un prefijo?', 'reescribir', ['escritor', 'escribir'], 'Re- es un prefijo: va delante y significa «otra vez».'],
+  ['gramática', 3, '¿Qué significa el prefijo «des-» en «deshacer»?', 'lo contrario', ['muchas veces', 'antes'], 'Des- indica lo contrario: hacer ↔ deshacer.'],
+  ['acentuación', 3, '«Canción» es una palabra…', 'aguda', ['llana', 'esdrújula'], 'La sílaba más fuerte es la última (can-CIÓN): aguda.'],
+  ['acentuación', 3, '«Árbol» es una palabra…', 'llana', ['aguda', 'esdrújula'], 'La sílaba fuerte es la penúltima (ÁR-bol): llana.'],
+  ['acentuación', 3, '«Pájaro» es una palabra…', 'esdrújula', ['llana', 'aguda'], 'La sílaba fuerte es la antepenúltima (PÁ-ja-ro): esdrújula.'],
+  ['acentuación', 3, '¿Cuál de estas palabras lleva tilde?', 'sofá', ['reloj', 'pared'], 'Las agudas llevan tilde si terminan en vocal, n o s: so-FÁ.'],
+  ['acentuación', 3, 'Completa: ¿Quieres ___ zumo?', 'más', ['mas'], '«Más» con tilde indica cantidad.'],
+  ['acentuación', 3, 'Completa: ___ es mi mejor amigo.', 'Él', ['El'], '«Él» con tilde es un pronombre (una persona). «El» sin tilde es un artículo: el perro.'],
+  ['acentuación', 3, 'Completa: ¿Es ___ mochila?', 'tu', ['tú'], '«Tu» sin tilde indica posesión: tu mochila. «Tú» con tilde es la persona: tú bailas.'],
+  ['acentuación', 3, 'Completa: ___ bailas muy bien.', 'Tú', ['Tu'], '«Tú» con tilde es el pronombre personal.'],
+  ['ortografía', 3, 'Completa: Voy a ___ la basura.', 'echar', ['hechar', 'hecharr'], '«Echar» (tirar) se escribe sin h.'],
+  ['ortografía', 3, 'Completa: Me he ___ daño en la rodilla.', 'hecho', ['echo', 'hechó'], '«Hecho» viene del verbo hacer y lleva h.'],
+  ['literatura', 3, '«Tus ojos brillan como estrellas» es una…', 'comparación', ['personificación', 'rima'], 'Usa «como» para comparar dos cosas.'],
+  ['literatura', 3, '«El viento canta entre los árboles» es una…', 'personificación', ['comparación', 'exageración'], 'El viento no canta: le damos una acción de persona.'],
+  ['literatura', 3, 'Un texto que explica cómo hacer una receta es…', 'instructivo', ['narrativo', 'poético'], 'Los textos instructivos dan pasos para hacer algo.'],
+  ['vocabulario', 3, '«Banco» puede significar…', 'un asiento y un lugar para el dinero', ['solo un pez', 'solo un color'], 'Las palabras polisémicas tienen varios significados.'],
+  ['ordenar', 3, 'Ordena la frase', 'Mañana bailaremos en el festival de la isla', 'order', 'Cuándo (Mañana) + verbo (bailaremos) + dónde (en el festival de la isla).'],
+];
+SPELL.forEach(([c, w1, w2, l, x]) => LENGUA.push(['ortografía', l, '¿Cuál está bien escrita?', c, [w1, w2], x]));
+
+/* ============================================================
+   ENGLISH
+   ============================================================ */
+const VOCAB = [
+  // [categoría, nivel, emoji, inglés, español]
+  ['animals', 1, '🐶', 'dog', 'perro'], ['animals', 1, '🐱', 'cat', 'gato'], ['animals', 1, '🐘', 'elephant', 'elefante'],
+  ['animals', 1, '🦒', 'giraffe', 'jirafa'], ['animals', 1, '🐒', 'monkey', 'mono'], ['animals', 1, '🦁', 'lion', 'león'],
+  ['animals', 1, '🐯', 'tiger', 'tigre'], ['animals', 1, '🐻', 'bear', 'oso'], ['animals', 1, '🐰', 'rabbit', 'conejo'],
+  ['animals', 1, '🐢', 'turtle', 'tortuga'], ['animals', 1, '🐬', 'dolphin', 'delfín'], ['animals', 1, '🐧', 'penguin', 'pingüino'],
+  ['animals', 1, '🐸', 'frog', 'rana'], ['animals', 1, '🐍', 'snake', 'serpiente'], ['animals', 1, '🦋', 'butterfly', 'mariposa'],
+  ['animals', 1, '🐴', 'horse', 'caballo'], ['animals', 1, '🐄', 'cow', 'vaca'], ['animals', 1, '🐑', 'sheep', 'oveja'],
+  ['animals', 1, '🦆', 'duck', 'pato'], ['animals', 1, '🐭', 'mouse', 'ratón'], ['animals', 2, '🦉', 'owl', 'búho'],
+  ['animals', 2, '🦊', 'fox', 'zorro'], ['animals', 2, '🦓', 'zebra', 'cebra'], ['animals', 2, '🦩', 'flamingo', 'flamenco'],
+  ['animals', 2, '🐙', 'octopus', 'pulpo'], ['animals', 2, '🐌', 'snail', 'caracol'], ['animals', 2, '🐜', 'ant', 'hormiga'],
+  ['animals', 2, '🦀', 'crab', 'cangrejo'], ['animals', 2, '🐳', 'whale', 'ballena'], ['animals', 2, '🦘', 'kangaroo', 'canguro'],
+  ['animals', 2, '🐝', 'bee', 'abeja'], ['animals', 2, '🦈', 'shark', 'tiburón'], ['animals', 3, '🦇', 'bat', 'murciélago'],
+  ['animals', 3, '🦔', 'hedgehog', 'erizo'], ['animals', 3, '🦎', 'lizard', 'lagarto'], ['animals', 3, '🐿️', 'squirrel', 'ardilla'],
+  ['food', 1, '🍎', 'apple', 'manzana'], ['food', 1, '🍌', 'banana', 'plátano'], ['food', 1, '🍓', 'strawberry', 'fresa'],
+  ['food', 1, '🍊', 'orange', 'naranja'], ['food', 1, '🍇', 'grapes', 'uvas'], ['food', 1, '🍞', 'bread', 'pan'],
+  ['food', 1, '🧀', 'cheese', 'queso'], ['food', 1, '🥚', 'egg', 'huevo'], ['food', 1, '🥛', 'milk', 'leche'],
+  ['food', 1, '🍕', 'pizza', 'pizza'], ['food', 1, '🍰', 'cake', 'pastel'], ['food', 1, '🍦', 'ice cream', 'helado'],
+  ['food', 2, '🍉', 'watermelon', 'sandía'], ['food', 2, '🍐', 'pear', 'pera'], ['food', 2, '🍋', 'lemon', 'limón'],
+  ['food', 2, '🥕', 'carrot', 'zanahoria'], ['food', 2, '🍅', 'tomato', 'tomate'], ['food', 2, '🥔', 'potato', 'patata'],
+  ['food', 2, '🍪', 'biscuit', 'galleta'], ['food', 2, '🥪', 'sandwich', 'bocadillo'], ['food', 2, '🍚', 'rice', 'arroz'],
+  ['food', 3, '🍯', 'honey', 'miel'], ['food', 3, '🥗', 'salad', 'ensalada'], ['food', 3, '🍄', 'mushroom', 'champiñón'],
+  ['music', 1, '🎸', 'guitar', 'guitarra'], ['music', 1, '🥁', 'drum', 'tambor'], ['music', 1, '🎹', 'piano', 'piano'],
+  ['music', 2, '🎺', 'trumpet', 'trompeta'], ['music', 2, '🎻', 'violin', 'violín'], ['music', 2, '🎤', 'microphone', 'micrófono'],
+  ['music', 2, '🎧', 'headphones', 'auriculares'], ['music', 3, '🎷', 'saxophone', 'saxofón'],
+  ['clothes', 1, '👕', 'T-shirt', 'camiseta'], ['clothes', 1, '👗', 'dress', 'vestido'], ['clothes', 1, '🧦', 'socks', 'calcetines'],
+  ['clothes', 1, '👒', 'hat', 'sombrero'], ['clothes', 2, '👖', 'jeans', 'vaqueros'], ['clothes', 2, '🧣', 'scarf', 'bufanda'],
+  ['clothes', 2, '🧤', 'gloves', 'guantes'], ['clothes', 2, '🧥', 'coat', 'abrigo'], ['clothes', 2, '👟', 'trainers', 'zapatillas'],
+  ['clothes', 3, '🩳', 'shorts', 'pantalón corto'], ['clothes', 3, '👓', 'glasses', 'gafas'], ['clothes', 3, '🧢', 'cap', 'gorra'],
+  ['body', 1, '👁️', 'eye', 'ojo'], ['body', 1, '👂', 'ear', 'oreja'], ['body', 1, '👃', 'nose', 'nariz'],
+  ['body', 1, '👄', 'mouth', 'boca'], ['body', 1, '✋', 'hand', 'mano'], ['body', 2, '🦶', 'foot', 'pie'],
+  ['body', 2, '🦷', 'tooth', 'diente'], ['body', 2, '🦵', 'leg', 'pierna'], ['body', 3, '🧠', 'brain', 'cerebro'],
+  ['nature', 1, '☀️', 'sun', 'sol'], ['nature', 1, '🌙', 'moon', 'luna'], ['nature', 1, '⭐', 'star', 'estrella'],
+  ['nature', 1, '🌳', 'tree', 'árbol'], ['nature', 1, '🌸', 'flower', 'flor'], ['nature', 2, '☁️', 'cloud', 'nube'],
+  ['nature', 2, '🌈', 'rainbow', 'arcoíris'], ['nature', 2, '❄️', 'snow', 'nieve'], ['nature', 2, '🏔️', 'mountain', 'montaña'],
+  ['nature', 2, '🏖️', 'beach', 'playa'], ['nature', 3, '🌋', 'volcano', 'volcán'], ['nature', 3, '🏝️', 'island', 'isla'],
+  ['nature', 3, '⚡', 'lightning', 'rayo'],
+  ['things', 1, '📚', 'books', 'libros'], ['things', 1, '✏️', 'pencil', 'lápiz'], ['things', 1, '⚽', 'ball', 'pelota'],
+  ['things', 1, '🚲', 'bike', 'bici'], ['things', 1, '🚗', 'car', 'coche'], ['things', 1, '🚌', 'bus', 'autobús'],
+  ['things', 2, '✂️', 'scissors', 'tijeras'], ['things', 2, '🎒', 'schoolbag', 'mochila'], ['things', 2, '🪑', 'chair', 'silla'],
+  ['things', 2, '🛏️', 'bed', 'cama'], ['things', 2, '✈️', 'plane', 'avión'], ['things', 2, '🚂', 'train', 'tren'],
+  ['things', 3, '⏰', 'alarm clock', 'despertador'], ['things', 3, '🧸', 'teddy bear', 'osito de peluche'], ['things', 3, '🚢', 'ship', 'barco'],
+  ['colours', 1, '🔴', 'red', 'rojo'], ['colours', 1, '🔵', 'blue', 'azul'], ['colours', 1, '🟡', 'yellow', 'amarillo'],
+  ['colours', 1, '🟢', 'green', 'verde'], ['colours', 1, '🟠', 'orange', 'naranja'], ['colours', 2, '🟣', 'purple', 'morado'],
+  ['colours', 2, '🟤', 'brown', 'marrón'], ['colours', 2, '⚫', 'black', 'negro'], ['colours', 2, '⚪', 'white', 'blanco'],
+];
+
+function misspell(w) {
+  const ops = [
+    s => { const m = s.match(/([a-z])\1/); return m ? s.replace(m[0], m[1]) : null; },
+    s => { const idx = [...s].map((c, i) => (/[bcdfglmnprst]/.test(c) && i > 0 && s[i - 1] !== c && s[i + 1] !== c) ? i : -1).filter(i => i > 0); if (!idx.length) return null; const i = pick(idx); return s.slice(0, i) + s[i] + s.slice(i); },
+    s => { if (s.length < 4) return null; const i = R(1, s.length - 3); if (s[i] === s[i + 1]) return null; return s.slice(0, i) + s[i + 1] + s[i] + s.slice(i + 2); },
+    s => { const reps = [['ph', 'f'], ['f', 'ph'], ['c', 'k'], ['k', 'c'], ['ee', 'ea'], ['ea', 'ee'], ['y', 'i'], ['oo', 'u'], ['i', 'y'], ['wh', 'w'], ['gh', ''], ['ie', 'ei'], ['ou', 'ow'], ['a', 'e'], ['e', 'a'], ['o', 'u'], ['u', 'o'], ['ss', 's'], ['s', 'z']].filter(([a]) => s.includes(a));
+      if (!reps.length) return null; const [a, b] = pick(reps); const i = s.indexOf(a); return s.slice(0, i) + b + s.slice(i + a.length); },
+    s => { const idx = [...s].map((c, i) => (/[aeiou]/.test(c) && i > 0 && i < s.length - 1) ? i : -1).filter(i => i > 0); if (!idx.length) return null; const i = pick(idx); return s.slice(0, i) + s.slice(i + 1); },
+  ];
+  const out = new Set(); let guard = 0;
+  while (out.size < 3 && guard++ < 60) { const v = pick(ops)(w); if (v && v !== w && v.length > 1) out.add(v); }
+  return [...out];
+}
+
+const NUMW = ['zero', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten', 'eleven', 'twelve', 'thirteen', 'fourteen', 'fifteen', 'sixteen', 'seventeen', 'eighteen', 'nineteen'];
+const TENS = ['', '', 'twenty', 'thirty', 'forty', 'fifty', 'sixty', 'seventy', 'eighty', 'ninety'];
+function numWord(n) {
+  if (n < 20) return NUMW[n];
+  if (n < 100) return TENS[Math.floor(n / 10)] + (n % 10 ? '-' + NUMW[n % 10] : '');
+  const h = Math.floor(n / 100), r = n % 100;
+  return NUMW[h] + ' hundred' + (r ? ' and ' + numWord(r) : '');
+}
+
+function genVocab(levels, nOpts) {
+  const maxL = Math.max(...levels);
+  const pool = VOCAB.filter(v => v[1] <= maxL);
+  const item = pick(pool.filter(v => levels.includes(v[1])).length ? pool.filter(v => levels.includes(v[1])) : pool);
+  const [cat, , emo, en, es] = item;
+  const same = shuffle(pool.filter(v => v[0] === cat && v[3] !== en));
+  const others = same.length >= nOpts - 1 ? same : same.concat(shuffle(pool.filter(v => v[0] !== cat)));
+  const wr = others.slice(0, 3);
+  const base = { s: 'english', lang: 'en', sayAfter: en };
+  const mode = pick(maxL >= 2 && !en.includes(' ') && !en.includes('-') ? [0, 1, 2, 3, 4, 2] : [0, 1, 2, 3, 2]);
+  if (mode === 0) return { ...base, id: 'v0:' + en, t: 'vocab', q: "What's this?", big: emo, type: 'choice', correct: en, wrongs: wr.map(v => v[3]), x: `${emo} = ${en} (${es}).` };
+  if (mode === 1) return { ...base, id: 'v1:' + en, t: 'vocab', q: `Find the «${en}».`, say: en, type: 'choice', emojiOpts: true, correct: emo, wrongs: wr.map(v => v[2]), x: `${en} = ${emo} (${es}).` };
+  if (mode === 2) return { ...base, id: 'v2:' + en, t: 'listening', q: 'Listen and choose.', say: en, auto: true, type: 'choice', emojiOpts: true, correct: emo, wrongs: wr.map(v => v[2]), x: `You heard «${en}» = ${emo} (${es}).` };
+  if (mode === 3) return { ...base, id: 'v3:' + en, t: 'vocab', lang: 'es', q: `¿Cómo se dice «${es}» en inglés?`, type: 'choice', correct: en, wrongs: wr.map(v => v[3]), x: `«${es}» = ${en}.` };
+  return { ...base, id: 'v4:' + en, t: 'spelling', q: 'How do you spell it?', big: emo, type: 'choice', correct: en, wrongs: misspell(en), x: `It's spelt ${en.toUpperCase().split('').join('-')}.` };
+}
+
+function genNumber(levels) {
+  const L = Math.max(...levels);
+  const n = L === 1 ? pick([R(0, 20), R(2, 9) * 10]) : L === 2 ? R(21, 100) : R(101, 999);
+  const w = numWord(n);
+  if (Math.random() < .5) {
+    const ws = new Set(); let g = 0; while (ws.size < 3 && g++ < 40) { const v = n + pick([1, -1, 10, -10, 2, 20]); if (v >= 0 && v !== n) ws.add(numWord(v)); }
+    return { s: 'english', lang: 'en', id: 'n0:' + n, t: 'numbers', q: 'How do you write this number?', big: String(n), type: 'choice', correct: w, wrongs: [...ws], x: `${n} = ${w}.`, sayAfter: w };
+  }
+  return { s: 'english', lang: 'en', id: 'n1:' + n, t: 'numbers', q: `Write the number: «${w}»`, say: w, type: 'num', correct: String(n), x: `${w} = ${n}.` };
+}
+
+const ENGLISH = [
+  ['grammar', 1, 'I ___ got a dog.', 'have', ['has', 'am'], 'Con I / you / we / they usamos «have got».'],
+  ['grammar', 1, 'She ___ got a cat.', 'has', ['have', 'is'], 'Con he / she / it usamos «has got».'],
+  ['grammar', 1, 'There ___ three monkeys.', 'are', ['is', 'am'], '«There are» para varias cosas (plural).'],
+  ['grammar', 1, 'There ___ a piano in the room.', 'is', ['are', 'have'], '«There is» para una sola cosa (singular).'],
+  ['grammar', 1, 'My sister ___ nine years old.', 'is', ['are', 'am'], 'He / she / it → is.'],
+  ['grammar', 1, 'We ___ happy!', 'are', ['is', 'am'], 'We / you / they → are.'],
+  ['grammar', 1, 'Can a fish swim?', 'Yes, it can.', ['Yes, it is.', 'No, it can\'t.'], 'Respondemos con el mismo verbo de la pregunta: Can…? → Yes, it can.'],
+  ['grammar', 1, 'The ball is ___ the box. (dentro)', 'in', ['on', 'under'], 'in = dentro, on = encima, under = debajo.'],
+  ['grammar', 1, 'The cat is ___ the table. (encima)', 'on', ['in', 'under'], 'on = encima.'],
+  ['grammar', 1, 'The dog is ___ the bed. (debajo)', 'under', ['on', 'in'], 'under = debajo.'],
+  ['vocab', 1, 'What colour is a banana?', 'Yellow', ['Blue', 'Red'], 'Bananas are yellow. 🍌'],
+  ['vocab', 1, 'How many legs has a spider got?', 'Eight', ['Six', 'Four'], 'Spiders have got eight legs. 🕷️'],
+  ['vocab', 1, 'What day comes after Monday?', 'Tuesday', ['Thursday', 'Sunday'], 'Monday → Tuesday → Wednesday → Thursday → Friday.'],
+  ['vocab', 1, "What's the weather like? ☀️", "It's sunny.", ["It's rainy.", "It's snowy."], '☀️ sunny · 🌧️ rainy · ❄️ snowy · ☁️ cloudy.'],
+  ['vocab', 1, "What's the weather like? 🌧️", "It's rainy.", ["It's sunny.", "It's windy."], '🌧️ = rainy.'],
+  ['vocab', 1, 'Good ___! (por la mañana)', 'morning', ['night', 'evening'], 'Good morning = buenos días.'],
+  ['vocab', 1, 'The opposite of «big» is…', 'small', ['tall', 'long'], 'big ↔ small.'],
+  ['vocab', 1, 'The opposite of «hot» is…', 'cold', ['warm', 'sunny'], 'hot ↔ cold.'],
+  ['vocab', 1, 'The opposite of «happy» is…', 'sad', ['funny', 'angry'], 'happy ↔ sad.'],
+  ['vocab', 1, 'What time is it? 🕒', "It's three o'clock.", ["It's half past three.", "It's two o'clock."], 'En punto = o\'clock.'],
+  ['ordenar', 1, 'Put the words in order.', 'I like playing the piano', 'order', 'I + like + playing the piano.'],
+  ['ordenar', 1, 'Put the words in order.', 'The monkey is very funny', 'order', 'Subject + is + adjective.'],
+  ['grammar', 2, 'He ___ football on Saturdays.', 'plays', ['play', 'playing'], 'En presente, con he / she / it añadimos -s: he plays.'],
+  ['grammar', 2, 'Do you like music? — Yes, I ___.', 'do', ['am', 'like'], 'Do you…? → Yes, I do. / No, I don\'t.'],
+  ['grammar', 2, '___ she like pizza?', 'Does', ['Do', 'Is'], 'Con he / she / it la pregunta empieza por «Does».'],
+  ['grammar', 2, 'Look! The penguins ___ dancing.', 'are', ['is', 'do'], 'Present continuous: they are + -ing.'],
+  ['grammar', 2, 'She is ___ a song.', 'singing', ['sings', 'singged'], 'Present continuous: is + verbo con -ing.'],
+  ['grammar', 2, 'One mouse, two ___.', 'mice', ['mouses', 'mices'], 'Plural irregular: mouse → mice.'],
+  ['grammar', 2, 'One child, two ___.', 'children', ['childs', 'childrens'], 'Plural irregular: child → children.'],
+  ['grammar', 2, 'One tooth, two ___.', 'teeth', ['tooths', 'teeths'], 'Plural irregular: tooth → teeth.'],
+  ['grammar', 2, '___ is your birthday? — In May.', 'When', ['Where', 'Who'], 'When = cuándo.'],
+  ['grammar', 2, '___ do you live? — In Madrid.', 'Where', ['When', 'What'], 'Where = dónde.'],
+  ['grammar', 2, '___ old are you?', 'How', ['What', 'Who'], 'How old…? = ¿Cuántos años…?'],
+  ['grammar', 2, '___ is your favourite singer?', 'Who', ['Where', 'When'], 'Who = quién (personas).'],
+  ['vocab', 2, 'What month comes after March?', 'April', ['May', 'February'], 'January, February, March, April, May…'],
+  ['vocab', 2, 'What time is it? 🕧', "It's half past twelve.", ["It's twelve o'clock.", "It's quarter past twelve."], 'Y media = half past.'],
+  ['ordenar', 2, 'Put the words in order.', 'My sister can dance very well', 'order', 'Subject + can + verb + very well.'],
+  ['ordenar', 2, 'Put the words in order.', 'She is wearing a red dress', 'order', 'Present continuous: She is wearing…'],
+  ['grammar', 3, 'I ___ go to school on Sundays. (nunca)', 'never', ['always', 'often'], 'never = nunca, always = siempre, often = a menudo.'],
+  ['grammar', 3, 'Yesterday I ___ to the beach.', 'went', ['goed', 'go'], 'Go es irregular: el pasado es «went».'],
+  ['grammar', 3, 'She ___ a beautiful song last night.', 'sang', ['singed', 'sing'], 'Sing es irregular: sing → sang.'],
+  ['grammar', 3, 'We ___ at the party last Saturday.', 'danced', ['danceed', 'dancing'], 'Dance termina en e: solo añadimos -d → danced.'],
+  ['grammar', 3, 'Did you see the show? — Yes, I ___.', 'did', ['saw', 'do'], 'Did you…? → Yes, I did. / No, I didn\'t.'],
+  ['grammar', 3, "They ___ football yesterday. (no jugaron)", "didn't play", ["didn't played", "don't played"], 'Después de «didn\'t» el verbo va en infinitivo: didn\'t play.'],
+  ['grammar', 3, 'An elephant is ___ than a mouse.', 'bigger', ['biger', 'more big'], 'Big → bigger (se dobla la g).'],
+  ['grammar', 3, 'The giraffe is the ___ animal in the zoo.', 'tallest', ['taller', 'most tall'], 'Superlativo: the + -est.'],
+  ['grammar', 3, 'Dancing is ___ than sleeping!', 'more interesting', ['interestinger', 'most interesting'], 'Adjetivos largos: more + adjetivo + than.'],
+  ['grammar', 3, 'My song is ___ than yours.', 'better', ['gooder', 'best'], 'Good → better → the best.'],
+  ['grammar', 3, 'You ___ wear a helmet on your bike. (obligación)', 'must', ["mustn't", "can't"], 'must = obligación; mustn\'t = prohibición.'],
+  ['grammar', 3, 'Tomorrow we ___ visit grandma.', 'are going to', ['going to', 'is going to'], 'Planes futuros: am / is / are + going to.'],
+  ['ordenar', 3, 'Put the words in order.', 'Did you go to the party yesterday', 'order', 'Pregunta en pasado: Did + you + verbo…'],
+];
+
+/* ============================================================
+   SCIENCE (en inglés, como en el colegio bilingüe)
+   ============================================================ */
+const SCIENCE = [
+  ['living things', 1, 'Which one is a living thing?', '🌳 a tree', ['🪨 a rock', '💧 water'], 'Living things are born, feed, grow, reproduce and die. Trees are alive!'],
+  ['animals', 1, 'Which animal is a mammal?', '🐬 dolphin', ['🦈 shark', '🐢 turtle'], 'Dolphins are mammals: they breathe air and feed their babies with milk.'],
+  ['animals', 1, 'Which animal is a bird?', '🐧 penguin', ['🦇 bat', '🦋 butterfly'], 'Birds have feathers and a beak. Penguins are birds that can\'t fly!'],
+  ['animals', 1, 'Which animal is a reptile?', '🐍 snake', ['🐸 frog', '🐟 fish'], 'Reptiles have dry skin with scales.'],
+  ['animals', 1, 'Which animal is an amphibian?', '🐸 frog', ['🦎 lizard', '🐍 snake'], 'Amphibians live in water and on land. Frogs start life as tadpoles.'],
+  ['animals', 1, 'Fish breathe with their…', 'gills', ['lungs', 'nose'], 'Fish take oxygen from water with their gills.'],
+  ['animals', 1, 'Which animal is an invertebrate?', '🐌 snail', ['🐱 cat', '🐦 bird'], 'Invertebrates have no backbone.'],
+  ['animals', 1, 'A cow eats only plants. It is a…', 'herbivore', ['carnivore', 'omnivore'], 'Herbivores eat plants.'],
+  ['animals', 1, 'A lion eats meat. It is a…', 'carnivore', ['herbivore', 'omnivore'], 'Carnivores eat meat.'],
+  ['animals', 1, 'Bears eat plants and meat. They are…', 'omnivores', ['herbivores', 'carnivores'], 'Omnivores eat plants and animals.'],
+  ['plants', 1, 'Which part of a plant takes in water from the soil?', 'the roots', ['the leaves', 'the flower'], 'Roots hold the plant and absorb water.'],
+  ['plants', 1, 'What do plants need to live?', 'water, light and air', ['only soil', 'only darkness'], 'Plants need water, sunlight and air.'],
+  ['body', 1, 'Which sense do you use to listen to music?', '👂 hearing', ['👁️ sight', '👅 taste'], 'We hear with our ears.'],
+  ['body', 1, 'We taste food with our…', 'tongue', ['nose', 'skin'], 'The tongue is the organ of taste.'],
+  ['body', 1, 'Skin is the organ of…', 'touch', ['smell', 'sight'], 'We feel hot, cold and soft things with our skin.'],
+  ['body', 1, 'Which organ pumps blood around the body?', 'the heart', ['the lungs', 'the stomach'], 'The heart is a strong muscle that pumps blood. ❤️'],
+  ['body', 1, 'Our skeleton is made of…', 'bones', ['muscles', 'skin'], 'The skeleton is made of bones. It protects and supports us.'],
+  ['health', 1, 'Which is a healthy habit?', 'sleeping 9 or 10 hours', ['eating sweets all day', 'never brushing your teeth'], 'Children need lots of sleep to grow and learn.'],
+  ['matter', 1, 'Ice is a…', 'solid', ['liquid', 'gas'], 'Ice is solid water. 🧊'],
+  ['matter', 1, 'Water vapour (steam) is a…', 'gas', ['solid', 'liquid'], 'When water boils it turns into a gas: water vapour.'],
+  ['matter', 1, 'Water turns into ice when it is…', 'very cold', ['very hot', 'windy'], 'Water freezes at 0 °C.'],
+  ['materials', 1, 'Which material is transparent?', 'glass', ['wood', 'metal'], 'You can see through glass: it is transparent.'],
+  ['space', 1, 'The Earth goes around the…', 'Sun', ['Moon', 'Mars'], 'The Earth orbits the Sun. ☀️'],
+  ['space', 1, 'The Moon goes around the…', 'Earth', ['Sun', 'Jupiter'], 'The Moon is the Earth\'s satellite. 🌙'],
+  ['animals', 2, 'Animals that are born from eggs are…', 'oviparous', ['viviparous', 'herbivores'], 'Oviparous animals lay eggs: birds, reptiles, most fish…'],
+  ['animals', 2, 'Which animal is viviparous?', '🐶 dog', ['🐔 chicken', '🐢 turtle'], 'Viviparous animals are born from their mother\'s body.'],
+  ['animals', 2, 'Insects have got…', 'six legs', ['eight legs', 'four legs'], 'All insects have six legs. Spiders (eight legs) are not insects!'],
+  ['animals', 2, 'Vertebrates are animals with…', 'a backbone', ['a shell', 'no bones'], 'Vertebrates have got a backbone (columna vertebral).'],
+  ['plants', 2, 'Plants make their food in the…', 'leaves', ['roots', 'seeds'], 'Leaves use sunlight to make food.'],
+  ['body', 2, 'Which joint is in the middle of your arm?', 'the elbow', ['the knee', 'the ankle'], 'Elbow = codo, knee = rodilla, ankle = tobillo.'],
+  ['body', 2, 'How many bones has an adult got?', '206', ['50', '1,000'], 'An adult skeleton has got 206 bones.'],
+  ['body', 2, 'Muscles help us to…', 'move', ['see', 'breathe underwater'], 'Muscles pull on bones to make us move.'],
+  ['materials', 2, 'Which material is attracted by a magnet?', 'iron', ['plastic', 'wood'], 'Magnets attract iron and steel. 🧲'],
+  ['space', 2, 'How long does the Earth take to go around the Sun?', 'one year', ['one day', 'one month'], 'The Earth goes around the Sun in 365 days: one year.'],
+  ['space', 2, 'Day and night happen because the Earth…', 'spins (rotates)', ['goes around the Moon', 'stops'], 'The Earth spins once every 24 hours.'],
+  ['matter', 2, 'Water turning into vapour because of heat is called…', 'evaporation', ['condensation', 'freezing'], 'Heat makes water evaporate.'],
+  ['sound', 2, 'Sound is produced by…', 'vibrations', ['light', 'magnets'], 'When a drum or a guitar string vibrates, it makes sound. 🎸'],
+  ['body', 3, 'The basic unit of all living things is the…', 'cell', ['organ', 'bone'], 'All living things are made of cells.'],
+  ['body', 3, 'Which system breaks down the food we eat?', 'the digestive system', ['the respiratory system', 'the circulatory system'], 'The digestive system turns food into nutrients.'],
+  ['body', 3, 'Where does digestion start?', 'in the mouth', ['in the stomach', 'in the heart'], 'Digestion starts in the mouth when we chew.'],
+  ['body', 3, 'The lungs belong to the…', 'respiratory system', ['digestive system', 'nervous system'], 'We breathe with the respiratory system.'],
+  ['body', 3, 'Blood vessels that carry blood away from the heart are…', 'arteries', ['veins', 'nerves'], 'Arteries carry blood away from the heart; veins bring it back.'],
+  ['body', 3, 'The brain, the spinal cord and the nerves form the…', 'nervous system', ['skeleton', 'excretory system'], 'The nervous system controls the body.'],
+  ['body', 3, 'Which system removes waste from the blood as urine?', 'the excretory system', ['the digestive system', 'the respiratory system'], 'The kidneys clean the blood and make urine.'],
+  ['body', 3, 'How many chambers has the human heart got?', 'four', ['two', 'six'], 'Two atria and two ventricles.'],
+  ['ecosystems', 3, 'In a food chain, plants are…', 'producers', ['consumers', 'decomposers'], 'Plants produce their own food.'],
+  ['ecosystems', 3, 'Fungi and bacteria that break down dead things are…', 'decomposers', ['producers', 'herbivores'], 'Decomposers return nutrients to the soil.'],
+  ['ecosystems', 3, '🌿 → 🐛 → 🐦 → 🦅  In this food chain the caterpillar is a…', 'primary consumer', ['producer', 'decomposer'], 'The caterpillar eats the plant (producer), so it is a primary consumer.'],
+  ['ecosystems', 3, 'An ecosystem is…', 'living things and their environment', ['only animals', 'only rocks and water'], 'An ecosystem includes living things and non-living things.'],
+  ['plants', 3, 'Plants make food from sunlight. This is called…', 'photosynthesis', ['respiration', 'digestion'], 'Photosynthesis: light + water + carbon dioxide → food + oxygen.'],
+  ['plants', 3, 'During photosynthesis plants release…', 'oxygen', ['carbon dioxide', 'smoke'], 'Plants give us the oxygen we breathe.'],
+  ['plants', 3, 'Bees help plants by…', 'carrying pollen (pollination)', ['eating their roots', 'making them taller'], 'Pollination helps plants make seeds. 🐝'],
+  ['living things', 3, 'Mushrooms belong to the…', 'fungi kingdom', ['plant kingdom', 'animal kingdom'], 'Mushrooms are fungi, not plants.'],
+  ['energy', 3, 'Which energy source is renewable?', 'wind', ['coal', 'oil'], 'Renewable sources never run out: wind, sun, water.'],
+  ['energy', 3, 'Solar panels use energy from the…', 'Sun', ['wind', 'sea'], 'Solar energy comes from the Sun.'],
+  ['forces', 3, 'Which force pulls objects towards the Earth?', 'gravity', ['friction', 'magnetism'], 'Gravity makes things fall down.'],
+  ['forces', 3, 'Friction makes moving objects…', 'slow down', ['go faster', 'float'], 'Friction acts against movement.'],
+  ['light', 3, 'When light bounces off a mirror, it is called…', 'reflection', ['refraction', 'absorption'], 'Mirrors reflect light.'],
+  ['light', 3, 'A pencil in a glass of water looks broken because of…', 'refraction', ['reflection', 'gravity'], 'Light bends when it passes from water to air: refraction.'],
+  ['sound', 3, 'Which travels faster?', 'light', ['sound', 'they are the same'], 'That\'s why we see lightning before we hear thunder.'],
+  ['matter', 3, 'Water vapour cooling down and forming clouds is called…', 'condensation', ['evaporation', 'precipitation'], 'Condensation: gas → liquid.'],
+  ['matter', 3, 'To separate sand from water you can…', 'filter it', ['freeze it', 'shake it'], 'A filter lets water pass but keeps the sand.'],
+  ['matter', 3, 'Salt dissolved in water is a…', 'solution', ['solid', 'magnet'], 'When salt dissolves in water we get a solution.'],
+  ['space', 3, 'Which planet is closest to the Sun?', 'Mercury', ['Venus', 'Mars'], 'Mercury, Venus, Earth, Mars, Jupiter, Saturn, Uranus, Neptune.'],
+  ['space', 3, 'Which is the biggest planet?', 'Jupiter', ['Saturn', 'Earth'], 'Jupiter is the biggest planet in the Solar System.'],
+  ['space', 3, 'Which planet is called the Red Planet?', 'Mars', ['Venus', 'Neptune'], 'Mars looks red because of iron in its soil.'],
+  ['space', 3, 'How many planets are there in the Solar System?', 'eight', ['nine', 'seven'], 'There are eight planets.'],
+  ['earth', 3, 'The outer layer of the Earth where we live is the…', 'crust', ['mantle', 'core'], 'Crust (corteza), mantle (manto), core (núcleo).'],
+];
+
+/* Convierte los bancos a objetos de pregunta */
+function buildBank(rows, s, lang) {
+  return rows.map((r, i) => {
+    const [t, l, q, c, w, x, big] = r;
+    const o = { id: s + ':' + i, s, t, l, q, correct: c, x, big, lang };
+    if (w === 'order') { o.type = 'order'; } else { o.type = 'choice'; o.wrongs = w; }
+    if (lang === 'en' && o.type === 'choice') o.sayAfter = c.replace(/^[^\w]+/u, '');
+    return o;
+  });
+}
+const BANK = {
+  lengua: buildBank(LENGUA, 'lengua', 'es'),
+  english: buildBank(ENGLISH, 'english', 'en'),
+  science: buildBank(SCIENCE, 'science', 'en'),
+};
+
+/* ============================================================
+   Isla Melodía — motor del juego
+   ============================================================ */
+'use strict';
+
+const KEY = 'islaMelodia.v1';
+const app = document.getElementById('app');
+const DAY = 864e5;
+const AVATARS = ['🦩', '🐬', '🦄', '🐼', '🦊', '🐱', '🐰', '🦜'];
+const ZONES = ['math', 'lengua', 'english', 'science'];
+const PLAY_VIEWS = ['map', 'zone', 'case', 'island', 'dance'];
+
+let S = null;
+try { S = JSON.parse(localStorage.getItem(KEY)); } catch (e) { S = null; }
+if (!S || S.v !== 1) S = { v: 1, profiles: [], active: null, pin: null, limit: 0, sound: true };
+S.profiles.forEach(fixProfile);
+
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { /* sin almacenamiento: el juego sigue en memoria */ } };
+const P = () => S.profiles.find(p => p.id === S.active) || null;
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const dayStr = (d = new Date()) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+const yesterday = () => { const d = new Date(); d.setDate(d.getDate() - 1); return dayStr(d); };
+
+function newProfile(name, grade, avatar) {
+  return fixProfile({ id: 'p' + Math.random().toString(36).slice(2, 9), name, grade, avatar, notes: 15 });
+}
+function fixProfile(p) {
+  p.cases ||= {}; p.inv ||= {}; p.stats ||= {}; p.review ||= []; p.seen ||= {};
+  if (!Array.isArray(p.grid) || p.grid.length !== 30) p.grid = Array(30).fill(null);
+  p.streak ||= { last: null, n: 0 }; p.time ||= { day: null, ms: 0 }; p.bonus ||= { day: null, n: 0 };
+  p.best ||= 0; p.notes ??= 15;
+  return p;
+}
+
+let V = { name: S.profiles.length ? 'profiles' : 'setup' };
+let C = null; // partida (caso) en curso
+let SETUP = [{ name: '', grade: 3, avatar: '🦩' }, { name: '', grade: 5, avatar: '🐬' }];
+
+/* ============================================================
+   Sonido: efectos, voz y la música de la fiesta
+   ============================================================ */
+let AC = null, NOISE = null;
+function ac() {
+  try {
+    if (!AC) { const K = window.AudioContext || window.webkitAudioContext; if (!K) return null; AC = new K(); }
+    if (AC.state === 'suspended') AC.resume();
+  } catch (e) { return null; }
+  return AC;
+}
+const mtof = m => 440 * 2 ** ((m - 69) / 12);
+function tone(f, t0, dur, type = 'sine', vol = 0.15, dest, lp) {
+  const a = AC; if (!a) return;
+  const o = a.createOscillator(), g = a.createGain();
+  o.type = type; o.frequency.value = f;
+  g.gain.setValueAtTime(0.0001, t0);
+  g.gain.exponentialRampToValueAtTime(vol, t0 + 0.012);
+  g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+  let node = o;
+  if (lp) { const fl = a.createBiquadFilter(); fl.type = 'lowpass'; fl.frequency.value = lp; o.connect(fl); node = fl; }
+  node.connect(g).connect(dest || a.destination);
+  o.start(t0); o.stop(t0 + dur + 0.05);
+}
+function noise(t0, dur, vol, hp, dest) {
+  const a = AC; if (!a) return;
+  if (!NOISE) { NOISE = a.createBuffer(1, a.sampleRate * 0.5, a.sampleRate); const d = NOISE.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1; }
+  const s = a.createBufferSource(), f = a.createBiquadFilter(), g = a.createGain();
+  s.buffer = NOISE; f.type = 'highpass'; f.frequency.value = hp;
+  g.gain.setValueAtTime(vol, t0); g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+  s.connect(f).connect(g).connect(dest || a.destination); s.start(t0); s.stop(t0 + dur + 0.02);
+}
+function kick(t, dest) {
+  const a = AC, o = a.createOscillator(), g = a.createGain();
+  o.frequency.setValueAtTime(150, t); o.frequency.exponentialRampToValueAtTime(42, t + 0.12);
+  g.gain.setValueAtTime(0.55, t); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.22);
+  o.connect(g).connect(dest); o.start(t); o.stop(t + 0.25);
+}
+function voice(f, t, dur, dest) {
+  const a = AC, o = a.createOscillator(), lfo = a.createOscillator(), lg = a.createGain(), g = a.createGain();
+  o.type = 'sine'; o.frequency.value = f; lfo.frequency.value = 5.5; lg.gain.value = 5;
+  lfo.connect(lg).connect(o.frequency);
+  g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.07, t + 0.18); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+  o.connect(g).connect(dest); o.start(t); lfo.start(t); o.stop(t + dur + 0.05); lfo.stop(t + dur + 0.05);
+}
+const sfx = {
+  play(fn) { if (!S.sound) return; const a = ac(); if (a) fn(a.currentTime); },
+  ok() { this.play(t => [72, 76, 79].forEach((n, i) => tone(mtof(n), t + i * 0.07, 0.28, 'triangle', 0.13))); },
+  ko() { this.play(t => { tone(mtof(57), t, 0.2, 'sine', 0.12); tone(mtof(53), t + 0.16, 0.32, 'sine', 0.1); }); },
+  tap() { this.play(t => tone(mtof(84), t, 0.06, 'sine', 0.05)); },
+  coin() { this.play(t => { tone(mtof(88), t, 0.08, 'square', 0.04); tone(mtof(93), t + 0.07, 0.18, 'square', 0.04); }); },
+  fanfare() { this.play(t => [60, 64, 67, 72, 76, 79, 84].forEach((n, i) => tone(mtof(n), t + i * 0.08, 0.45, 'triangle', 0.1))); },
+  pad(n) { this.play(t => tone(mtof(n), t, 0.4, 'triangle', 0.2)); },
+};
+
+function speak(text, lang) {
+  try {
+    if (!('speechSynthesis' in window) || !text) return;
+    speechSynthesis.cancel();
+    const clean = String(text).replace(/___/g, ' … ').replace(/\p{Extended_Pictographic}|️|‍/gu, ' ').replace(/[«»]/g, '');
+    const u = new SpeechSynthesisUtterance(clean);
+    u.lang = lang === 'en' ? 'en-GB' : 'es-ES';
+    u.rate = lang === 'en' ? 0.85 : 0.95;
+    const vs = speechSynthesis.getVoices();
+    const v = vs.find(v => v.lang.replace('_', '-') === u.lang) || vs.find(v => v.lang.startsWith(lang));
+    if (v) u.voice = v;
+    speechSynthesis.speak(u);
+  } catch (e) { /* sin voz disponible */ }
+}
+
+/* --- Fiesta: los instrumentos colocados en la isla suman capas a la canción --- */
+const MUS = { on: false, timer: null, step: 0, next: 0, master: null, inst: new Set() };
+const CHORDS = [[60, 64, 67], [55, 59, 62], [57, 60, 64], [53, 57, 60]]; // Do · Sol · Lam · Fa
+const BASSN = [36, 43, 45, 41];
+const MELO = [[0, null, 1, null, 2, null, 1, null, 2, null, 1, 0, null, 1, null, null], [2, null, null, 1, null, 2, null, 0, 1, null, 0, null, 1, 2, null, null]];
+function startFiesta() {
+  const a = ac(); if (!a) { toast('Este móvil no puede reproducir música.'); return; }
+  const p = P(); MUS.inst = new Set(p.grid.filter(Boolean));
+  MUS.master = a.createGain(); MUS.master.gain.value = MUS.inst.has('🔊') ? 0.95 : 0.6; MUS.master.connect(a.destination);
+  MUS.on = true; MUS.step = 0; MUS.next = a.currentTime + 0.08;
+  MUS.timer = setInterval(scheduleMusic, 25);
+}
+function stopFiesta() {
+  if (!MUS.on) return;
+  clearInterval(MUS.timer); MUS.on = false;
+  try { const m = MUS.master; m.gain.setTargetAtTime(0.0001, AC.currentTime, 0.08); setTimeout(() => m.disconnect(), 600); } catch (e) { /* nada */ }
+}
+function scheduleMusic() {
+  const spb = 60 / 112 / 4;
+  while (MUS.next < AC.currentTime + 0.12) { playStep(MUS.step, MUS.next, spb); MUS.next += spb; MUS.step = (MUS.step + 1) % 64; }
+}
+function playStep(st, t, spb) {
+  const bar = Math.floor(st / 16), s = st % 16, ch = CHORDS[bar], I = MUS.inst, out = MUS.master;
+  const m = MELO[bar % 2][s];
+  if (m !== null) {
+    tone(mtof(ch[m] + 12), t, spb * 1.8, 'sine', 0.11, out);
+    if (I.has('🎺')) tone(mtof(ch[m] + 12), t, spb * 1.6, 'square', 0.03, out, 2600);
+    if (I.has('🎷')) tone(mtof(ch[m]), t, spb * 1.9, 'sawtooth', 0.035, out, 1600);
+  }
+  if (I.has('🎹') && (s === 0 || s === 8 || s === 11)) ch.forEach(n => tone(mtof(n), t, spb * 3, 'triangle', 0.045, out));
+  if (I.has('🎸') && [0, 3, 6, 8, 11, 14].includes(s)) tone(mtof(BASSN[bar] + (s === 6 || s === 14 ? 12 : 0)), t, spb * 2, 'triangle', 0.17, out);
+  if (I.has('🥁')) { if (s === 0 || s === 8 || s === 10) kick(t, out); if (s === 4 || s === 12) noise(t, 0.14, 0.22, 1200, out); }
+  if (I.size >= 3 && s % 2 === 0) noise(t, 0.04, 0.05, 7000, out);
+  if (I.has('🎻') && s === 0) tone(mtof(ch[2] + 12), t, spb * 15, 'sawtooth', 0.03, out, 1400);
+  if (I.has('🎤') && (s === 0 || s === 8)) voice(mtof(ch[1] + 12), t, spb * 7, out);
+}
+
+/* ============================================================
+   Preguntas: selección adaptativa y repaso espaciado
+   ============================================================ */
+const nOpts = p => (p.grade >= 5 ? 4 : 3);
+function levelsFor(p, idx) {
+  const g = p.grade, late = idx >= 5;
+  if (g <= 3) return late ? [1, 2] : [1];
+  if (g === 4) return late ? [2, 1, 3] : [1, 2];
+  return late ? [3, 2] : [2, 3];
+}
+function bankPick(s, p, lv, excl) {
+  let pool = BANK[s].filter(q => lv.includes(q.l) && !excl.has(q.id));
+  if (Math.random() < 0.6) { const f = pool.filter(q => q.l === lv[0]); if (f.length) pool = f; }
+  if (!pool.length) pool = BANK[s].filter(q => !excl.has(q.id));
+  const min = Math.min(...pool.map(q => p.seen[q.id] || 0));
+  return { ...pick(pool.filter(q => (p.seen[q.id] || 0) === min)) };
+}
+function makeQ(zone, p, idx, excl) {
+  const s = zone === 'stage' ? pick(ZONES) : zone;
+  const lv = levelsFor(p, idx), hard = idx >= 5;
+  let q;
+  for (let tries = 0; tries < 8; tries++) {
+    if (s === 'math') q = genMath(p.grade, hard);
+    else if (s === 'english') { const r = Math.random(); q = r < 0.45 ? genVocab(lv, nOpts(p)) : r < 0.57 ? genNumber(lv) : bankPick('english', p, lv, excl); }
+    else q = bankPick(s, p, lv, excl);
+    if (!excl.has(q.id)) break;
+  }
+  q.s = s; q.lang = q.lang || SUBJECTS[s].lang;
+  excl.add(q.id);
+  return q;
+}
+function prepQ(q, p) {
+  if (q.type === 'choice') q.opts = shuffle([q.correct, ...shuffle(q.wrongs).slice(0, nOpts(p) - 1)]);
+  if (q.type === 'order') {
+    const w = q.correct.split(' '); let sh, g = 0;
+    do { sh = shuffle(w.map((t, i) => ({ t, i }))); } while (g++ < 12 && sh.every((x, i) => x.t === w[i]));
+    q.tokens = sh.map(x => x.t);
+  }
+  delete q.spoken;
+}
+const dueReviews = p => p.review.filter(r => r.due <= Date.now());
+function reviewAdd(p, q) {
+  p.review = p.review.filter(r => r.k !== q.id);
+  const { opts, tokens, review, retry, spoken, ...clean } = q;
+  p.review.push({ k: q.id, q: clean, due: Date.now() + DAY * 0.5, box: 0 });
+  if (p.review.length > 60) p.review.shift();
+}
+function reviewOk(p, q) {
+  const r = p.review.find(x => x.k === q.id); if (!r) return;
+  r.box++;
+  if (r.box >= 3) p.review = p.review.filter(x => x !== r);
+  else r.due = Date.now() + DAY * [1, 3, 7][r.box];
+}
+
+/* ============================================================
+   Casos (misterios)
+   ============================================================ */
+const solvedIn = (p, z) => CASES[z].reduce((n, _, i) => n + (p.cases[z + ':' + i] ? 1 : 0), 0);
+const totalSolved = p => ZONES.reduce((n, z) => n + solvedIn(p, z), 0);
+const starsIn = (p, z) => CASES[z].reduce((n, _, i) => n + (p.cases[z + ':' + i] || 0), 0);
+function unlocked(p, z, i) {
+  if (i > 0 && !p.cases[z + ':' + (i - 1)]) return false;
+  if (z === 'stage') return totalSolved(p) >= (i + 1) * 3;
+  return true;
+}
+function startCase(zone, idx) {
+  const p = P(), excl = new Set(), queue = [];
+  let need = zone === 'stage' ? 6 : 4;
+  if (zone === 'review') {
+    const due = dueReviews(p).slice(0, 5);
+    due.forEach(r => queue.push({ ...r.q, review: true }));
+    need = queue.length;
+  } else {
+    dueReviews(p).filter(r => zone === 'stage' || r.q.s === zone).slice(0, zone === 'stage' ? 2 : 1)
+      .forEach(r => { queue.push({ ...r.q, review: true }); excl.add(r.q.id); });
+    while (queue.length < need) queue.push(makeQ(zone, p, idx, excl));
+  }
+  C = { zone, idx, need, opened: 0, mistakes: 0, queue: zone === 'review' ? queue : shuffle(queue), excl, cur: null, phase: 'intro' };
+  go('case');
+}
+function nextQ() {
+  const p = P();
+  let q = C.queue.shift();
+  if (!q && C.zone !== 'review') q = makeQ(C.zone, p, C.idx, C.excl);
+  if (!q) { finishCase(); return; }
+  prepQ(q, p);
+  C.cur = q; C.phase = 'q'; C.hidden = []; C.input = ''; C.sel = []; C.hint = false; C.given = null;
+}
+function answer(given) {
+  if (!C || C.phase !== 'q') return;
+  const q = C.cur, p = P();
+  const ok = q.type === 'num' ? (given !== '' && Number(given) === Number(q.correct)) : given === q.correct;
+  const st = p.stats[q.s] || (p.stats[q.s] = { ok: 0, ko: 0, t: {} });
+  const tt = st.t[q.t] || (st.t[q.t] = [0, 0]);
+  if (ok) { st.ok++; tt[0]++; } else { st.ko++; tt[1]++; }
+  if (q.id && !/^(m|n\d):/.test(q.id)) p.seen[q.id] = (p.seen[q.id] || 0) + 1;
+  C.given = given; C.ok = ok; C.phase = 'fb';
+  C.praise = pick(['¡Muy bien!', '¡Genial!', '¡Eso es!', '¡Bravo!', '¡Perfecto!', '¡Lo has clavado!']);
+  if (ok) {
+    C.opened++; sfx.ok();
+    if (q.review) reviewOk(p, q);
+    if (q.sayAfter && q.lang === 'en') setTimeout(() => speak(q.sayAfter, 'en'), 350);
+  } else {
+    C.mistakes++; sfx.ko(); reviewAdd(p, q);
+    if (!q.retry) { const copy = { ...q, retry: true }; C.queue.splice(Math.min(2, C.queue.length), 0, copy); }
+  }
+  save(); render();
+}
+function finishCase() {
+  const p = P(), z = C.zone, i = C.idx;
+  const stars = C.mistakes === 0 ? 3 : C.mistakes <= 2 ? 2 : 1;
+  let gain, gift = null, first = false;
+  if (z === 'review') gain = 3 + C.opened;
+  else {
+    const key = z + ':' + i, prev = p.cases[key] || 0;
+    first = !prev; p.cases[key] = Math.max(prev, stars);
+    gain = first ? 6 + stars * 2 : 2 + stars;
+    if (z === 'stage') gain = Math.round(gain * 1.5);
+    if (first && GIFTS[z][i]) { gift = GIFTS[z][i]; p.inv[gift] = (p.inv[gift] || 0) + 1; }
+  }
+  p.notes += gain;
+  const d = dayStr();
+  if (p.streak.last !== d) { p.streak.n = p.streak.last === yesterday() ? p.streak.n + 1 : 1; p.streak.last = d; }
+  C.result = { stars, gain, gift, first };
+  C.phase = 'done';
+  save(); sfx.fanfare();
+}
+
+/* ============================================================
+   Pantallas
+   ============================================================ */
+function go(name, extra) {
+  if (name !== 'island') stopFiesta();
+  V = { name, ...(extra || {}) };
+  if (PLAY_VIEWS.includes(name) && overLimit()) V = { name: 'rest' };
+  render(); window.scrollTo(0, 0);
+}
+function overLimit() {
+  const p = P(); if (!p || !S.limit) return false;
+  return p.time.day === dayStr() && p.time.ms >= S.limit * 60000;
+}
+
+function topbar(p) {
+  return `<header class="top">
+    <button class="who" data-a="go" data-v="profiles" aria-label="Cambiar de jugadora"><span class="av">${p.avatar}</span><span class="nm">${esc(p.name)}</span></button>
+    <div class="pills">${p.streak.n > 1 && p.streak.last === dayStr() ? `<span class="pill" title="Días seguidos jugando">☀️ ${p.streak.n} días</span>` : ''}
+    <span class="pill notes" title="Notas musicales para gastar en tu isla">♪ <b>${p.notes}</b></span></div>
+  </header>`;
+}
+function nav(cur) {
+  const it = [['map', '🗺️', 'Misterios'], ['island', '🏝️', 'Mi isla'], ['dance', '💃', 'Baile']];
+  return `<nav class="nav" aria-label="Secciones">${it.map(([v, i, l]) => `<button data-a="go" data-v="${v}" class="${cur === v ? 'on' : ''}" ${cur === v ? 'aria-current="page"' : ''}><span class="ni">${i}</span>${l}</button>`).join('')}</nav>`;
+}
+
+function vSetup() {
+  return `<main class="screen setup">
+    <div class="logo"><div class="isle-mark" aria-hidden="true">🏝️</div><h1>Isla Melodía</h1>
+    <p class="sub">El Gato Silencio se ha llevado la música de la isla. ¿Quién va a ayudar a recuperarla?</p></div>
+    ${SETUP.map((s, i) => `<section class="card setup-card">
+      <label for="setup-name-${i}">Nombre de la jugadora ${i + 1}</label>
+      <input id="setup-name-${i}" data-setup="${i}" data-f="name" value="${esc(s.name)}" placeholder="Por ejemplo: Sofía" maxlength="14" autocomplete="off">
+      <label for="setup-grade-${i}">Curso</label>
+      <select id="setup-grade-${i}" data-setup="${i}" data-f="grade">${[3, 4, 5, 6].map(g => `<option value="${g}" ${s.grade === g ? 'selected' : ''}>${g}.º de Primaria</option>`).join('')}</select>
+      <span class="lbl">Elige tu animal</span>
+      <div class="avs">${AVATARS.map(a => `<button class="avb ${s.avatar === a ? 'on' : ''}" data-a="setupAv" data-v="${i}|${a}" aria-label="Elegir ${a}">${a}</button>`).join('')}</div>
+    </section>`).join('')}
+    <button class="btn big primary" data-a="setupDone">¡A la isla! 🏝️</button>
+    <p class="fine">Todo se guarda en este móvil. No hace falta crear cuentas ni dar correos.</p>
+  </main>`;
+}
+
+function vProfiles() {
+  return `<main class="screen">
+    <div class="logo"><div class="isle-mark" aria-hidden="true">🏝️</div><h1>Isla Melodía</h1><p class="sub">¿Quién juega hoy?</p></div>
+    <div class="plist">${S.profiles.map(p => `<button class="pcard" data-a="choose" data-v="${p.id}">
+      <span class="pav">${p.avatar}</span><span class="pinfo"><span class="pname">${esc(p.name)}</span>
+      <span class="pmeta">${p.grade}.º de Primaria · ♪ ${p.notes} · ${totalSolved(p) + solvedIn(p, 'stage')} casos</span></span><span class="go-arrow" aria-hidden="true">›</span></button>`).join('')}</div>
+    <button class="btn ghost" data-a="go" data-v="parent">🔒 Zona de papá</button>
+  </main>`;
+}
+
+function vMap(p) {
+  const due = dueReviews(p).length, solved = totalSolved(p) + solvedIn(p, 'stage');
+  const story = solved === 0
+    ? `<div class="story card"><span class="story-cat" aria-hidden="true">🐈‍⬛</span><div><b>¡Alerta en la isla!</b> El Gato Silencio se ha llevado todas las canciones y los animales ya no pueden bailar. Resuelve los misterios, abre los cofres y gana notas ♪ para reconstruir tu isla.</div></div>`
+    : `<div class="progress-line"><span>Canciones recuperadas</span><b>${solved} / 50</b></div><div class="bar"><i style="width:${solved * 2}%"></i></div>`;
+  const zoneCard = z => {
+    const n = solvedIn(p, z), stars = starsIn(p, z);
+    return `<button class="zone" data-a="zone" data-v="${z}" style="--zc:${SUBJECTS[z].color}">
+      <span class="zi" aria-hidden="true">${SUBJECTS[z].icon}</span>
+      <span class="zt"><b>${SUBJECTS[z].zone}</b><span>${SUBJECTS[z].name}</span><span>${n}/10 casos · ★ ${stars}</span></span>
+      <span class="zbar" aria-hidden="true"><i style="width:${n * 10}%"></i></span></button>`;
+  };
+  const stageOpen = unlocked(p, 'stage', 0);
+  return `<main class="screen">
+    <h2 class="hello">¡Hola, ${esc(p.name)}! ${p.avatar}</h2>
+    ${story}
+    ${due ? `<button class="review card" data-a="review"><span class="zi" aria-hidden="true">🦉</span><span class="zt"><b>Repaso del búho</b><span>${due} ${due === 1 ? 'pregunta te espera' : 'preguntas te esperan'} para que no se te olviden · ♪ extra</span></span><span class="go-arrow" aria-hidden="true">›</span></button>` : ''}
+    <div class="zones">${ZONES.map(zoneCard).join('')}</div>
+    <button class="zone stage ${stageOpen ? '' : 'locked'}" data-a="${stageOpen ? 'zone' : 'lockedStage'}" data-v="stage" style="--zc:var(--c-stage)">
+      <span class="zi" aria-hidden="true">${stageOpen ? '🎤' : '🔒'}</span>
+      <span class="zt"><b>Gran Escenario</b><span>${stageOpen ? `Misterios de todas las materias · ${solvedIn(p, 'stage')}/10` : 'Resuelve 3 casos en las otras zonas para abrirlo'}</span></span>
+      <span class="zbar" aria-hidden="true"><i style="width:${solvedIn(p, 'stage') * 10}%"></i></span></button>
+  </main>`;
+}
+
+function vZone(p) {
+  const z = V.zone;
+  return `<main class="screen">
+    <div class="zhead" style="--zc:${SUBJECTS[z].color}"><button class="back" data-a="go" data-v="map" aria-label="Volver al mapa">‹</button>
+    <span class="zi" aria-hidden="true">${SUBJECTS[z].icon}</span><div><h2>${SUBJECTS[z].zone}</h2><p>${SUBJECTS[z].name}${z === 'english' || z === 'science' ? ' · in English' : ''}</p></div></div>
+    <ol class="cases">${CASES[z].map(([title, who], i) => {
+      const st = p.cases[z + ':' + i] || 0, open = unlocked(p, z, i), gift = GIFTS[z][i];
+      return `<li><button class="case ${open ? '' : 'locked'} ${st ? 'done' : ''}" data-a="${open ? 'case' : 'lockedCase'}" data-v="${i}" style="--zc:${SUBJECTS[z].color}">
+        <span class="cn">Caso ${i + 1}</span><span class="cw" aria-hidden="true">${open ? who : '🔒'}</span>
+        <span class="ct">${esc(title)}</span>
+        <span class="cs" aria-label="${st} estrellas">${st ? '★'.repeat(st) + '☆'.repeat(3 - st) : gift ? `<span class="giftchip">🎁 ${gift}</span>` : '☆☆☆'}</span></button></li>`;
+    }).join('')}</ol>
+  </main>`;
+}
+
+function locksHTML() {
+  let h = '';
+  for (let i = 0; i < C.need; i++) h += `<span class="lock ${i < C.opened ? 'open' : ''}" aria-hidden="true">${i < C.opened ? '🔓' : '🔒'}</span>`;
+  return `<div class="chest" role="img" aria-label="${C.opened} de ${C.need} candados abiertos"><span class="chest-box" aria-hidden="true">🧰</span><div class="locks">${h}</div></div>`;
+}
+function caseTitle() {
+  if (C.zone === 'review') return ['Repaso del búho', '🦉'];
+  return CASES[C.zone][C.idx];
+}
+function storyText() {
+  const z = C.zone, i = C.idx;
+  if (z === 'review') return 'El búho guarda las preguntas que se te resistieron. ¡Demuéstrale que ya las dominas!';
+  if (z === 'stage' && i === 8) return '¡Las huellas llevan al camerino! Alguien con bigotes y cola negra se esconde detrás del telón… Abre el cofre para descubrir quién es el Gato Silencio.';
+  if (z === 'stage' && i === 9) return 'El Gato Silencio lo ha confesado: se llevó la música porque nadie le había enseñado a bailar. ¡Abre el último cofre y enséñale en el Gran Baile!';
+  const lines = {
+    math: 'En la Cueva de los Números, los candados solo se abren con cuentas bien hechas.',
+    lengua: 'En el Faro de las Palabras, cada candado guarda un secreto de nuestro idioma.',
+    english: 'En Puerto English los candados solo entienden inglés. Good luck!',
+    science: 'En Selva Science los candados se abren con el poder de la ciencia (¡en inglés!).',
+    stage: 'En el Gran Escenario hay candados de todas las materias.',
+  };
+  return `¡Necesito tu ayuda! Junto al cofre hay huellas de gato 🐾. ${lines[z]} Abre los ${C.need} candados para recuperar la canción.`;
+}
+
+function vCase(p) {
+  const [title, who] = caseTitle();
+  const color = C.zone === 'review' ? 'var(--sea-deep)' : SUBJECTS[C.zone].color;
+  const head = `<div class="chead" style="--zc:${color}"><button class="back" data-a="exitCase" aria-label="Salir del caso">‹</button><div><span class="cn">${C.zone === 'review' ? 'Repaso' : 'Caso ' + (C.idx + 1)}</span><h2>${esc(title)}</h2></div></div>`;
+  if (C.phase === 'intro') {
+    return `<main class="screen case-screen" style="--zc:${color}">${head}
+      <div class="intro card"><div class="who-big" aria-hidden="true">${who}</div><p>${storyText()}</p>${locksHTML()}
+      <button class="btn big primary" data-a="startQ">Abrir el cofre</button></div></main>`;
+  }
+  if (C.phase === 'done') {
+    const r = C.result, last = C.zone === 'stage' && C.idx === 9;
+    const nextOpen = C.zone !== 'review' && C.idx < 9 && unlocked(p, C.zone, C.idx + 1);
+    return `<main class="screen case-screen" style="--zc:${color}">${head}
+      <div class="done card"><div class="burst" aria-hidden="true">🎁</div>
+      <h2>${last ? '¡La música ha vuelto a la isla!' : '¡Caso resuelto!'}</h2>
+      ${last ? '<p>El Gato Silencio ya sabe bailar y ahora toca el tambor con todos. ¡Gracias por salvar Isla Melodía!</p>' : ''}
+      <div class="stars" aria-label="${r.stars} estrellas">${'★'.repeat(r.stars)}<span>${'☆'.repeat(3 - r.stars)}</span></div>
+      <p class="gain">+${r.gain} notas ♪</p>
+      ${r.gift ? `<div class="gift"><span aria-hidden="true">${r.gift}</span><div><b>¡Has rescatado a un nuevo amigo: ${ITEM[r.gift].n}!</b><br>Está en tu mochila. Colócalo en tu isla.</div></div>` : ''}
+      ${C.mistakes ? `<p class="fine">Las preguntas que fallaste volverán en el Repaso del búho.</p>` : '<p class="fine">¡Sin ningún fallo! Eres una detective de primera.</p>'}
+      <div class="row">${nextOpen ? `<button class="btn big primary" data-a="case" data-v="${C.idx + 1}" data-z="${C.zone}">Siguiente caso</button>` : ''}
+      <button class="btn big ${nextOpen ? '' : 'primary'}" data-a="go" data-v="island">Ir a mi isla 🏝️</button>
+      <button class="btn ghost" data-a="go" data-v="${C.zone === 'review' ? 'map' : 'zone'}" ${C.zone !== 'review' ? `data-z="${C.zone}"` : ''}>Volver</button></div></div></main>`;
+  }
+  return `<main class="screen case-screen" style="--zc:${color}">${head}${locksHTML()}${qHTML(p)}</main>`;
+}
+
+function fmtQ(s) { return esc(s).replace(/___/g, '<span class="blank" aria-label="hueco"></span>'); }
+function qHTML(p) {
+  const q = C.cur, subj = SUBJECTS[q.s], fb = C.phase === 'fb';
+  let h = `<section class="qcard card" style="--qc:${subj.color}" aria-live="polite">
+    <div class="qhead"><span class="chip">${subj.icon} ${subj.name}${q.review ? ' · repaso' : ''}</span>
+    <button class="icon-btn" data-a="speak" aria-label="Escuchar la pregunta">🔊</button></div>`;
+  if (q.big) h += `<div class="big ${[...q.big].length > 4 ? 'wide' : ''}" aria-hidden="${/^\d+$/.test(q.big) ? 'false' : 'true'}">${esc(q.big)}</div>`;
+  h += `<p class="qtext" lang="${q.lang}">${fmtQ(q.q)}</p>`;
+
+  if (q.type === 'choice') {
+    h += `<div class="opts ${q.emojiOpts ? 'emo' : ''} ${q.opts.some(o => o.length > 22) ? 'long' : ''}">${q.opts.map((o, i) => {
+      if (C.hidden.includes(i)) return `<button class="opt gone" disabled aria-hidden="true">${esc(o)}</button>`;
+      let cls = '';
+      if (fb) { if (o === q.correct) cls = 'right'; else if (o === C.given) cls = 'wrong'; }
+      return `<button class="opt ${cls}" data-a="ans" data-v="${i}" ${fb ? 'disabled' : ''} lang="${q.lang}">${esc(o)}</button>`;
+    }).join('')}</div>`;
+    if (!fb && !C.hint && q.opts.length >= 3) h += `<button class="btn ghost small hint" data-a="hint">💡 Pista: quitar una opción</button>`;
+  } else if (q.type === 'num') {
+    h += `<div class="numbox ${fb ? (C.ok ? 'right' : 'wrong') : ''}" aria-label="Tu respuesta">${esc(C.input) || '<span class="ph">?</span>'}</div>`;
+    if (!fb) h += `<div class="keypad">${[1, 2, 3, 4, 5, 6, 7, 8, 9].map(n => `<button data-a="key" data-v="${n}">${n}</button>`).join('')}
+      <button data-a="key" data-v="del" aria-label="Borrar">⌫</button><button data-a="key" data-v="0">0</button>
+      <button class="ok" data-a="key" data-v="ok" aria-label="Comprobar" ${C.input ? '' : 'disabled'}>✓</button></div>`;
+  } else if (q.type === 'order') {
+    h += `<div class="orderline ${fb ? (C.ok ? 'right' : 'wrong') : ''}" aria-label="Tu frase">${C.sel.length ? C.sel.map((ti, k) => `<button class="tok on" data-a="untok" data-v="${k}" ${fb ? 'disabled' : ''}>${esc(q.tokens[ti])}</button>`).join('') : '<span class="ph">Toca las palabras en orden</span>'}</div>`;
+    if (!fb) {
+      h += `<div class="tokens">${q.tokens.map((t, i) => C.sel.includes(i) ? `<span class="tok ghost" aria-hidden="true">${esc(t)}</span>` : `<button class="tok" data-a="tok" data-v="${i}">${esc(t)}</button>`).join('')}</div>`;
+      if (C.sel.length === q.tokens.length) h += `<button class="btn big primary" data-a="checkOrder">Comprobar</button>`;
+    }
+  }
+
+  if (fb) {
+    const corr = q.type === 'num' ? fmt(q.correct) : q.correct;
+    h += C.ok
+      ? `<div class="fb ok"><b>${C.praise} Candado abierto 🔓</b>${q.x ? `<p>${esc(q.x)}</p>` : ''}<button class="btn big primary" data-a="next">Continuar</button></div>`
+      : `<div class="fb ko"><b>¡Casi! La respuesta es: <span class="ans" lang="${q.lang}">${esc(corr)}</span></b>${q.x ? `<p>${esc(q.x)}</p>` : ''}
+         <p class="fine">${q.retry ? 'La guardo en el Repaso del búho.' : 'Te la volveré a preguntar dentro de un momento.'}</p><button class="btn big primary" data-a="next">Continuar</button></div>`;
+  }
+  return h + '</section>';
+}
+
+function vIsland(p) {
+  const sel = V.sel, party = MUS.on;
+  const lights = party && p.grid.includes('✨');
+  const tiles = p.grid.map((e, i) => {
+    const it = e && ITEM[e];
+    const cls = ['tile', it ? 'full' : 'empty', it && it.k === 'animal' ? 'animal d' + (i % 4) : '', it && it.k === 'music' ? 'music' : '', V.tile === i ? 'picked' : '', sel && !e ? 'target' : ''].join(' ');
+    return `<button class="${cls}" data-a="tile" data-v="${i}" aria-label="${it ? it.n : 'Hueco libre'}">${e ? `<span>${e}</span>` : ''}</button>`;
+  }).join('');
+  const invItems = Object.entries(p.inv).filter(([, n]) => n > 0);
+  const tab = V.tab || 'animal';
+  const tabs = [['animal', 'Animales'], ['music', 'Música'], ['deco', 'Naturaleza'], ['build', 'Edificios']];
+  const shop = ITEMS.filter(i => i.k === tab && !i.gift);
+  const instCount = p.grid.filter(e => e && ITEM[e] && ITEM[e].k === 'music').length;
+  return `<main class="screen">
+    <div class="island-wrap ${party ? 'party' : ''} ${lights ? 'lights' : ''}">
+      <div class="island" role="group" aria-label="Tu isla">${tiles}</div>
+    </div>
+    <div class="isl-bar">
+      <button class="btn ${party ? '' : 'primary'}" data-a="fiesta">${party ? '⏹ Parar la fiesta' : '🎉 ¡Fiesta!'}</button>
+      <span class="fine">${instCount ? `${instCount} instrumento${instCount > 1 ? 's' : ''} sonando` : 'Coloca instrumentos para que la canción suene más'}</span>
+    </div>
+    ${V.tile != null && p.grid[V.tile] ? `<div class="pop card"><span class="pe">${p.grid[V.tile]}</span><span>${ITEM[p.grid[V.tile]].n}</span><button class="btn small" data-a="store">🎒 Guardar</button><button class="btn ghost small" data-a="untile">Cancelar</button></div>` : ''}
+    ${sel ? `<p class="hintline">Toca un hueco libre de la isla para colocar ${sel}. <button class="link" data-a="desel">Cancelar</button></p>` : ''}
+    <section class="card">
+      <h3>🎒 Mi mochila</h3>
+      ${invItems.length ? `<div class="inv">${invItems.map(([e, n]) => `<button class="invb ${sel === e ? 'on' : ''}" data-a="selInv" data-v="${e}" aria-label="${ITEM[e].n}, ${n}"><span>${e}</span>${n > 1 ? `<i>${n}</i>` : ''}</button>`).join('')}</div>` : '<p class="fine">Vacía. Compra algo en la tienda o rescata animales resolviendo casos.</p>'}
+    </section>
+    <section class="card">
+      <h3>🛍️ Tienda <span class="fine">Tienes ♪ ${p.notes}</span></h3>
+      <div class="tabs" role="tablist">${tabs.map(([k, l]) => `<button role="tab" aria-selected="${tab === k}" class="${tab === k ? 'on' : ''}" data-a="tab" data-v="${k}">${l}</button>`).join('')}</div>
+      <div class="shop">${shop.map(it => `<button class="sitem" data-a="buy" data-v="${it.e}" ${p.notes < it.p ? 'disabled' : ''}>
+        <span class="se">${it.e}</span><span class="sn">${it.n}</span><span class="sp">♪ ${it.p}</span></button>`).join('')}</div>
+    </section>
+  </main>`;
+}
+
+const PADS = [['🦩', 'pad-a', 60], ['🐒', 'pad-b', 64], ['🐢', 'pad-c', 67], ['🐬', 'pad-d', 72]];
+let SIM = { seq: [], pos: 0, state: 'idle', score: 0, reward: 0 };
+function vDance(p) {
+  const left = p.bonus.day === dayStr() ? Math.max(0, 3 - p.bonus.n) : 3;
+  const msg = { idle: 'Mira y escucha el baile de los animales. Después, cópialo en el mismo orden.', show: 'Mira con atención…', input: '¡Tu turno! Copia el baile.', over: `¡Fin! Has copiado ${SIM.score} ${SIM.score === 1 ? 'paso' : 'pasos'}.${SIM.reward ? ` Ganas ♪ ${SIM.reward}.` : ''}` }[SIM.state];
+  return `<main class="screen">
+    <h2 class="hello">Copia el baile 💃</h2>
+    <p class="sub">${msg}</p>
+    <div class="simon ${SIM.state}">${PADS.map(([e, c], i) => `<button class="pad ${c}" data-a="pad" data-v="${i}" id="pad-${i}" ${SIM.state === 'input' ? '' : 'disabled'} aria-label="Paso ${i + 1}">${e}</button>`).join('')}</div>
+    <div class="sim-info"><span>Pasos: <b>${SIM.score}</b></span><span>Récord: <b>${p.best}</b></span></div>
+    ${SIM.state === 'idle' || SIM.state === 'over' ? `<button class="btn big primary" data-a="simStart">${SIM.state === 'over' ? 'Otra vez' : 'Empezar'}</button>` : ''}
+    <p class="fine center">${left ? `Hoy puedes ganar notas en ${left} ${left === 1 ? 'partida' : 'partidas'} más (1 ♪ por cada 2 pasos).` : 'Hoy ya ganaste las notas del baile. ¡Puedes seguir jugando por diversión!'}</p>
+    <section class="card tipcard"><b>🎉 ¿Sabías que…?</b> Cada instrumento que colocas en tu isla suena en la fiesta: el tambor pone el ritmo, la guitarra el bajo, el piano los acordes y el micrófono una voz. ¡Prueba combinaciones!</section>
+  </main>`;
+}
+function simShow() {
+  SIM.state = 'show'; render();
+  let k = 0;
+  const step = () => {
+    if (V.name !== 'dance') return;
+    if (k >= SIM.seq.length) { SIM.state = 'input'; SIM.pos = 0; render(); return; }
+    const i = SIM.seq[k++], el = document.getElementById('pad-' + i);
+    if (el) { el.classList.add('lit'); setTimeout(() => el.classList.remove('lit'), 380); }
+    sfx.pad(PADS[i][2]);
+    setTimeout(step, Math.max(380, 620 - SIM.seq.length * 15));
+  };
+  setTimeout(step, 600);
+}
+function simPad(i) {
+  if (SIM.state !== 'input') return;
+  const el = document.getElementById('pad-' + i);
+  if (el) { el.classList.add('lit'); setTimeout(() => el.classList.remove('lit'), 220); }
+  if (SIM.seq[SIM.pos] !== i) {
+    sfx.ko(); SIM.state = 'over';
+    const p = P(), d = dayStr();
+    if (p.bonus.day !== d) { p.bonus.day = d; p.bonus.n = 0; }
+    SIM.reward = p.bonus.n < 3 ? Math.min(6, Math.floor(SIM.score / 2)) : 0;
+    if (SIM.reward) { p.notes += SIM.reward; p.bonus.n++; }
+    p.best = Math.max(p.best, SIM.score); save(); setTimeout(render, 250);
+    return;
+  }
+  sfx.pad(PADS[i][2]); SIM.pos++;
+  if (SIM.pos === SIM.seq.length) { SIM.score = SIM.seq.length; SIM.seq.push(R(0, 3)); SIM.state = 'show'; setTimeout(simShow, 450); render(); }
+}
+
+function vRest(p) {
+  const min = Math.round((p?.time.ms || 0) / 60000);
+  return `<main class="screen center">
+    <div class="rest-moon" aria-hidden="true">🌙</div>
+    <h2>¡Hora de descansar, ${esc(p?.name || '')}!</h2>
+    <p class="sub">Hoy has jugado ${min} minutos. Tus animales se van a dormir y te esperan mañana con más misterios.</p>
+    <button class="btn big" data-a="go" data-v="profiles">Cambiar de jugadora</button>
+    <button class="btn ghost" data-a="go" data-v="parent">🔒 Zona de papá</button>
+  </main>`;
+}
+
+/* ---------- Zona de papá ---------- */
+function vParent() {
+  const st = V.stage || (S.pin ? 'enter' : 'create');
+  if (st !== 'panel') {
+    const title = st === 'create' ? 'Crea un PIN de 4 cifras' : 'Escribe el PIN';
+    return `<main class="screen center">
+      <button class="back abs" data-a="go" data-v="${S.profiles.length ? 'profiles' : 'setup'}" aria-label="Volver">‹</button>
+      <div class="isle-mark small" aria-hidden="true">🔒</div><h2>Zona de papá</h2><p class="sub">${title}</p>
+      <div class="pindots ${V.bad ? 'shake' : ''}" aria-label="${(V.pin || '').length} de 4 cifras">${[0, 1, 2, 3].map(i => `<i class="${(V.pin || '').length > i ? 'on' : ''}"></i>`).join('')}</div>
+      <div class="keypad pin">${[1, 2, 3, 4, 5, 6, 7, 8, 9].map(n => `<button data-a="pin" data-v="${n}">${n}</button>`).join('')}<span></span><button data-a="pin" data-v="0">0</button><button data-a="pin" data-v="del" aria-label="Borrar">⌫</button></div>
+      ${st === 'create' ? '<p class="fine">Este PIN protege los ajustes y el progreso. Las niñas no lo necesitan para jugar.</p>' : ''}
+    </main>`;
+  }
+  const profCard = p => {
+    const subj = ZONES.map(z => {
+      const s = p.stats[z] || { ok: 0, ko: 0 }, n = s.ok + s.ko, pct = n ? Math.round(s.ok / n * 100) : 0;
+      return `<div class="srow"><span>${SUBJECTS[z].icon} ${SUBJECTS[z].name}</span><span class="sbar" style="--zc:${SUBJECTS[z].color}"><i style="width:${pct}%"></i></span><span class="snum">${n ? pct + ' %' : '—'}<small>${n} resp.</small></span></div>`;
+    }).join('');
+    const weak = [];
+    ZONES.forEach(z => Object.entries((p.stats[z] || {}).t || {}).forEach(([t, [ok, ko]]) => { if (ok + ko >= 3) weak.push({ z, t, pct: Math.round(ok / (ok + ko) * 100), n: ok + ko }); }));
+    weak.sort((a, b) => a.pct - b.pct);
+    const w = weak.filter(x => x.pct < 85).slice(0, 4);
+    const mins = p.time.day === dayStr() ? Math.round(p.time.ms / 60000) : 0;
+    const conf = V.confirm;
+    return `<section class="card pcard-parent">
+      <div class="pp-head"><span class="pav">${p.avatar}</span><div><h3>${esc(p.name)}</h3><span class="fine">${p.grade}.º · ${totalSolved(p) + solvedIn(p, 'stage')}/50 casos · ♪ ${p.notes} · hoy ${mins} min · ${dueReviews(p).length} en repaso</span></div></div>
+      ${subj}
+      <h4>Temas para reforzar</h4>
+      ${w.length ? `<ul class="weak">${w.map(x => `<li><span>${SUBJECTS[x.z].icon} ${esc(TOPIC_NAMES[x.t] || cap(x.t))}</span><b>${x.pct} %</b><small>${x.n} resp.</small></li>`).join('')}</ul>` : '<p class="fine">Aún no hay suficientes respuestas (o todo va de maravilla).</p>'}
+      <details><summary>Ajustes de ${esc(p.name)}</summary>
+        <label for="pf-name-${p.id}">Nombre</label><input id="pf-name-${p.id}" data-pf="name" data-id="${p.id}" value="${esc(p.name)}" maxlength="14">
+        <label for="pf-grade-${p.id}">Curso</label><select id="pf-grade-${p.id}" data-pf="grade" data-id="${p.id}">${[3, 4, 5, 6].map(g => `<option value="${g}" ${p.grade === g ? 'selected' : ''}>${g}.º de Primaria</option>`).join('')}</select>
+        <span class="lbl">Animal</span><div class="avs">${AVATARS.map(a => `<button class="avb ${p.avatar === a ? 'on' : ''}" data-a="pfAv" data-v="${p.id}|${a}">${a}</button>`).join('')}</div>
+        <div class="row wrap">
+          <button class="btn small" data-a="gift10" data-v="${p.id}">🎁 Regalar 10 notas</button>
+          <button class="btn small" data-a="more15" data-v="${p.id}">⏱ +15 min hoy</button>
+          ${conf === 'reset:' + p.id ? `<button class="btn small danger" data-a="doReset" data-v="${p.id}">Sí, borrar su progreso</button><button class="btn ghost small" data-a="noConfirm">No</button>` : `<button class="btn ghost small" data-a="confirm" data-v="reset:${p.id}">Reiniciar progreso</button>`}
+          ${conf === 'del:' + p.id ? `<button class="btn small danger" data-a="doDel" data-v="${p.id}">Sí, eliminar a ${esc(p.name)}</button><button class="btn ghost small" data-a="noConfirm">No</button>` : `<button class="btn ghost small" data-a="confirm" data-v="del:${p.id}">Eliminar jugadora</button>`}
+        </div>
+      </details>
+    </section>`;
+  };
+  return `<main class="screen">
+    <div class="zhead"><button class="back" data-a="go" data-v="profiles" aria-label="Salir">‹</button><span class="zi" aria-hidden="true">🔒</span><div><h2>Zona de papá</h2><p>Progreso y ajustes</p></div></div>
+    ${S.profiles.map(profCard).join('')}
+    <section class="card">
+      <h3>Ajustes generales</h3>
+      <label for="set-limit">Tiempo máximo de juego al día (por jugadora)</label>
+      <select id="set-limit" data-set="limit">${[0, 20, 30, 45, 60, 90].map(m => `<option value="${m}" ${S.limit === m ? 'selected' : ''}>${m ? m + ' minutos' : 'Sin límite'}</option>`).join('')}</select>
+      <label class="check"><input type="checkbox" id="set-sound" data-set="sound" ${S.sound ? 'checked' : ''}> Efectos de sonido</label>
+      <div class="row wrap">
+        ${S.profiles.length < 4 ? '<button class="btn small" data-a="addProfile">➕ Añadir jugadora</button>' : ''}
+        <button class="btn ghost small" data-a="changePin">Cambiar PIN</button>
+      </div>
+    </section>
+    <section class="card">
+      <h3>Copia de seguridad</h3>
+      <p class="fine">El progreso vive en este móvil. Si cambiáis de móvil, copia este texto y pégalo en el nuevo.</p>
+      <div class="row wrap"><button class="btn small" data-a="backup">📋 Copiar copia de seguridad</button></div>
+      <textarea id="backup-box" rows="3" readonly ${V.showBackup ? '' : 'hidden'}>${V.showBackup ? esc(JSON.stringify(S)) : ''}</textarea>
+      <label for="restore-box">Restaurar desde una copia</label>
+      <textarea id="restore-box" rows="3" placeholder="Pega aquí la copia de seguridad"></textarea>
+      <button class="btn small" data-a="restore">Restaurar</button>
+    </section>
+  </main>`;
+}
+
+function render() {
+  const p = P();
+  let h;
+  switch (V.name) {
+    case 'setup': h = vSetup(); break;
+    case 'profiles': h = vProfiles(); break;
+    case 'parent': h = vParent(); break;
+    case 'rest': h = vRest(p); break;
+    case 'case': h = topbar(p) + vCase(p); break;
+    case 'map': h = topbar(p) + vMap(p) + nav('map'); break;
+    case 'zone': h = topbar(p) + vZone(p) + nav('map'); break;
+    case 'island': h = topbar(p) + vIsland(p) + nav('island'); break;
+    case 'dance': h = topbar(p) + vDance(p) + nav('dance'); break;
+    default: h = vProfiles();
+  }
+  app.innerHTML = h;
+  app.dataset.view = V.name;
+  if (V.name === 'case' && C && C.phase === 'q' && C.cur.auto && !C.cur.spoken) {
+    C.cur.spoken = true; setTimeout(() => speak(C.cur.say, 'en'), 300);
+  }
+}
+
+let toastT = null;
+function toast(msg) {
+  const t = document.getElementById('toast'); if (!t) return;
+  t.textContent = msg; t.classList.add('show');
+  clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('show'), 2600);
+}
+
+/* ============================================================
+   Acciones
+   ============================================================ */
+const ACT = {
+  go(v, b) { if (v === 'zone' && b.dataset.z) { go('zone', { zone: b.dataset.z }); return; } if (v === 'profiles') S.active = null, save(); go(v); },
+  setupAv(v) { const [i, a] = v.split('|'); SETUP[+i].avatar = a; render(); },
+  setupDone() {
+    SETUP.forEach((s, i) => { const n = s.name.trim() || `Jugadora ${i + 1}`; S.profiles.push(newProfile(n, s.grade, s.avatar)); });
+    save(); go('profiles'); toast('¡Listo! Elige quién juega primero.');
+  },
+  choose(v) { S.active = v; save(); go('map'); },
+  zone(v) { go('zone', { zone: v }); },
+  lockedStage() { toast('Resuelve 3 casos en las otras zonas para abrir el Gran Escenario.'); },
+  lockedCase() { toast('Resuelve el caso anterior para abrir este.'); },
+  case(v, b) { startCase(b.dataset.z || V.zone, +v); },
+  review() { startCase('review', 0); },
+  startQ() { sfx.tap(); nextQ(); render(); },
+  exitCase() { const z = C.zone; C = null; z === 'review' ? go('map') : go('zone', { zone: z }); },
+  ans(v) { answer(C.cur.opts[+v]); },
+  hint() {
+    const q = C.cur; const cands = q.opts.map((o, i) => i).filter(i => q.opts[i] !== q.correct && !C.hidden.includes(i));
+    if (cands.length) { C.hidden.push(pick(cands)); C.hint = true; sfx.tap(); render(); }
+  },
+  key(v) {
+    if (v === 'del') C.input = C.input.slice(0, -1);
+    else if (v === 'ok') { if (C.input) answer(C.input); return; }
+    else if (C.input.length < 7) C.input = (C.input === '0' ? '' : C.input) + v;
+    sfx.tap(); render();
+  },
+  tok(v) { if (!C.sel.includes(+v)) C.sel.push(+v); sfx.tap(); render(); },
+  untok(v) { C.sel.splice(+v, 1); render(); },
+  checkOrder() { answer(C.sel.map(i => C.cur.tokens[i]).join(' ')); },
+  next() { if (C.opened >= C.need) finishCase(); else nextQ(); render(); window.scrollTo(0, 0); },
+  speak() { const q = C.cur; speak(q.say || q.q, q.say ? 'en' : q.lang); },
+  fiesta() { MUS.on ? stopFiesta() : startFiesta(); render(); },
+  tab(v) { V.tab = v; render(); },
+  buy(v) {
+    const p = P(), it = ITEM[v]; if (!it || p.notes < it.p) return;
+    p.notes -= it.p; p.inv[v] = (p.inv[v] || 0) + 1; V.sel = v; V.tile = null; save(); sfx.coin();
+    toast(`¡${it.n} a la mochila! Toca un hueco de la isla para colocarlo.`); render();
+  },
+  selInv(v) { V.sel = V.sel === v ? null : v; V.tile = null; sfx.tap(); render(); },
+  desel() { V.sel = null; render(); },
+  tile(v) {
+    const p = P(), i = +v;
+    if (p.grid[i]) { V.tile = V.tile === i ? null : i; render(); return; }
+    if (!V.sel) { toast('Elige algo de tu mochila o de la tienda para colocarlo.'); return; }
+    p.grid[i] = V.sel; p.inv[V.sel]--; if (p.inv[V.sel] <= 0) { delete p.inv[V.sel]; V.sel = null; }
+    save(); sfx.pad(pick([67, 72, 76]));
+    if (MUS.on) MUS.inst = new Set(p.grid.filter(Boolean));
+    render();
+  },
+  store() { const p = P(), e = p.grid[V.tile]; if (!e) return; p.inv[e] = (p.inv[e] || 0) + 1; p.grid[V.tile] = null; V.tile = null; save(); if (MUS.on) MUS.inst = new Set(p.grid.filter(Boolean)); render(); },
+  untile() { V.tile = null; render(); },
+  simStart() { ac(); SIM = { seq: [R(0, 3)], pos: 0, state: 'show', score: 0, reward: 0 }; simShow(); },
+  pad(v) { simPad(+v); },
+  pin(v) {
+    V.pin = V.pin || ''; V.bad = false;
+    if (v === 'del') V.pin = V.pin.slice(0, -1); else if (V.pin.length < 4) V.pin += v;
+    if (V.pin.length === 4) {
+      const st = V.stage || (S.pin ? 'enter' : 'create');
+      if (st === 'create') { S.pin = V.pin; save(); V.stage = 'panel'; V.pin = ''; toast('PIN guardado. ¡No lo olvides!'); }
+      else if (V.pin === S.pin) { V.stage = 'panel'; V.pin = ''; }
+      else { V.pin = ''; V.bad = true; }
+    }
+    render();
+  },
+  pfAv(v) { const [id, a] = v.split('|'); const p = S.profiles.find(x => x.id === id); if (p) { p.avatar = a; save(); render(); } },
+  gift10(v) { const p = S.profiles.find(x => x.id === v); p.notes += 10; save(); toast(`${p.name} recibe 10 notas ♪`); render(); },
+  more15(v) { const p = S.profiles.find(x => x.id === v); if (p.time.day === dayStr()) p.time.ms = Math.max(0, p.time.ms - 15 * 60000); save(); toast(`${p.name} tiene 15 minutos más hoy.`); render(); },
+  confirm(v) { V.confirm = v; render(); },
+  noConfirm() { V.confirm = null; render(); },
+  doReset(v) { const p = S.profiles.find(x => x.id === v); const fresh = newProfile(p.name, p.grade, p.avatar); Object.assign(p, fresh, { id: p.id }); V.confirm = null; save(); toast('Progreso reiniciado.'); render(); },
+  doDel(v) { S.profiles = S.profiles.filter(x => x.id !== v); if (S.active === v) S.active = null; V.confirm = null; save(); render(); },
+  addProfile() { S.profiles.push(newProfile(`Jugadora ${S.profiles.length + 1}`, 3, pick(AVATARS))); save(); render(); toast('Jugadora añadida. Cambia su nombre en sus ajustes.'); },
+  changePin() { V.stage = 'create'; V.pin = ''; render(); },
+  backup() {
+    V.showBackup = true; render();
+    const box = document.getElementById('backup-box'), txt = JSON.stringify(S);
+    const sel = () => { box.hidden = false; box.focus(); box.select(); };
+    try { navigator.clipboard.writeText(txt).then(() => toast('Copia de seguridad copiada.'), () => { sel(); toast('Selecciona y copia el texto.'); }); } catch (e) { sel(); }
+  },
+  restore() {
+    const box = document.getElementById('restore-box');
+    try {
+      const d = JSON.parse(box.value.trim());
+      if (!d || d.v !== 1 || !Array.isArray(d.profiles)) throw new Error('formato');
+      d.profiles.forEach(fixProfile); S = d; S.active = null; save(); toast('Copia restaurada.'); V = { name: 'parent', stage: 'panel' }; render();
+    } catch (e) { toast('Ese texto no es una copia válida. Cópialo completo e inténtalo otra vez.'); }
+  },
+};
+
+app.addEventListener('click', e => {
+  const b = e.target.closest('[data-a]'); if (!b || b.disabled) return;
+  const f = ACT[b.dataset.a]; if (f) f(b.dataset.v, b, e);
+});
+app.addEventListener('input', e => {
+  const t = e.target;
+  if (t.dataset.setup != null) { const s = SETUP[+t.dataset.setup]; if (t.dataset.f === 'grade') s.grade = +t.value; else s.name = t.value; }
+  if (t.dataset.pf) { const p = S.profiles.find(x => x.id === t.dataset.id); if (p) { p[t.dataset.pf] = t.dataset.pf === 'grade' ? +t.value : t.value.slice(0, 14); save(); } }
+});
+app.addEventListener('change', e => {
+  const t = e.target;
+  if (t.dataset.setup != null && t.dataset.f === 'grade') SETUP[+t.dataset.setup].grade = +t.value;
+  if (t.dataset.pf === 'grade') { const p = S.profiles.find(x => x.id === t.dataset.id); if (p) { p.grade = +t.value; save(); } }
+  if (t.dataset.set === 'limit') { S.limit = +t.value; save(); toast(S.limit ? `Límite: ${S.limit} minutos al día.` : 'Sin límite de tiempo.'); }
+  if (t.dataset.set === 'sound') { S.sound = t.checked; save(); }
+});
+
+/* Tiempo de juego del día */
+setInterval(() => {
+  const p = P(); if (!p || document.hidden || !PLAY_VIEWS.includes(V.name)) return;
+  const d = dayStr(); if (p.time.day !== d) { p.time.day = d; p.time.ms = 0; }
+  p.time.ms += 10000; save();
+  if (overLimit() && V.name !== 'case') { stopFiesta(); V = { name: 'rest' }; render(); }
+}, 10000);
+document.addEventListener('visibilitychange', () => { if (document.hidden) { stopFiesta(); if (V.name === 'island') render(); } });
+
+if ('speechSynthesis' in window) { try { speechSynthesis.getVoices(); speechSynthesis.onvoiceschanged = () => speechSynthesis.getVoices(); } catch (e) { /* nada */ } }
+if ('serviceWorker' in navigator && location.protocol === 'https:' && !/claude|anthropic|claudeusercontent/.test(location.hostname)) {
+  window.addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
+}
+render();
+
+</script>

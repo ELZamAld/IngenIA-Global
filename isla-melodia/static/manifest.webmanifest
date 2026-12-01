@@ -1,0 +1,17 @@
+{
+  "name": "Isla Melodía",
+  "short_name": "Isla Melodía",
+  "description": "Resuelve misterios de Matemáticas, Lengua, English y Science y construye tu isla musical.",
+  "lang": "es",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#FFF3DC",
+  "theme_color": "#13A0AF",
+  "icons": [
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

@@ -1,0 +1,8 @@
+[build]
+  publish = "isla-melodia/dist"
+  command = ""
+
+[[headers]]
+  for = "/sw.js"
+  [headers.values]
+    Cache-Control = "no-cache"
