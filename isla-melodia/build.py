@@ -14,15 +14,19 @@ body = (src / 'index.html').read_text().replace('/*__CSS__*/', css).replace('/*_
 
 version = hashlib.sha1(body.encode()).hexdigest()[:8]
 
+# En la web instalable, lo que va antes de <div id="app"> (título, manifest, iconos,
+# metas y estilos) tiene que ir en <head>: si no, Chrome no ve el manifest y no ofrece instalarla como app.
+cut = body.index('<div id="app">')
+head_part, body_part = body[:cut], body[cut:]
 full = f"""<!doctype html>
 <html lang="es">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <style>:root{{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}}body{{margin:0}}img{{max-width:100%}}[hidden]{{display:none!important}}</style>
-</head>
+{head_part}</head>
 <body>
-{body}
+{body_part}
 </body>
 </html>
 """

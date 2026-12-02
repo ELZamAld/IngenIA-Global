@@ -4,8 +4,6 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <style>:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0}img{max-width:100%}[hidden]{display:none!important}</style>
-</head>
-<body>
 <title>Isla Melodía</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <meta name="description" content="Juego educativo: resuelve misterios de Matemáticas, Lengua, English y Science y construye tu isla musical.">
@@ -13,6 +11,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
+<meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Isla Melodía">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -488,6 +487,8 @@ section.card h3 > .fine { margin-left: auto; }
 .story-cat, .se-emoji, .rh-emoji, .zi, .cw, .pav, .we { flex: none; }
 
 </style>
+</head>
+<body>
 <div id="app"></div>
 <div id="toast" role="status" aria-live="polite"></div>
 <noscript>Isla Melodía necesita JavaScript para funcionar.</noscript>
@@ -2574,7 +2575,7 @@ function playBirthday() {
 }
 
 if ('speechSynthesis' in window) { try { speechSynthesis.getVoices(); speechSynthesis.onvoiceschanged = () => speechSynthesis.getVoices(); } catch (e) { /* nada */ } }
-if ('serviceWorker' in navigator && location.protocol === 'https:' && !/claude|anthropic|claudeusercontent/.test(location.hostname)) {
+if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost') && !/claude\.ai|anthropic|claudeusercontent/.test(location.hostname)) {
   window.addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
 }
 
