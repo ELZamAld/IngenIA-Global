@@ -24,9 +24,9 @@ Caja de herramientas con 18 herramientas, todas incluidas, sin anuncios y sin cu
 | Resto de herramientas | ✅ | ✅ | ✅ |
 
 ## Publicar en Netlify
-**Opción A, arrastrar la carpeta:** entrá a https://app.netlify.com/drop y arrastrá la carpeta `web/` (o el zip con su contenido). Los encabezados están en `web/_headers`.
+**Opción A, arrastrar la carpeta:** entra a https://app.netlify.com/drop y arrastra la carpeta `web/` (o el zip con su contenido). Los encabezados están en `web/_headers`.
 
-**Opción B, conectado a Git:** en Netlify elegí *Add new site → Import from Git*, este repositorio y la rama. Usá **Base directory = `ingenia-kit`**; el resto lo toma de `ingenia-kit/netlify.toml` (publica `web`, sin comando de build). El `netlify.toml` de la raíz sigue publicando Isla Melodía, así que son dos sitios separados.
+**Opción B, conectado a Git:** en Netlify elige *Add new site → Import from Git*, este repositorio y la rama. Usa **Base directory = `ingenia-kit`**; el resto lo toma de `ingenia-kit/netlify.toml` (publica `web`, sin comando de build). El `netlify.toml` de la raíz sigue publicando Isla Melodía, así que son dos sitios separados.
 
 En Ajustes, el sitio ofrece descargar el APK desde `web/descargas/ingenia-kit.apk`.
 
@@ -38,7 +38,7 @@ npm install
 npx cap sync android
 cd android && ./gradlew assembleDebug      # APK en app/build/outputs/apk/debug/
 ```
-Después de cambiar algo en `web/`, corré `npx cap sync android` y volvé a compilar.
+Después de cambiar algo en `web/`, ejecuta `npx cap sync android` y vuelve a compilar.
 
 El APK incluido está firmado con la **clave de depuración**: sirve para instalarlo directamente en el teléfono (hay que permitir "orígenes desconocidos"). Para Google Play hay que generar una clave propia (`keytool`) y compilar `./gradlew bundleRelease` con esa firma. Esa clave no se sube al repositorio.
 

@@ -216,7 +216,7 @@ async function attachVideo(video, stream) { video.srcObject = stream; video.mute
 async function wakeLock() { if (NATIVE) { NATIVE.keepAwake({ on: true }).catch(() => {}); onCleanup(() => NATIVE.keepAwake({ on: false }).catch(() => {})); return; } try { const l = await navigator.wakeLock?.request('screen'); if (l) onCleanup(() => l.release().catch(() => {})); } catch {} }
 function camError(stage, e) {
   const name = e && e.name;
-  const msg = name === 'NotAllowedError' ? 'Diste permiso negado a la cámara. Habilitalo en los ajustes del navegador para este sitio.'
+  const msg = name === 'NotAllowedError' ? 'Se negó el permiso para usar la cámara. Habilítalo en los ajustes de la app o del navegador.'
     : name === 'NotFoundError' ? 'No se encontró una cámara en este dispositivo.' : (e && e.message) || 'No se pudo abrir la cámara.';
   stage.append(h(`<div class="overlay-msg"><div><b>Cámara no disponible</b><span class="muted">${esc(msg)}</span></div></div>`));
 }
@@ -243,7 +243,7 @@ function gate(stage, label, start) {
 }
 /* Avisa si en 2 s no llega ningún dato del sensor (p. ej. en una computadora). */
 function watchdog(stage, what) {
-  let got = false; const t = setTimeout(() => { if (!got && !stage.querySelector('[data-gate]')) stage.append(h(`<div class="overlay-msg"><div><b>Sin datos del sensor</b><span class="muted">Este dispositivo no está enviando datos de ${esc(what)}. Abrí la app en un teléfono o tablet.</span></div></div>`)); }, 2000);
+  let got = false; const t = setTimeout(() => { if (!got && !stage.querySelector('[data-gate]')) stage.append(h(`<div class="overlay-msg"><div><b>Sin datos del sensor</b><span class="muted">Este dispositivo no está enviando datos de ${esc(what)}. Abre la app en un teléfono o tablet.</span></div></div>`)); }, 2000);
   onCleanup(() => clearTimeout(t));
   return () => { got = true; };
 }
@@ -312,7 +312,7 @@ tool({ id: 'regla', cat: 'Medición', icon: 'ruler', name: 'Regla', desc: 'Cent�
   hud.querySelector('button').onclick = calibrate;
   function calibrate() {
     let k = pxmm || 96 / 25.4;
-    const body = h(`<div class="list"><p class="muted">Apoyá una tarjeta de crédito o de débito (85,6 mm) sobre el rectángulo y mové el control hasta que tenga el mismo ancho.</p>
+    const body = h(`<div class="list"><p class="muted">Apoya una tarjeta de crédito o de débito (85,6 mm) sobre el rectángulo y mueve el control hasta que tenga el mismo ancho.</p>
       <div style="display:grid;place-items:center;padding:8px 0;overflow:hidden"><div id="card" style="border:2px solid var(--accent);border-radius:8px;background:color-mix(in srgb,var(--accent) 12%,transparent)"></div></div>
       <input type="range" min="2" max="12" step="0.005" aria-label="Escala"><div class="row"><button class="btn" data-m>−</button><button class="btn" data-p>+</button><span style="flex:1"></span><button class="btn primary" data-s>Guardar</button></div></div>`);
     const card = $('#card', body), r = $('input', body);
@@ -402,7 +402,7 @@ tool({ id: 'transportador', cat: 'Medición', icon: 'protractor', name: 'Transpo
 }});
 
 /* ---- Distancia y altura ---- */
-tool({ id: 'distancia', cat: 'Medición', icon: 'distance', name: 'Distancia y altura', desc: 'Medí apuntando con la cámara', full: true, mount(root) {
+tool({ id: 'distancia', cat: 'Medición', icon: 'distance', name: 'Distancia y altura', desc: 'Mide apuntando con la cámara', full: true, mount(root) {
   const imp = settings.units === 'imperial', U = imp ? 3.28084 : 1, u = imp ? 'ft' : 'm';
   let H = store.get('camh', 1.5), dist = null, elev = 0, step = 'base';
   const stage = h('<div class="stage"></div>'); root.append(stage);
@@ -411,20 +411,20 @@ tool({ id: 'distancia', cat: 'Medición', icon: 'distance', name: 'Distancia y a
   const top = h(`<div class="hud top"><div><div class="muted" style="color:#fffc" id="dstep"></div><div class="mid" id="dang"></div></div><button class="btn" id="dh"></button></div>`);
   const bot = h(`<div class="hud bottom" style="flex-direction:column;align-items:stretch"><div class="row" style="justify-content:space-between"><div><small style="color:#fffc">Distancia</small><div class="mid" id="dd">—</div></div><div style="text-align:right"><small style="color:#fffc">Altura</small><div class="mid" id="dhh">—</div></div></div><div class="row"><button class="btn primary" id="dset" style="flex:1"></button><button class="btn" id="dreset">Reiniciar</button></div></div>`);
   stage.append(top, bot);
-  const label = () => { $('#dstep', top).textContent = step === 'base' ? 'Paso 1 · Apuntá a la BASE del objeto' : 'Paso 2 · Apuntá a la PUNTA del objeto'; $('#dset', bot).textContent = step === 'base' ? 'Fijar base' : 'Fijar punta'; $('#dh', top).textContent = `Altura cámara ${fmt(H * U, 2)} ${u}`; };
+  const label = () => { $('#dstep', top).textContent = step === 'base' ? 'Paso 1 · Apunta a la BASE del objeto' : 'Paso 2 · Apunta a la PUNTA del objeto'; $('#dset', bot).textContent = step === 'base' ? 'Fijar base' : 'Fijar punta'; $('#dh', top).textContent = `Altura cámara ${fmt(H * U, 2)} ${u}`; };
   label();
   camera().then(s => attachVideo(video, s)).catch(e => camError(stage, e));
   wakeLock();
   gate(stage, 'Activar sensores', () => { const got = watchdog(stage, 'movimiento'); const g = gravity(() => got());
     loop(() => { if (!g.ok) return; const n = Math.hypot(g.x, g.y, g.z) || 9.81; elev = Math.asin(clamp(-g.z / n, -1, 1)) * R2D; $('#dang', top).textContent = (elev >= 0 ? '+' : '') + fmt(elev, 1) + '°'; }); });
   $('#dset', bot).onclick = () => {
-    if (step === 'base') { if (elev > -1) return toast('Inclinate hacia abajo y apuntá a la base'); dist = H / Math.tan(-elev * D2R); $('#dd', bot).textContent = fmt(dist * U, 2) + ' ' + u; step = 'top'; vibrate(20); }
+    if (step === 'base') { if (elev > -1) return toast('Inclina el teléfono hacia abajo y apunta a la base'); dist = H / Math.tan(-elev * D2R); $('#dd', bot).textContent = fmt(dist * U, 2) + ' ' + u; step = 'top'; vibrate(20); }
     else { const ht = H + dist * Math.tan(elev * D2R); $('#dhh', bot).textContent = fmt(ht * U, 2) + ' ' + u; vibrate([20, 40, 20]); }
     label();
   };
   $('#dreset', bot).onclick = () => { step = 'base'; dist = null; $('#dd', bot).textContent = $('#dhh', bot).textContent = '—'; label(); };
   $('#dh', top).onclick = () => {
-    const body = h(`<div class="list"><p class="muted">Altura del suelo a la cámara cuando sostenés el teléfono (aprox. tu altura menos 15 cm).</p><label class="field">Altura (${u})<input type="number" step="0.01" min="0.1" value="${(H * U).toFixed(2)}"></label><button class="btn primary">Guardar</button></div>`);
+    const body = h(`<div class="list"><p class="muted">Altura del suelo a la cámara cuando sostienes el teléfono (aprox. tu altura menos 15 cm).</p><label class="field">Altura (${u})<input type="number" step="0.01" min="0.1" value="${(H * U).toFixed(2)}"></label><button class="btn primary">Guardar</button></div>`);
     const close = sheet('Altura de la cámara', body);
     $('button.primary', body).onclick = () => { const v = parseFloat($('input', body).value); if (v > 0) { H = v / U; store.set('camh', H); label(); close(); } };
   };
@@ -434,7 +434,7 @@ tool({ id: 'distancia', cat: 'Medición', icon: 'distance', name: 'Distancia y a
 tool({ id: 'brujula', cat: 'Medición', icon: 'compass', name: 'Brújula', desc: 'Rumbo, coordenadas y altitud', mount(root) {
   const stage = h('<div class="stage" style="min-height:330px"></div>');
   const geo = h(`<div class="card"><div class="row" style="justify-content:space-between"><div id="gpos" class="muted">Ubicación sin pedir</div><button class="btn" id="gbtn">Ver ubicación</button></div></div>`);
-  root.append(stage, h('<p class="muted" style="font-size:13px">Indica el norte magnético. Alejá el teléfono de imanes y metales, y si el rumbo salta, mové el teléfono dibujando un ocho.</p>'), geo);
+  root.append(stage, h('<p class="muted" style="font-size:13px">Indica el norte magnético. Aleja el teléfono de imanes y metales, y si el rumbo salta, mueve el teléfono dibujando un ocho.</p>'), geo);
   const s = canvasIn(stage); let hd = null, sx = 0, sy = 0; wakeLock();
   const dirs = ['N', 'NE', 'E', 'SE', 'S', 'SO', 'O', 'NO'];
   gate(stage, 'Activar brújula', () => {
@@ -511,7 +511,7 @@ tool({ id: 'sonometro', cat: 'Sensores', icon: 'sound', name: 'Sonómetro', desc
   $('#dreset', ctr).onclick = () => { min = Infinity; max = -Infinity; sum = 0; n = 0; hist = []; log = []; };
   $('#dcsv', ctr).onclick = () => download('sonometro.csv', 'fecha,dB\n' + log.map(r => r.join(',')).join('\n'));
   $('#dcal', ctr).onclick = () => {
-    const body = h(`<div class="list"><p class="muted">Cada micrófono es distinto. Compará con un sonómetro de referencia o con un ambiente conocido (habitación silenciosa ≈ 35 dB) y ajustá el desfase.</p><label class="field">Desfase: <b id="ov" style="color:var(--text)">${off}</b> dB<input type="range" min="60" max="140" step="1" value="${off}"></label><button class="btn primary">Guardar</button></div>`);
+    const body = h(`<div class="list"><p class="muted">Cada micrófono es distinto. Compara con un sonómetro de referencia o con un ambiente conocido (habitación silenciosa ≈ 35 dB) y ajusta el desfase.</p><label class="field">Desfase: <b id="ov" style="color:var(--text)">${off}</b> dB<input type="range" min="60" max="140" step="1" value="${off}"></label><button class="btn primary">Guardar</button></div>`);
     const close = sheet('Calibrar sonómetro', body); const r = $('input', body);
     r.oninput = () => { off = +r.value; $('#ov', body).textContent = off; };
     $('button.primary', body).onclick = () => { store.set('dboff', off); close(); };
@@ -551,12 +551,12 @@ tool({ id: 'vibrometro', cat: 'Sensores', icon: 'vibe', name: 'Vibrómetro', des
 /* ---- Detector de metales ---- */
 tool({ id: 'metales', cat: 'Sensores', icon: 'metal', name: 'Detector de metales', desc: 'Magnetómetro con alarma', mount(root) {
   let base = store.get('magbase', null), thr = store.get('magthr', 15), val = 0, hist = [], ready = false;
-  const top = h(`<div class="card" style="text-align:center"><div class="big" id="mv">—</div><div class="muted">µT · <span id="md">calibrá lejos de metales</span></div></div>`);
+  const top = h(`<div class="card" style="text-align:center"><div class="big" id="mv">—</div><div class="muted">µT · <span id="md">calibra lejos de metales</span></div></div>`);
   const stage = h('<div class="stage" style="min-height:180px"></div>');
   const ctr = h(`<div class="list"><label class="field">Sensibilidad: alerta a +<b id="mt" style="color:var(--text)">${thr}</b> µT<input type="range" min="3" max="60" value="${thr}"></label><div class="row"><button class="btn primary" id="mc">Calibrar (lejos de metales)</button></div><p class="muted" style="font-size:13px">El sensor está cerca de la parte superior del teléfono. Detecta metales ferrosos (hierro, acero) y también imanes y cables con corriente.</p></div>`);
   root.append(top, stage, ctr);
   const s = canvasIn(stage); let lastBeep = 0;
-  const unsupported = () => { root.replaceChildren(h(`<div class="notice"><b>No hay magnetómetro disponible</b>${NATIVE ? 'Este teléfono no tiene magnetómetro.' : 'En el navegador, Chrome para Android lo habilita así: abrí <code>chrome://flags</code>, buscá <i>Generic Sensor Extra Classes</i>, ponelo en <i>Enabled</i> y reiniciá Chrome. En iPhone, Safari no permite leer este sensor. <b>La app Android de Ingenia Kit lo usa directamente, sin configurar nada.</b>'}</div>`)); };
+  const unsupported = () => { root.replaceChildren(h(`<div class="notice"><b>No hay magnetómetro disponible</b>${NATIVE ? 'Este teléfono no tiene magnetómetro.' : 'En el navegador, Chrome para Android lo habilita así: abre <code>chrome://flags</code>, busca <i>Generic Sensor Extra Classes</i>, ponlo en <i>Enabled</i> y reinicia Chrome. En iPhone, Safari no permite leer este sensor. <b>La app Android de Ingenia Kit lo usa directamente, sin configurar nada.</b>'}</div>`)); };
   (async () => {
     if (await nativeSensor('magnetic', (d) => { val = Math.hypot(d.x, d.y, d.z); })) { ready = true; return; }
     if (!('Magnetometer' in window)) return unsupported();
@@ -573,7 +573,7 @@ tool({ id: 'metales', cat: 'Sensores', icon: 'metal', name: 'Detector de metales
     hist.push(val); if (hist.length > 300) hist.shift();
     const delta = base == null ? 0 : val - base, alarm = base != null && Math.abs(delta) > thr;
     $('#mv', top).textContent = Math.round(val); $('#mv', top).style.color = alarm ? css('--bad') : '';
-    $('#md', top).textContent = base == null ? 'calibrá lejos de metales' : alarm ? `¡Metal detectado! (${delta > 0 ? '+' : ''}${Math.round(delta)})` : `normal (${delta > 0 ? '+' : ''}${Math.round(delta)})`;
+    $('#md', top).textContent = base == null ? 'calibra lejos de metales' : alarm ? `¡Metal detectado! (${delta > 0 ? '+' : ''}${Math.round(delta)})` : `normal (${delta > 0 ? '+' : ''}${Math.round(delta)})`;
     if (alarm && t - lastBeep > clamp(600 - Math.abs(delta) * 4, 80, 600)) { lastBeep = t; beep(600 + Math.min(Math.abs(delta) * 8, 1400), 0.06); vibrate(40); }
     lineGraph(s, [hist], [css('--accent')], 0, 300, [50, 100, 200]);
   });
@@ -589,7 +589,7 @@ tool({ id: 'luxometro', cat: 'Sensores', icon: 'lux', name: 'Luxómetro', desc: 
   root.append(top);
   const showLux = (v) => { const ref = REF.filter(([x]) => v >= x).pop() || REF[0]; $('#lv', top).textContent = Math.round(v); $('#lu', top).textContent = 'lux · ' + ref[1]; tbl.querySelectorAll('tr').forEach((r, i) => r.classList.toggle('hit', REF[i] === ref)); };
   (async () => {
-  if (await nativeSensor('light', (d) => showLux(d.x))) { root.append(tbl, h('<p class="muted" style="font-size:13px">El sensor de luz suele estar junto a la cámara frontal. Apuntá la pantalla hacia la fuente de luz.</p>')); return; }
+  if (await nativeSensor('light', (d) => showLux(d.x))) { root.append(tbl, h('<p class="muted" style="font-size:13px">El sensor de luz suele estar junto a la cámara frontal. Apunta la pantalla hacia la fuente de luz.</p>')); return; }
   if ('AmbientLightSensor' in window) {
     try { const s = new AmbientLightSensor({ frequency: 5 }); s.onreading = () => { const v = s.illuminance; $('#lv', top).textContent = Math.round(v); $('#lu', top).textContent = 'lux · ' + (REF.filter(([x]) => v >= x).pop() || REF[0])[1]; tbl.querySelectorAll('tr').forEach((r, i) => r.classList.toggle('hit', REF[i] === (REF.filter(([x]) => v >= x).pop() || REF[0]))); };
       s.onerror = () => cam(); s.start(); onCleanup(() => s.stop()); root.append(tbl); return; } catch {}
@@ -597,7 +597,7 @@ tool({ id: 'luxometro', cat: 'Sensores', icon: 'lux', name: 'Luxómetro', desc: 
   cam();
   })();
   function cam() {
-    root.append(h(`<div class="notice"><b>Estimación con la cámara</b>Este navegador no da acceso al sensor de luz, así que se estima el brillo con la cámara trasera (0–100 %). Para medir en lux en Chrome para Android, activá <i>Generic Sensor Extra Classes</i> en <code>chrome://flags</code>.</div>`));
+    root.append(h(`<div class="notice"><b>Estimación con la cámara</b>Este navegador no da acceso al sensor de luz, así que se estima el brillo con la cámara trasera (0–100 %). Para medir en lux en Chrome para Android, activa <i>Generic Sensor Extra Classes</i> en <code>chrome://flags</code>.</div>`));
     const stage = h('<div class="stage" style="min-height:200px"></div>'); root.append(stage, tbl);
     const v = h('<video muted playsinline></video>'); stage.append(v);
     const c = document.createElement('canvas'); c.width = c.height = 32; const x = c.getContext('2d', { willReadFrequently: true });
@@ -636,8 +636,8 @@ tool({ id: 'linterna', cat: 'Óptica', icon: 'flash', name: 'Linterna', desc: 'F
     else { const seq = [1, 1, 1, 1, 1, 3, 3, 1, 3, 1, 3, 3, 1, 1, 1, 1, 1, 7]; let i = 0; const u = 200; const step = () => { if (!on || mode !== 'SOS') return; const lit = i % 2 === 0; set(lit); timer = setTimeout(step, seq[i % seq.length] * u); i++; }; step(); }
   }
   btn.onclick = async () => {
-    try { await getTrack(); } catch (e) { status.textContent = 'No se pudo acceder a la cámara. Usá la luz de pantalla.'; return; }
-    if (!torchOK) { status.textContent = 'Este navegador no permite encender el flash. Usá la luz de pantalla de abajo.'; return; }
+    try { await getTrack(); } catch (e) { status.textContent = 'No se pudo acceder a la cámara. Usa la luz de pantalla.'; return; }
+    if (!torchOK) { status.textContent = 'Este navegador no permite encender el flash. Usa la luz de pantalla de abajo.'; return; }
     on = !on; btn.classList.toggle('on', on); btn.setAttribute('aria-pressed', on); status.textContent = on ? 'Encendida' : ''; vibrate(15); run();
   };
   modes.onclick = (e) => { const m = e.target.closest('[data-m]'); if (!m) return; mode = m.dataset.m; modes.querySelectorAll('.chip').forEach(c => c.classList.toggle('on', c === m)); hzc.hidden = mode !== 'estrobo'; run(); };
@@ -813,7 +813,7 @@ tool({ id: 'tiempo', cat: 'Utilidades', icon: 'timer', name: 'Cronómetro y temp
   const fromInputs = () => ((+$('#th', tm).value || 0) * 3600 + (+$('#tmi', tm).value || 0) * 60 + (+$('#ts', tm).value || 0)) * 1000;
   $('#tgo', tm).onclick = () => {
     if (TM.run) { TM.left = TM.end - Date.now(); TM.run = false; clearTimeout(TM.id); return; }
-    if (!TM.left) { TM.total = TM.left = fromInputs(); } if (TM.left <= 0) return toast('Elegí una duración');
+    if (!TM.left) { TM.total = TM.left = fromInputs(); } if (TM.left <= 0) return toast('Elige una duración');
     audio(); if ('Notification' in window && Notification.permission === 'default') Notification.requestPermission().catch(() => {});
     TM.end = Date.now() + TM.left; TM.run = true; TM.id = setTimeout(timerDone, TM.left);
   };
@@ -853,7 +853,7 @@ tool({ id: 'contador', cat: 'Utilidades', icon: 'counter', name: 'Contador', des
 
 /* ---- Plomada / inclinómetro ---- */
 tool({ id: 'inclinometro', cat: 'Medición', icon: 'plumb', name: 'Inclinómetro', desc: 'Ángulo apoyando el canto del teléfono', mount(root) {
-  const top = h(`<div class="card" style="text-align:center"><div class="big" id="iv">—</div><div class="muted" id="iw">Apoyá el canto largo del teléfono sobre la superficie</div></div>`);
+  const top = h(`<div class="card" style="text-align:center"><div class="big" id="iv">—</div><div class="muted" id="iw">Apoya el canto largo del teléfono sobre la superficie</div></div>`);
   const stage = h('<div class="stage" style="min-height:260px"></div>');
   const ctr = h(`<div class="row"><button class="btn primary" id="ih">Retener</button><button class="btn" id="iz">Tomar como cero</button><button class="btn" id="ir">Quitar cero</button></div>`);
   root.append(top, stage, ctr);
