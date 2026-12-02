@@ -4,8 +4,8 @@
   "private": true,
   "description": "Caja de herramientas Ingenia Kit (PWA + app Android con Capacitor)",
   "scripts": {
-    "sync": "cap sync android",
-    "apk": "cap sync android && cd android && ./gradlew assembleDebug"
+    "sync": "rm -rf build-app && cp -r web build-app && rm -rf build-app/descargas && cap sync android",
+    "apk": "npm run sync && cd android && ./gradlew assembleDebug"
   },
   "devDependencies": {
     "@capacitor/cli": "^7.6.11"

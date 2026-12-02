@@ -5,103 +5,142 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Ingenia Kit</title>
 <meta name="description" content="Caja de herramientas completa: regla, nivel, transportador, brújula, sonómetro, detector de metales, linterna, lupa, escáner QR y más. Sin anuncios y sin conexión.">
-<meta name="theme-color" content="#14161a">
+<meta name="theme-color" content="#2a2f31">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
 <style>
+@font-face{font-family:Archivo;src:url(fonts/archivo.woff2) format('woff2');font-weight:100 900;font-stretch:62% 125%;font-display:swap}
 :root{
-  --bg:#14161a; --surface:#1d2026; --surface-2:#262a32; --line:#343943;
-  --text:#eef0f3; --muted:#9aa1ad; --accent:#ffb020; --accent-ink:#1a1300;
-  --ok:#3ecf8e; --warn:#ff9f43; --bad:#ff5d5d; --info:#5bb4ff;
-  --radius:14px; --gut:16px;
+  /* Base: grafito de RAL 7016/7021. Acento: el color de señalización de cada categoría. */
+  --bg:#2a2f31; --surface:#343a3d; --surface-2:#3f464a; --line:#4b5357; --text:#f4f8f4; --muted:#a9b2b5;
+  --accent:#f9a800; --accent-ink:#1d1a10;
+  --ok:#2fbf7a; --warn:#f9a800; --bad:#ff5a52; --info:#5aa7ff;
+  --r-chip:6px; --r-ctl:10px; --r-card:14px; --r-sheet:20px; --gut:16px;
+  --shadow:0 1px 0 rgba(255,255,255,.04) inset, 0 10px 24px -14px rgba(0,0,0,.6);
   color-scheme:dark;
 }
 :root[data-theme="light"]{
-  --bg:#f4f4f1; --surface:#ffffff; --surface-2:#ebebe6; --line:#d8d8d2;
-  --text:#17191c; --muted:#5e646d; --accent:#c97a00; --accent-ink:#ffffff;
-  --ok:#16955f; --warn:#c96a00; --bad:#d43c3c; --info:#1f78c8;
+  --bg:#e6e9e9; --surface:#f7f9f8; --surface-2:#dde2e2; --line:#c6cdcd; --text:#22272a; --muted:#59646a;
+  --ok:#0f8558; --warn:#b36f00; --bad:#c1121c; --info:#154889;
+  --shadow:0 1px 0 rgba(255,255,255,.7) inset, 0 10px 22px -16px rgba(30,40,45,.45);
   color-scheme:light;
 }
 *{box-sizing:border-box;margin:0;padding:0}
 [hidden]{display:none!important}
 html,body{height:100%}
-body{background:var(--bg);color:var(--text);font:15px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;-webkit-tap-highlight-color:transparent;overscroll-behavior:none}
+body{background:var(--bg);color:var(--text);font:15px/1.45 Archivo,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;font-stretch:100%;-webkit-tap-highlight-color:transparent;overscroll-behavior:none}
 button,input,select{font:inherit;color:inherit}
 button{cursor:pointer;border:0;background:none}
 .app{display:flex;flex-direction:column;height:100dvh;max-width:760px;margin:0 auto}
-header.bar{display:flex;align-items:center;gap:8px;padding:calc(env(safe-area-inset-top) + 10px) var(--gut) 10px;border-bottom:1px solid var(--line);background:var(--bg);flex:none}
-header.bar h1{font-size:18px;font-weight:650;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.icon-btn{width:40px;height:40px;border-radius:10px;display:grid;place-items:center;color:var(--text)}
-.icon-btn:hover{background:var(--surface-2)}
-.icon-btn:focus-visible,.btn:focus-visible,.tile:focus-visible,.chip:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+header.bar{display:flex;align-items:center;gap:6px;padding:calc(env(safe-area-inset-top) + 8px) 8px 8px var(--gut);background:var(--bg);flex:none;border-bottom:3px solid var(--bar,transparent);transition:border-color .25s}
+header.bar h1{font-size:19px;font-weight:750;font-stretch:118%;letter-spacing:-.01em;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.icon-btn{width:42px;height:42px;border-radius:var(--r-ctl);display:grid;place-items:center;color:var(--text)}
+.icon-btn:active{background:var(--surface-2)}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 .icon-btn svg{width:22px;height:22px}
 .icon-btn.on{color:var(--accent)}
 main{flex:1;overflow:auto;position:relative}
-.home{padding:var(--gut) var(--gut) 40px}
-.search{width:100%;padding:12px 14px;border-radius:12px;border:1px solid var(--line);background:var(--surface);margin-bottom:18px}
-.section-title{font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin:20px 2px 10px;font-weight:600}
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
-.tile{display:flex;flex-direction:column;align-items:flex-start;gap:10px;padding:14px;border-radius:var(--radius);background:var(--surface);border:1px solid var(--line);text-align:left;min-height:96px}
-.tile:hover{border-color:var(--accent)}
-.tile svg{width:26px;height:26px;color:var(--accent)}
-.tile b{font-weight:600;font-size:15px}
-.tile small{color:var(--muted);font-size:12.5px;line-height:1.3;margin-top:-6px}
-.premium{margin-top:28px;padding:14px;border-radius:var(--radius);border:1px dashed var(--line);color:var(--muted);font-size:13px}
-.premium strong{color:var(--accent)}
-/* tool */
+/* ---- inicio ---- */
+.home{padding:6px var(--gut) 48px}
+.home h2.hero{font-size:34px;line-height:1.02;font-weight:800;font-stretch:125%;letter-spacing:-.025em;margin:10px 0 14px}
+.fan{display:flex;height:10px;border-radius:3px;overflow:hidden;margin-bottom:16px}
+.fan span{flex:1}
+.search{width:100%;padding:13px 14px;border-radius:var(--r-ctl);border:1px solid var(--line);background:var(--surface)}
+.jump{display:flex;gap:8px;overflow-x:auto;padding:14px 0 4px;scrollbar-width:none}
+.jump::-webkit-scrollbar{display:none}
+.jump button{flex:none;display:flex;align-items:center;gap:8px;padding:8px 12px 8px 8px;border-radius:999px;background:var(--surface);border:1px solid var(--line);font-size:13.5px;font-weight:600}
+.jump i{width:14px;height:14px;border-radius:3px;background:var(--c)}
+.cat-head{display:flex;align-items:center;gap:10px;margin:26px 0 12px;scroll-margin-top:8px}
+.cat-head::before{content:"";width:6px;height:26px;border-radius:2px;background:var(--c)}
+.cat-head h3{font-size:21px;font-weight:750;font-stretch:115%;letter-spacing:-.01em}
+.cat-head small{color:var(--muted);font-size:13px;margin-left:auto}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(148px,1fr));gap:12px}
+.tile{display:flex;flex-direction:column;text-align:left;border-radius:var(--r-chip);background:var(--surface);box-shadow:var(--shadow);overflow:hidden;transition:transform .12s}
+.tile:active{transform:scale(.97)}
+.tile .sw{position:relative;height:84px;background:var(--c);color:var(--ink);padding:10px}
+.tile .sw svg{position:absolute;left:12px;bottom:10px;width:34px;height:34px}
+.tile .sw code{position:absolute;right:9px;top:8px;font:600 10.5px/1 Archivo,system-ui;font-stretch:90%;opacity:.78;letter-spacing:.02em}
+.tile .tx{padding:10px 12px 13px}
+.tile b{display:block;font-size:15.5px;font-weight:700;font-stretch:108%;line-height:1.2}
+.tile small{display:block;color:var(--muted);font-size:12.5px;line-height:1.3;margin-top:3px}
+.home.intro .tile{animation:deal .5s cubic-bezier(.2,.8,.2,1) both;animation-delay:calc(var(--i) * 28ms)}
+@keyframes deal{from{opacity:0;transform:translateY(18px) rotate(-4deg);transform-origin:0 100%}to{opacity:1;transform:none}}
+.premium{margin-top:30px;padding:14px 16px;border-radius:var(--r-card);background:var(--surface);color:var(--muted);font-size:13px;border-left:6px solid var(--line)}
+.premium strong{color:var(--text)}
+/* ---- herramienta ---- */
 .tool{display:flex;flex-direction:column;min-height:100%;padding:var(--gut);gap:14px}
 .tool.full{padding:0;height:100%}
-.stage{position:relative;flex:1;min-height:300px;border-radius:var(--radius);overflow:hidden;background:var(--surface);border:1px solid var(--line)}
-.tool.full .stage{border-radius:0;border:0}
+.stage{position:relative;flex:1;min-height:300px;border-radius:var(--r-card);overflow:hidden;background:var(--surface);box-shadow:var(--shadow)}
+.tool.full .stage{border-radius:0;box-shadow:none}
 .stage canvas,.stage video,.stage img{position:absolute;inset:0;width:100%;height:100%}
 .stage video,.stage img{object-fit:cover}
-.big{font-size:56px;font-weight:700;font-variant-numeric:tabular-nums;line-height:1;letter-spacing:-.02em}
-.mid{font-size:28px;font-weight:650;font-variant-numeric:tabular-nums}
+.big{font-size:60px;font-weight:800;font-stretch:122%;font-variant-numeric:tabular-nums;line-height:1;letter-spacing:-.03em}
+.mid{font-size:27px;font-weight:750;font-stretch:115%;font-variant-numeric:tabular-nums;letter-spacing:-.01em}
 .muted{color:var(--muted)}
 .row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
 .row.center{justify-content:center}
-.btn{padding:11px 16px;border-radius:12px;background:var(--surface-2);border:1px solid var(--line);font-weight:600}
-.btn.primary{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.btn{padding:11px 16px;border-radius:var(--r-ctl);background:var(--surface-2);font-weight:650;transition:transform .1s}
+.btn:active{transform:scale(.97)}
+.btn.primary{background:var(--accent);color:var(--accent-ink)}
 .btn.danger{color:var(--bad)}
 .btn[disabled]{opacity:.45;cursor:default}
 .chips{display:flex;gap:6px;flex-wrap:wrap}
-.chip{padding:7px 12px;border-radius:999px;background:var(--surface-2);border:1px solid var(--line);font-size:13.5px}
-.chip.on{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
-.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:14px}
+.chip{padding:7px 12px;border-radius:999px;background:var(--surface-2);font-size:13.5px;font-weight:550}
+.chip.on{background:var(--accent);color:var(--accent-ink)}
+.card{background:var(--surface);border-radius:var(--r-card);padding:14px;box-shadow:var(--shadow)}
+.readout{background:var(--surface);border-radius:var(--r-card);padding:18px 16px 16px;text-align:center;box-shadow:var(--shadow);border-top:4px solid var(--accent)}
 .stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
-.stat{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:10px;text-align:center}
-.stat span{display:block;font-size:11.5px;color:var(--muted);text-transform:uppercase;letter-spacing:.06em}
-.stat b{font-size:20px;font-variant-numeric:tabular-nums}
-.notice{background:var(--surface);border:1px solid var(--line);border-left:4px solid var(--warn);border-radius:12px;padding:12px 14px;font-size:14px}
+.stat{background:var(--surface);border-radius:var(--r-ctl);padding:10px;text-align:center;box-shadow:var(--shadow)}
+.stat span{display:block;font-size:12px;color:var(--muted)}
+.stat b{font-size:21px;font-weight:750;font-stretch:112%;font-variant-numeric:tabular-nums}
+.notice{background:var(--surface);border-radius:var(--r-card);border-left:6px solid var(--warn);padding:12px 14px;font-size:14px}
 .notice b{display:block;margin-bottom:4px}
-.overlay-msg{position:absolute;inset:0;display:grid;place-items:center;padding:24px;text-align:center;background:color-mix(in srgb,var(--bg) 88%,transparent);z-index:5}
+.overlay-msg{position:absolute;inset:0;display:grid;place-items:center;padding:24px;text-align:center;background:color-mix(in srgb,var(--bg) 90%,transparent);z-index:5}
 .overlay-msg>div{max-width:340px;display:flex;flex-direction:column;gap:12px;align-items:center}
 .hud{position:absolute;left:0;right:0;padding:14px var(--gut);display:flex;justify-content:space-between;align-items:center;gap:10px;z-index:3;color:#fff;text-shadow:0 1px 3px #000a}
 .hud.top{top:0}.hud.bottom{bottom:0;padding-bottom:calc(env(safe-area-inset-bottom) + 14px)}
-.hud .btn{background:#000a;border-color:#fff3;color:#fff;text-shadow:none}
+.hud .btn{background:#000b;color:#fff;text-shadow:none}
 .hud .btn.primary{background:var(--accent);color:var(--accent-ink)}
 label.field{display:flex;flex-direction:column;gap:6px;font-size:13px;color:var(--muted)}
-input[type=number],input[type=text],select{padding:11px 12px;border-radius:10px;border:1px solid var(--line);background:var(--surface-2);color:var(--text);width:100%}
+input[type=number],input[type=text],input[type=search],select{padding:11px 12px;border-radius:var(--r-ctl);border:1px solid var(--line);background:var(--surface-2);color:var(--text);width:100%}
 input[type=range]{width:100%;accent-color:var(--accent)}
 table{width:100%;border-collapse:collapse;font-size:14px}
-td{padding:8px 4px;border-bottom:1px solid var(--line)}
+td{padding:9px 4px;border-bottom:1px solid var(--line)}
+tr:last-child td{border-bottom:0}
 td:last-child{text-align:right;font-variant-numeric:tabular-nums}
-tr.hit td{color:var(--accent);font-weight:600}
+tr.hit td{color:var(--accent);font-weight:700}
 .list{display:flex;flex-direction:column;gap:8px}
-.list .item{display:flex;align-items:center;gap:10px;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:10px 12px}
+.list .item{display:flex;align-items:center;gap:10px;background:var(--surface);border-radius:var(--r-ctl);padding:10px 12px;box-shadow:var(--shadow)}
 .list .item .grow{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.sheet-bg{position:fixed;inset:0;background:#0008;z-index:50;display:flex;align-items:flex-end;justify-content:center}
-.sheet{background:var(--surface);width:100%;max-width:760px;border-radius:18px 18px 0 0;padding:20px var(--gut) calc(env(safe-area-inset-bottom) + 20px);display:flex;flex-direction:column;gap:14px;max-height:85dvh;overflow:auto}
-.sheet h2{font-size:18px}
-.toast{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom) + 24px);transform:translateX(-50%);background:var(--text);color:var(--bg);padding:10px 16px;border-radius:999px;font-size:14px;z-index:60;max-width:calc(100% - 32px)}
-.flash-btn{width:180px;height:180px;border-radius:50%;margin:10px auto;display:grid;place-items:center;background:var(--surface-2);border:2px solid var(--line);transition:background .2s,box-shadow .2s}
+.section-title{font-size:16px;font-weight:700;font-stretch:112%;margin:10px 2px 2px}
+.sheet-bg{position:fixed;inset:0;background:#0009;z-index:50;display:flex;align-items:flex-end;justify-content:center;animation:fade .18s}
+.sheet{background:var(--surface);width:100%;max-width:760px;border-radius:var(--r-sheet) var(--r-sheet) 0 0;padding:10px var(--gut) calc(env(safe-area-inset-bottom) + 20px);display:flex;flex-direction:column;gap:14px;max-height:88dvh;overflow:auto;animation:rise .22s cubic-bezier(.2,.8,.2,1)}
+.sheet::before{content:"";width:40px;height:4px;border-radius:2px;background:var(--line);align-self:center}
+.sheet h2{font-size:19px;font-weight:750;font-stretch:115%}
+@keyframes rise{from{transform:translateY(40px);opacity:.4}}
+@keyframes fade{from{opacity:0}}
+.toast{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom) + 24px);transform:translateX(-50%);background:var(--text);color:var(--bg);padding:10px 16px;border-radius:999px;font-size:14px;font-weight:600;z-index:60;max-width:calc(100% - 32px)}
+.flash-btn{width:184px;height:184px;border-radius:50%;margin:10px auto;display:grid;place-items:center;background:var(--surface);box-shadow:var(--shadow),0 0 0 10px var(--surface-2);transition:background .2s,box-shadow .2s}
 .flash-btn svg{width:70px;height:70px}
-.flash-btn.on{background:var(--accent);color:var(--accent-ink);box-shadow:0 0 60px color-mix(in srgb,var(--accent) 60%,transparent)}
+.flash-btn.on{background:var(--accent);color:var(--accent-ink);box-shadow:0 0 0 10px color-mix(in srgb,var(--accent) 35%,transparent),0 0 70px color-mix(in srgb,var(--accent) 60%,transparent)}
 .screenlight{position:fixed;inset:0;z-index:40}
 .screenlight button{position:absolute;bottom:calc(env(safe-area-inset-bottom) + 24px);left:50%;transform:translateX(-50%);background:#0006;color:#fff;padding:10px 18px;border-radius:999px}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
-@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+/* ---- color ---- */
+.swatch-big{height:150px;border-radius:var(--r-chip);position:relative;box-shadow:var(--shadow)}
+.swatch-big span{position:absolute;left:14px;bottom:12px;font-weight:750;font-stretch:115%;font-size:20px}
+.swgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(98px,1fr));gap:8px}
+.sw-chip{border-radius:var(--r-chip);overflow:hidden;background:var(--surface);text-align:left;box-shadow:var(--shadow)}
+.sw-chip i{display:block;height:58px}
+.sw-chip b{display:block;font-size:12.5px;font-weight:700;padding:6px 8px 0}
+.sw-chip small{display:block;font-size:11.5px;color:var(--muted);padding:0 8px 7px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.match{display:flex;gap:12px;align-items:center}
+.match i{width:44px;height:44px;border-radius:var(--r-chip);flex:none;box-shadow:inset 0 0 0 1px #0002}
+.match div{flex:1;min-width:0}
+.match small{color:var(--muted)}
+.dot{width:54px;height:54px;border-radius:50%;flex:none;box-shadow:0 0 0 3px #fff,0 2px 10px #0008}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 </style>
 </head>
 <body>
@@ -134,7 +173,7 @@ const saveSettings = () => store.set('settings', settings);
 function applyTheme() {
   const t = settings.theme === 'auto' ? (matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark') : settings.theme;
   document.documentElement.dataset.theme = t;
-  $('meta[name=theme-color]').content = t === 'light' ? '#f4f4f1' : '#14161a';
+  $('meta[name=theme-color]').content = t === 'light' ? '#e6e9e9' : '#2a2f31';
 }
 const css = (name) => getComputedStyle(document.documentElement).getPropertyValue(name).trim();
 const esc = (s) => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -196,6 +235,10 @@ const P = {
   timer: 'M12 22a8 8 0 100-16 8 8 0 000 16zM12 10v4l2 2M9 2h6',
   counter: 'M4 4h16v16H4zM9 12h6M12 9v6',
   plumb: 'M12 2v13M8 15h8l-4 7z',
+  dropper: 'M19 3a2.8 2.8 0 00-4 0l-2.5 2.5-1-1-1.5 1.5 1 1L4 14v4h4l7-7 1 1 1.5-1.5-1-1L19 7a2.8 2.8 0 000-4zM7 15l1.5 1.5',
+  palette: 'M4 4h6v16H4zM10 7l5-3 3 5-8 5M10 15l8-4 2 5-10 4M7 17h.01',
+  wheel: 'M12 3v9l7.8-4.5M12 12l-7.8-4.5M12 12v9M12 21a9 9 0 100-18 9 9 0 000 18z',
+  swatches: 'M3 3h8v8H3zM13 3h8v8h-8zM3 13h8v8H3zM13 13h8v8h-8z',
   calc: 'M5 2h14v20H5zM8 6h8v4H8zM8 14h.01M12 14h.01M16 14h.01M8 18h.01M12 18h.01M16 18h.01',
 };
 const ico = (n) => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${P[n]}"/></svg>`;
@@ -274,7 +317,7 @@ function sheet(title, body) {
 }
 function lineGraph(s, series, colors, min, max, grid) {
   const { ctx, w, h: H } = s; ctx.clearRect(0, 0, w, H);
-  ctx.strokeStyle = css('--line'); ctx.lineWidth = 1; ctx.fillStyle = css('--muted'); ctx.font = '11px system-ui';
+  ctx.strokeStyle = css('--line'); ctx.lineWidth = 1; ctx.fillStyle = css('--muted'); ctx.font = '11px Archivo, system-ui';
   (grid || []).forEach(v => { const y = H - (v - min) / (max - min) * H; ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(w, y); ctx.stroke(); ctx.fillText(v, 4, y - 3); });
   series.forEach((arr, i) => { if (!arr.length) return; ctx.strokeStyle = colors[i]; ctx.lineWidth = 2; ctx.beginPath(); const n = arr.length;
     arr.forEach((v, j) => { const x = w - (n - 1 - j) * (w / 300), y = H - (clamp(v, min, max) - min) / (max - min) * H; j ? ctx.lineTo(x, y) : ctx.moveTo(x, y); }); ctx.stroke(); });
@@ -294,7 +337,7 @@ tool({ id: 'regla', cat: 'Medición', icon: 'ruler', name: 'Regla', desc: 'Cent�
   function draw() {
     const { ctx, w, h: H } = s; const k = pxmm || 96 / 25.4;
     ctx.clearRect(0, 0, w, H); ctx.fillStyle = css('--surface'); ctx.fillRect(0, 0, w, H);
-    ctx.strokeStyle = ctx.fillStyle = css('--text'); ctx.lineWidth = 1; ctx.font = '12px system-ui'; ctx.textBaseline = 'middle';
+    ctx.strokeStyle = ctx.fillStyle = css('--text'); ctx.lineWidth = 1; ctx.font = '12px Archivo, system-ui'; ctx.textBaseline = 'middle';
     for (let mm = 0; mm * k < H; mm++) { const y = mm * k + 0.5, L = mm % 10 === 0 ? 30 : mm % 5 === 0 ? 20 : 11; ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(L, y); ctx.stroke(); if (mm % 10 === 0 && mm) ctx.fillText(mm / 10, 34, y); }
     const kin = k * 25.4; ctx.textAlign = 'right';
     for (let i = 0; i * kin / 16 < H; i++) { const y = i * kin / 16 + 0.5, L = i % 16 === 0 ? 30 : i % 8 === 0 ? 22 : i % 4 === 0 ? 16 : i % 2 === 0 ? 11 : 7; ctx.beginPath(); ctx.moveTo(w, y); ctx.lineTo(w - L, y); ctx.stroke(); if (i % 16 === 0 && i) ctx.fillText(i / 16 + '"', w - 34, y); }
@@ -360,7 +403,7 @@ tool({ id: 'nivel', cat: 'Medición', icon: 'level', name: 'Nivel', desc: 'Burbu
         const bx = clamp(ae / 15, -1, 1) * (bw / 2 - bh / 2);
         ctx.globalAlpha = .85; ctx.beginPath(); ctx.arc(w / 2 + bx, H / 2, bh * .38, 0, 7); ctx.fill(); ctx.globalAlpha = 1;
         ctx.save(); ctx.translate(w / 2, H / 2 + 110); ctx.rotate(-ae * D2R); ctx.strokeStyle = col; ctx.beginPath(); ctx.moveTo(-w * .35, 0); ctx.lineTo(w * .35, 0); ctx.stroke(); ctx.restore();
-        ctx.fillStyle = css('--text'); ctx.font = '700 44px system-ui'; ctx.textAlign = 'center'; ctx.fillText(fmt(Math.abs(ae), 1) + '°', w / 2, y0 - 40); ctx.textAlign = 'left';
+        ctx.fillStyle = css('--text'); ctx.font = '700 44px Archivo, system-ui'; ctx.textAlign = 'center'; ctx.fillText(fmt(Math.abs(ae), 1) + '°', w / 2, y0 - 40); ctx.textAlign = 'left';
         $('#lx', info).textContent = fmt(Math.abs(ae), 1) + '°'; $('#ly', info).textContent = '—';
         $('#lp', info).textContent = fmt(Math.tan(Math.abs(ae) * D2R) * 100, 1) + '%'; $('#lmode', ctr).textContent = 'Modo canto';
       }
@@ -382,7 +425,7 @@ tool({ id: 'transportador', cat: 'Medición', icon: 'protractor', name: 'Transpo
     const { ctx, w, h: H } = s, { cx, cy, R } = geo(); ctx.clearRect(0, 0, w, H);
     if (!camOn) { ctx.fillStyle = css('--surface'); ctx.fillRect(0, 0, w, H); }
     const ink = camOn ? '#fff' : css('--text'), acc = css('--accent');
-    ctx.strokeStyle = ink; ctx.fillStyle = ink; ctx.lineWidth = 1.5; ctx.font = '11px system-ui'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.strokeStyle = ink; ctx.fillStyle = ink; ctx.lineWidth = 1.5; ctx.font = '11px Archivo, system-ui'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
     ctx.beginPath(); ctx.arc(cx, cy, R, -Math.PI / 2, Math.PI / 2); ctx.stroke();
     for (let d = -90; d <= 90; d++) { const r = d * D2R, L = d % 10 === 0 ? 18 : d % 5 === 0 ? 12 : 6; ctx.beginPath(); ctx.moveTo(cx + Math.cos(r) * R, cy + Math.sin(r) * R); ctx.lineTo(cx + Math.cos(r) * (R - L), cy + Math.sin(r) * (R - L)); ctx.stroke();
       if (d % 10 === 0) ctx.fillText(Math.abs(d + 90), cx + Math.cos(r) * (R - 30), cy + Math.sin(r) * (R - 30)); }
@@ -448,15 +491,15 @@ tool({ id: 'brujula', cat: 'Medición', icon: 'compass', name: 'Brújula', desc:
     loop(() => {
       const { ctx, w, h: H } = s; ctx.clearRect(0, 0, w, H); if (hd == null) return;
       const R = Math.min(w, H) * 0.4, cx = w / 2, cy = H / 2 + 14;
-      ctx.fillStyle = css('--text'); ctx.font = '700 34px system-ui'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      ctx.fillStyle = css('--text'); ctx.font = '700 34px Archivo, system-ui'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
       ctx.fillText(`${Math.round(hd)}° ${dirs[Math.round(hd / 45) % 8]}`, cx, 30);
       ctx.fillStyle = css('--accent'); ctx.beginPath(); ctx.moveTo(cx, cy - R - 16); ctx.lineTo(cx - 9, cy - R - 2); ctx.lineTo(cx + 9, cy - R - 2); ctx.fill();
       ctx.save(); ctx.translate(cx, cy); ctx.rotate(-hd * D2R);
       ctx.strokeStyle = css('--muted');
       for (let d = 0; d < 360; d += 5) { const r = d * D2R, L = d % 30 === 0 ? 14 : 7; ctx.lineWidth = d % 30 === 0 ? 2 : 1; ctx.beginPath(); ctx.moveTo(Math.sin(r) * R, -Math.cos(r) * R); ctx.lineTo(Math.sin(r) * (R - L), -Math.cos(r) * (R - L)); ctx.stroke(); }
-      ctx.font = '600 18px system-ui';
+      ctx.font = '600 18px Archivo, system-ui';
       ['N', 'E', 'S', 'O'].forEach((t, i) => { const r = i * Math.PI / 2; ctx.fillStyle = i === 0 ? css('--bad') : css('--text'); ctx.fillText(t, Math.sin(r) * (R - 34), -Math.cos(r) * (R - 34)); });
-      ctx.font = '12px system-ui'; ctx.fillStyle = css('--muted');
+      ctx.font = '12px Archivo, system-ui'; ctx.fillStyle = css('--muted');
       for (let d = 30; d < 360; d += 30) if (d % 90) { const r = d * D2R; ctx.fillText(d, Math.sin(r) * (R - 30), -Math.cos(r) * (R - 30)); }
       ctx.fillStyle = css('--bad'); ctx.beginPath(); ctx.moveTo(0, -R * .55); ctx.lineTo(-10, 0); ctx.lineTo(10, 0); ctx.fill();
       ctx.fillStyle = css('--muted'); ctx.beginPath(); ctx.moveTo(0, R * .55); ctx.lineTo(-10, 0); ctx.lineTo(10, 0); ctx.fill();
@@ -478,7 +521,7 @@ tool({ id: 'brujula', cat: 'Medición', icon: 'compass', name: 'Brújula', desc:
 /* ---- Sonómetro ---- */
 tool({ id: 'sonometro', cat: 'Sensores', icon: 'sound', name: 'Sonómetro', desc: 'Decibeles con historial y exportación', mount(root) {
   let off = store.get('dboff', 100), cur = 0, min = Infinity, max = -Infinity, sum = 0, n = 0, paused = false, hist = [], log = [];
-  const top = h(`<div class="card" style="text-align:center"><div class="big" id="db">—</div><div class="muted">dB(A) aprox. · <span id="dbl"></span></div></div>`);
+  const top = h(`<div class="readout"><div class="big" id="db">—</div><div class="muted">dB(A) aprox. · <span id="dbl"></span></div></div>`);
   const stats = h(`<div class="stats"><div class="stat"><span>Mín</span><b id="dmin">—</b></div><div class="stat"><span>Prom</span><b id="davg">—</b></div><div class="stat"><span>Máx</span><b id="dmax">—</b></div></div>`);
   const stage = h('<div class="stage" style="min-height:160px;flex:none;height:170px"></div>');
   const ctr = h(`<div class="row"><button class="btn primary" id="dgo">Iniciar</button><button class="btn" id="dpause" disabled>Pausar</button><button class="btn" id="dreset">Reiniciar</button><button class="btn" id="dcal">Calibrar</button><button class="btn" id="dcsv" disabled>Exportar CSV</button></div>`);
@@ -520,7 +563,7 @@ tool({ id: 'sonometro', cat: 'Sensores', icon: 'sound', name: 'Sonómetro', desc
 
 /* ---- Vibrómetro ---- */
 tool({ id: 'vibrometro', cat: 'Sensores', icon: 'vibe', name: 'Vibrómetro', desc: 'Sismógrafo con escala de Mercalli', mount(root) {
-  const top = h(`<div class="card" style="text-align:center"><div class="big" id="vv">—</div><div class="muted">m/s² · <span id="vm"></span></div></div>`);
+  const top = h(`<div class="readout"><div class="big" id="vv">—</div><div class="muted">m/s² · <span id="vm"></span></div></div>`);
   const stats = h(`<div class="stats"><div class="stat"><span>Pico</span><b id="vp">—</b></div><div class="stat"><span>Mercalli</span><b id="vmi">—</b></div><div class="stat"><span>Prom</span><b id="va">—</b></div></div>`);
   const stage = h('<div class="stage" style="min-height:220px"></div>');
   const leg = h(`<div class="row muted" style="font-size:13px"><span style="color:#ff5d5d">● X</span><span style="color:#3ecf8e">● Y</span><span style="color:#5bb4ff">● Z</span><span style="flex:1"></span><button class="btn" id="vr">Reiniciar</button></div>`);
@@ -551,7 +594,7 @@ tool({ id: 'vibrometro', cat: 'Sensores', icon: 'vibe', name: 'Vibrómetro', des
 /* ---- Detector de metales ---- */
 tool({ id: 'metales', cat: 'Sensores', icon: 'metal', name: 'Detector de metales', desc: 'Magnetómetro con alarma', mount(root) {
   let base = store.get('magbase', null), thr = store.get('magthr', 15), val = 0, hist = [], ready = false;
-  const top = h(`<div class="card" style="text-align:center"><div class="big" id="mv">—</div><div class="muted">µT · <span id="md">calibra lejos de metales</span></div></div>`);
+  const top = h(`<div class="readout"><div class="big" id="mv">—</div><div class="muted">µT · <span id="md">calibra lejos de metales</span></div></div>`);
   const stage = h('<div class="stage" style="min-height:180px"></div>');
   const ctr = h(`<div class="list"><label class="field">Sensibilidad: alerta a +<b id="mt" style="color:var(--text)">${thr}</b> µT<input type="range" min="3" max="60" value="${thr}"></label><div class="row"><button class="btn primary" id="mc">Calibrar (lejos de metales)</button></div><p class="muted" style="font-size:13px">El sensor está cerca de la parte superior del teléfono. Detecta metales ferrosos (hierro, acero) y también imanes y cables con corriente.</p></div>`);
   root.append(top, stage, ctr);
@@ -583,7 +626,7 @@ tool({ id: 'metales', cat: 'Sensores', icon: 'metal', name: 'Detector de metales
 
 /* ---- Luxómetro ---- */
 tool({ id: 'luxometro', cat: 'Sensores', icon: 'lux', name: 'Luxómetro', desc: 'Nivel de luz ambiente', mount(root) {
-  const top = h(`<div class="card" style="text-align:center"><div class="big" id="lv">—</div><div class="muted" id="lu">—</div></div>`);
+  const top = h(`<div class="readout"><div class="big" id="lv">—</div><div class="muted" id="lu">—</div></div>`);
   const REF = [[0, 'Noche oscura'], [10, 'Penumbra'], [50, 'Sala de estar'], [300, 'Oficina'], [500, 'Lectura cómoda'], [1000, 'Día nublado'], [10000, 'Luz de día'], [32000, 'Sol directo']];
   const tbl = h(`<div class="card"><table>${REF.map(([v, t]) => `<tr><td>${t}</td><td>${v.toLocaleString('es')} lx</td></tr>`).join('')}</table></div>`);
   root.append(top);
@@ -798,8 +841,8 @@ function timerDone() { TM.run = false; TM.left = 0; let i = 0; const ring = setI
 const clock = (ms, cs = true) => { ms = Math.max(0, ms); const h = Math.floor(ms / 3.6e6), m = Math.floor(ms / 6e4) % 60, s = Math.floor(ms / 1000) % 60, c = Math.floor(ms / 10) % 100; return (h ? h + ':' : '') + String(m).padStart(2, '0') + ':' + String(s).padStart(2, '0') + (cs ? ',' + String(c).padStart(2, '0') : ''); };
 tool({ id: 'tiempo', cat: 'Utilidades', icon: 'timer', name: 'Cronómetro y temporizador', desc: 'Vueltas y alarma', mount(root) {
   const tabs = h(`<div class="chips"><button class="chip on" data-t="sw">Cronómetro</button><button class="chip" data-t="tm">Temporizador</button></div>`);
-  const sw = h(`<div class="list"><div class="card" style="text-align:center"><div class="big" id="swv">00:00,00</div></div><div class="row center"><button class="btn primary" id="sws">Iniciar</button><button class="btn" id="swl">Vuelta</button><button class="btn" id="swr">Reiniciar</button></div><div class="list" id="swlaps"></div></div>`);
-  const tm = h(`<div class="list" hidden><div class="card" style="text-align:center"><div class="big" id="tmv">00:00</div><div style="height:6px;background:var(--surface-2);border-radius:3px;margin-top:14px;overflow:hidden"><div id="tmbar" style="height:100%;background:var(--accent);width:0"></div></div></div>
+  const sw = h(`<div class="list"><div class="readout"><div class="big" id="swv">00:00,00</div></div><div class="row center"><button class="btn primary" id="sws">Iniciar</button><button class="btn" id="swl">Vuelta</button><button class="btn" id="swr">Reiniciar</button></div><div class="list" id="swlaps"></div></div>`);
+  const tm = h(`<div class="list" hidden><div class="readout"><div class="big" id="tmv">00:00</div><div style="height:6px;background:var(--surface-2);border-radius:3px;margin-top:14px;overflow:hidden"><div id="tmbar" style="height:100%;background:var(--accent);width:0"></div></div></div>
     <div class="row" style="flex-wrap:nowrap"><label class="field" style="flex:1">Horas<input type="number" min="0" max="23" value="0" id="th"></label><label class="field" style="flex:1">Min<input type="number" min="0" max="59" value="5" id="tmi"></label><label class="field" style="flex:1">Seg<input type="number" min="0" max="59" value="0" id="ts"></label></div>
     <div class="chips">${[1, 3, 5, 10, 15, 30, 60].map(m => `<button class="chip" data-p="${m}">${m} min</button>`).join('')}</div>
     <div class="row center"><button class="btn primary" id="tgo">Iniciar</button><button class="btn" id="tr">Reiniciar</button></div></div>`);
@@ -853,7 +896,7 @@ tool({ id: 'contador', cat: 'Utilidades', icon: 'counter', name: 'Contador', des
 
 /* ---- Plomada / inclinómetro ---- */
 tool({ id: 'inclinometro', cat: 'Medición', icon: 'plumb', name: 'Inclinómetro', desc: 'Ángulo apoyando el canto del teléfono', mount(root) {
-  const top = h(`<div class="card" style="text-align:center"><div class="big" id="iv">—</div><div class="muted" id="iw">Apoya el canto largo del teléfono sobre la superficie</div></div>`);
+  const top = h(`<div class="readout"><div class="big" id="iv">—</div><div class="muted" id="iw">Apoya el canto largo del teléfono sobre la superficie</div></div>`);
   const stage = h('<div class="stage" style="min-height:260px"></div>');
   const ctr = h(`<div class="row"><button class="btn primary" id="ih">Retener</button><button class="btn" id="iz">Tomar como cero</button><button class="btn" id="ir">Quitar cero</button></div>`);
   root.append(top, stage, ctr);
@@ -871,32 +914,321 @@ tool({ id: 'inclinometro', cat: 'Medición', icon: 'plumb', name: 'Inclinómetro
   $('#ir', ctr).onclick = () => { zero = 0; store.set('inclzero', 0); };
 }});
 
+/* ============ color: conversiones, RAL, NCS ============ */
+const hex2rgb = (h) => { h = h.replace('#', ''); if (h.length === 3) h = h.replace(/./g, '$&$&'); const n = parseInt(h, 16); return [n >> 16 & 255, n >> 8 & 255, n & 255]; };
+const rgb2hex = (r, g, b) => '#' + [r, g, b].map(v => clamp(Math.round(v), 0, 255).toString(16).padStart(2, '0')).join('');
+function rgb2hsl(r, g, b) { r /= 255; g /= 255; b /= 255; const mx = Math.max(r, g, b), mn = Math.min(r, g, b), l = (mx + mn) / 2; let h = 0, s = 0;
+  if (mx !== mn) { const d = mx - mn; s = l > .5 ? d / (2 - mx - mn) : d / (mx + mn); h = mx === r ? (g - b) / d + (g < b ? 6 : 0) : mx === g ? (b - r) / d + 2 : (r - g) / d + 4; h *= 60; }
+  return [Math.round(h), Math.round(s * 100), Math.round(l * 100)]; }
+function rgb2cmyk(r, g, b) { const k = 1 - Math.max(r, g, b) / 255; if (k >= 1) return [0, 0, 0, 100]; return [r, g, b].map(v => Math.round((1 - v / 255 - k) / (1 - k) * 100)).concat(Math.round(k * 100)); }
+const lin = (v) => { v /= 255; return v <= .04045 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4; };
+const gam = (v) => 255 * (v <= .0031308 ? 12.92 * v : 1.055 * v ** (1 / 2.4) - .055);
+function rgb2lab(r, g, b) {
+  const R = lin(r), G = lin(g), B = lin(b);
+  const x = (R * .4124564 + G * .3575761 + B * .1804375) / .95047, y = R * .2126729 + G * .7151522 + B * .072175, z = (R * .0193339 + G * .119192 + B * .9503041) / 1.08883;
+  const f = (t) => t > 216 / 24389 ? Math.cbrt(t) : (24389 / 27 * t + 16) / 116;
+  return [116 * f(y) - 16, 500 * (f(x) - f(y)), 200 * (f(y) - f(z))];
+}
+function lab2rgb(L, a, bb) {
+  const fy = (L + 16) / 116, fx = fy + a / 500, fz = fy - bb / 200, inv = (t) => t ** 3 > 216 / 24389 ? t ** 3 : (116 * t - 16) / (24389 / 27);
+  const x = inv(fx) * .95047, y = inv(fy), z = inv(fz) * 1.08883;
+  return [gam(x * 3.2404542 - y * 1.5371385 - z * .4985314), gam(-x * .969266 + y * 1.8760108 + z * .041556), gam(x * .0556434 - y * .2040259 + z * 1.0572252)].map(v => clamp(Math.round(v), 0, 255));
+}
+/* Diferencia de color CIEDE2000: < 1 imperceptible, < 2 muy cercano, < 5 cercano. */
+function dE00([L1, a1, b1], [L2, a2, b2]) {
+  const C1 = Math.hypot(a1, b1), C2 = Math.hypot(a2, b2), Cm = (C1 + C2) / 2, G = .5 * (1 - Math.sqrt(Cm ** 7 / (Cm ** 7 + 25 ** 7)));
+  const ap1 = a1 * (1 + G), ap2 = a2 * (1 + G), Cp1 = Math.hypot(ap1, b1), Cp2 = Math.hypot(ap2, b2);
+  const hp = (b, a) => { const h = Math.atan2(b, a) * R2D; return h < 0 ? h + 360 : h; }, h1 = hp(b1, ap1), h2 = hp(b2, ap2);
+  const dL = L2 - L1, dC = Cp2 - Cp1; let dh = h2 - h1; if (Cp1 * Cp2 === 0) dh = 0; else if (dh > 180) dh -= 360; else if (dh < -180) dh += 360;
+  const dH = 2 * Math.sqrt(Cp1 * Cp2) * Math.sin(dh * D2R / 2), Lm = (L1 + L2) / 2, Cpm = (Cp1 + Cp2) / 2;
+  let hm = h1 + h2; if (Cp1 * Cp2 !== 0) hm = Math.abs(h1 - h2) > 180 ? (h1 + h2 + (h1 + h2 < 360 ? 360 : -360)) / 2 : (h1 + h2) / 2;
+  const T = 1 - .17 * Math.cos((hm - 30) * D2R) + .24 * Math.cos(2 * hm * D2R) + .32 * Math.cos((3 * hm + 6) * D2R) - .2 * Math.cos((4 * hm - 63) * D2R);
+  const Sl = 1 + .015 * (Lm - 50) ** 2 / Math.sqrt(20 + (Lm - 50) ** 2), Sc = 1 + .045 * Cpm, Sh = 1 + .015 * Cpm * T;
+  const Rt = -2 * Math.sqrt(Cpm ** 7 / (Cpm ** 7 + 25 ** 7)) * Math.sin(60 * Math.exp(-(((hm - 275) / 25) ** 2)) * D2R);
+  return Math.sqrt((dL / Sl) ** 2 + (dC / Sc) ** 2 + (dH / Sh) ** 2 + Rt * (dC / Sc) * (dH / Sh));
+}
+const dEText = (d) => d < 1 ? 'idéntico a la vista' : d < 2 ? 'muy cercano' : d < 5 ? 'cercano' : 'el más parecido, pero distinto';
+const lum = (r, g, b) => .2126 * lin(r) + .7152 * lin(g) + .0722 * lin(b);
+const inkFor = (hex) => lum(...hex2rgb(hex)) > .32 ? '#1b1f21' : '#ffffff';
+const contrast = (hex, other) => { const a = lum(...hex2rgb(hex)), b = lum(...hex2rgb(other)); return (Math.max(a, b) + .05) / (Math.min(a, b) + .05); };
+const loaded = {};
+function loadScript(src) { return loaded[src] ||= new Promise((ok, bad) => { const s = document.createElement('script'); s.src = src; s.onload = ok; s.onerror = () => { delete loaded[src]; bad(new Error('No se pudo cargar ' + src)); }; document.head.append(s); }); }
+let RALC = null, RALD = null;
+async function ral() {
+  if (RALC) return;
+  await loadScript('data/ral.js');
+  RALC = window.RAL_CLASSIC.map(([code, name, hex, group]) => ({ code: 'RAL ' + code, name, hex, group, lab: rgb2lab(...hex2rgb(hex)) }));
+  RALD = window.RAL_DESIGN.map(([code, hex]) => ({ code: 'RAL ' + code, name: 'RAL Design System+', hex, lab: rgb2lab(...hex2rgb(hex)) }));
+}
+const nearest = (list, lab) => { let best = null, bd = Infinity; for (const it of list) { const d = dE00(lab, it.lab); if (d < bd) { bd = d; best = it; } } return { item: best, dE: bd }; };
+/* NCS: conversión aproximada a pantalla (algoritmo del paquete ncs-color, licencia MIT).
+   NCS es marca de NCS Colour AB; los valores son orientativos, no reemplazan la carta física. */
+const NCS_HUES = (() => { const base = ['Y', 'R', 'B', 'G'], out = []; base.forEach((b, i) => { out.push(b); for (let k = 10; k <= 90; k += 10) out.push(`${b}${k}${base[(i + 1) % 4]}`); }); return out; })();
+function ncsRgb(s, c, hue) {
+  if (hue === 'N') { const v = Math.round((1 - s / 100) * 255); return [v, v, v]; }
+  const m = hue.match(/^([YRBG])(?:(\d{2})([YRBG]))?$/); if (!m) return null;
+  const C1 = m[1], N = m[2] ? +m[2] : 0, S = 1.05 * s - 5.25, C = c; let Ra, Ba, Ga, x;
+  if (C1 === 'Y' && N <= 60) Ra = 1; else if ((C1 === 'Y' && N > 60) || (C1 === 'R' && N <= 80)) { x = C1 === 'Y' ? N - 60 : N + 40; Ra = (Math.sqrt(14884 - x * x) - 22) / 100; }
+  else if ((C1 === 'R' && N > 80) || C1 === 'B') Ra = 0; else { x = N - 170; Ra = (Math.sqrt(33800 - x * x) - 70) / 100; }
+  if (C1 === 'Y' && N <= 80) Ba = 0; else if ((C1 === 'Y' && N > 80) || (C1 === 'R' && N <= 60)) { x = (C1 === 'Y' ? N - 80 : N + 20) + 20.5; Ba = (104 - Math.sqrt(11236 - x * x)) / 100; }
+  else if ((C1 === 'R' && N > 60) || (C1 === 'B' && N <= 80)) { x = (C1 === 'R' ? N - 60 : N + 40) - 60; Ba = (Math.sqrt(10000 - x * x) - 10) / 100; }
+  else if ((C1 === 'B' && N > 80) || (C1 === 'G' && N <= 40)) { x = (C1 === 'B' ? N - 80 : N + 20) - 131; Ba = (122 - Math.sqrt(19881 - x * x)) / 100; } else Ba = 0;
+  if (C1 === 'Y') Ga = (85 - 17 / 20 * N) / 100; else if (C1 === 'R' && N <= 60) Ga = 0; else if (C1 === 'R') { x = N - 60 + 35; Ga = (67.5 - Math.sqrt(5776 - x * x)) / 100; }
+  else if (C1 === 'B' && N <= 60) { x = N - 68.5; Ga = (6.5 + Math.sqrt(7044.5 - x * x)) / 100; } else if ((C1 === 'B' && N > 60) || (C1 === 'G' && N <= 60)) Ga = .9; else Ga = (90 - (N - 60) / 8) / 100;
+  const av = (Ra + Ga + Ba) / 3, Rc = (av - Ra) * (100 - C) / 100 + Ra, Gc = (av - Ga) * (100 - C) / 100 + Ga, Bc = (av - Ba) * (100 - C) / 100 + Ba, top = Math.max(Rc, Gc, Bc) || 1;
+  return [Rc, Gc, Bc].map(v => clamp(Math.round(v / top * (100 - S) / 100 * 255), 0, 255));
+}
+const ncsName = (s, c, hue) => `S ${String(s).padStart(2, '0')}${String(c).padStart(2, '0')}-${hue}`;
+function parseNCS(str) {
+  const m = str.trim().toUpperCase().replace(/^NCS\s*/, '').replace(/^S\s*/, '').replace(/\s+/g, '').match(/^(\d{2})(\d{2})-?([YRBG](?:\d{2}[YRBG])?|N)$/);
+  if (!m) return null; const s = +m[1], c = +m[2], hue = m[3]; if (s + c > 100) return null;
+  const rgb = ncsRgb(s, c, hue); return rgb && { s, c, hue, rgb, name: ncsName(s, c, hue) };
+}
+let NCS_GRID = null;
+function ncsNearest(lab) {
+  if (!NCS_GRID) { NCS_GRID = [];
+    for (let s = 5; s <= 90; s += 5) NCS_GRID.push({ s, c: 0, hue: 'N', lab: rgb2lab(...ncsRgb(s, 0, 'N')) });
+    for (const hue of NCS_HUES) for (let s = 5; s <= 90; s += 5) for (let c = 5; s + c <= 100; c += 5) NCS_GRID.push({ s, c, hue, lab: rgb2lab(...ncsRgb(s, c, hue)) }); }
+  const r = nearest(NCS_GRID, lab); r.name = ncsName(r.item.s, r.item.c, r.item.hue); return r;
+}
+/* Mis colores */
+let myColors = store.get('colors', []);
+function saveColor(name, hex, src) { myColors = [{ id: Date.now().toString(36) + Math.random().toString(36).slice(2, 6), name, hex, src }, ...myColors].slice(0, 3000); store.set('colors', myColors); toast('Guardado en Mis colores'); }
+/* Ficha de un color: valores, equivalencias RAL/NCS y contraste. */
+async function colorSheet(hex, title, opts = {}) {
+  hex = hex.toLowerCase(); const [r, g, b] = hex2rgb(hex), lab = rgb2lab(r, g, b), [hh, ss, ll] = rgb2hsl(r, g, b), cm = rgb2cmyk(r, g, b);
+  const body = h(`<div class="list">
+    <div class="swatch-big" style="background:${hex};color:${inkFor(hex)}"><span></span></div>
+    <div class="card"><table>
+      <tr><td>HEX</td><td><button class="btn" data-copy="${hex.toUpperCase()}" style="padding:4px 10px">${hex.toUpperCase()}</button></td></tr>
+      <tr><td>RGB</td><td><button class="btn" data-copy="${r}, ${g}, ${b}" style="padding:4px 10px">${r}, ${g}, ${b}</button></td></tr>
+      <tr><td>HSL</td><td>${hh}°, ${ss} %, ${ll} %</td></tr>
+      <tr><td>CMYK aprox.</td><td>${cm.join(', ')}</td></tr>
+      <tr><td>CIELAB</td><td>${lab.map(v => fmt(v, 1)).join('  ')}</td></tr>
+      <tr><td>Contraste con texto blanco</td><td>${fmt(contrast(hex, '#ffffff'), 1)}:1</td></tr>
+      <tr><td>Contraste con texto negro</td><td>${fmt(contrast(hex, '#000000'), 1)}:1</td></tr>
+    </table></div>
+    <div class="section-title">Equivalencias más cercanas</div><div class="list" data-eq><p class="muted">Calculando…</p></div>
+    <p class="muted" style="font-size:12.5px">Los valores RAL y NCS son aproximaciones en pantalla. La cámara y la pantalla alteran el color, así que para pedir pintura confirma con la carta física.</p>
+    <div class="row">${opts.noSave ? '' : '<button class="btn primary" data-save>Guardar en Mis colores</button>'}<button class="btn" data-share>Copiar resumen</button></div></div>`);
+  body.querySelector('.swatch-big span').textContent = title || hex.toUpperCase();
+  const close = sheet(title || 'Color', body);
+  body.onclick = (e) => { const c = e.target.closest('[data-copy]'); if (c) copy(c.dataset.copy); };
+  let summary = `${title || ''} ${hex.toUpperCase()} · RGB ${r},${g},${b}`.trim();
+  if (!opts.noSave) $('[data-save]', body).onclick = () => { saveColor(title || hex.toUpperCase(), hex, opts.src || 'manual'); close(); };
+  $('[data-share]', body).onclick = () => copy(summary);
+  try {
+    await ral(); const c1 = nearest(RALC, lab), c2 = nearest(RALD, lab), n = ncsNearest(lab), nhex = rgb2hex(...ncsRgb(n.item.s, n.item.c, n.item.hue));
+    const row = (sw, t, sub, extra = '') => `<div class="item match"><i style="background:${sw}"></i><div><b>${esc(t)}</b><br><small>${esc(sub)}</small></div>${extra}</div>`;
+    $('[data-eq]', body).innerHTML = row(c1.item.hex, `${c1.item.code} ${c1.item.name}`, `RAL Classic · ΔE ${fmt(c1.dE, 1)}, ${dEText(c1.dE)}`) + row(c2.item.hex, c2.item.code, `RAL Design System+ · ΔE ${fmt(c2.dE, 1)}, ${dEText(c2.dE)}`) + row(nhex, n.name, `NCS aproximado · ΔE ${fmt(n.dE, 1)}`);
+    summary += ` · ${c1.item.code} ${c1.item.name} · ${c2.item.code} · NCS ≈ ${n.name}`;
+  } catch (e) { $('[data-eq]', body).innerHTML = `<p class="muted">${esc(e.message)}</p>`; }
+}
+
+/* ---- Cuentagotas ---- */
+tool({ id: 'cuentagotas', cat: 'Color', icon: 'dropper', name: 'Cuentagotas', desc: 'Capta un color con la cámara o una foto', full: true, mount(root) {
+  const stage = h('<div class="stage"></div>'); root.append(stage);
+  const v = h('<video muted playsinline></video>'), pc = h('<canvas hidden style="touch-action:none"></canvas>'); stage.append(v, pc);
+  const ret = h(`<svg viewBox="0 0 100 100" style="position:absolute;left:50%;top:42%;width:76px;height:76px;transform:translate(-50%,-50%);z-index:2" fill="none" stroke="#fff" stroke-width="3"><circle cx="50" cy="50" r="22"/><circle cx="50" cy="50" r="22" stroke="#000" stroke-width="1" stroke-opacity=".5"/><path d="M50 4v18M50 78v18M4 50h18M78 50h18"/></svg>`); stage.append(ret);
+  const bot = h(`<div class="hud bottom" style="flex-direction:column;align-items:stretch;background:linear-gradient(transparent,#000c 40%)">
+    <div class="row" style="flex-wrap:nowrap"><span class="dot" id="cd"></span><div style="flex:1;min-width:0"><div class="mid" id="ch">—</div><div id="cr" style="font-size:13.5px;opacity:.9;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">Apunta al color</div></div></div>
+    <div class="row"><button class="btn primary" id="cf" style="flex:1">Fijar color</button><label class="btn">Usar foto<input type="file" accept="image/*" class="sr"></label><button class="btn" id="ct">Luz</button></div></div>`);
+  stage.append(bot);
+  const smp = document.createElement('canvas'), sx = smp.getContext('2d', { willReadFrequently: true }); let cur = '#808080', track, photo = false, caps = {};
+  const show = async (hex) => { cur = hex; $('#cd', bot).style.background = hex; $('#ch', bot).textContent = hex.toUpperCase();
+    try { await ral(); const n = nearest(RALC, rgb2lab(...hex2rgb(hex))); $('#cr', bot).textContent = `≈ ${n.item.code} ${n.item.name}`; } catch {} };
+  function sampleVideo() {
+    if (photo || !v.videoWidth || v.paused) return;
+    const W = v.videoWidth, H = v.videoHeight, rect = stage.getBoundingClientRect(), k = Math.max(rect.width / W, rect.height / H);
+    const cx = W / 2, cy = (rect.height * .42 - rect.height / 2) / k + H / 2, n = Math.max(6, Math.round(14 / k));
+    smp.width = smp.height = n; sx.drawImage(v, cx - n / 2, cy - n / 2, n, n, 0, 0, n, n);
+    const d = sx.getImageData(0, 0, n, n).data; let r = 0, g = 0, b = 0; for (let i = 0; i < d.length; i += 4) { r += d[i]; g += d[i + 1]; b += d[i + 2]; } const c = d.length / 4;
+    show(rgb2hex(r / c, g / c, b / c));
+  }
+  camera().then(async st => { await attachVideo(v, st); track = st.getVideoTracks()[0]; caps = track.getCapabilities ? track.getCapabilities() : {}; if (!caps.torch && !NATIVE) $('#ct', bot).disabled = true; every(250, sampleVideo); })
+    .catch(e => { camError(stage, e); });
+  let torch = false; $('#ct', bot).onclick = () => { torch = !torch; if (caps.torch) track?.applyConstraints({ advanced: [{ torch }] }).catch(() => {}); else NATIVE?.torch({ on: torch }).catch(() => {}); };
+  $('#cf', bot).onclick = () => colorSheet(cur, null, { src: 'cuentagotas' });
+  $('input', bot).onchange = async (e) => {
+    const f = e.target.files[0]; if (!f) return; e.target.value = '';
+    try { const bm = await createImageBitmap(f); photo = true; v.hidden = true; pc.hidden = false; stage.querySelector('.overlay-msg')?.remove();
+      const rect = stage.getBoundingClientRect(), d = devicePixelRatio || 1; pc.width = rect.width * d; pc.height = rect.height * d;
+      const c = pc.getContext('2d', { willReadFrequently: true }), k = Math.min(pc.width / bm.width, pc.height / bm.height);
+      c.fillStyle = '#000'; c.fillRect(0, 0, pc.width, pc.height); c.drawImage(bm, (pc.width - bm.width * k) / 2, (pc.height - bm.height * k) / 2, bm.width * k, bm.height * k);
+      ret.style.display = 'none'; $('#cr', bot).textContent = 'Toca la foto para elegir el color';
+      const pick = (ev) => { const r = pc.getBoundingClientRect(), x = (ev.clientX - r.left) * d, y = (ev.clientY - r.top) * d, px = c.getImageData(clamp(x - 3, 0, pc.width - 7), clamp(y - 3, 0, pc.height - 7), 7, 7).data;
+        let R = 0, G = 0, B = 0; for (let i = 0; i < px.length; i += 4) { R += px[i]; G += px[i + 1]; B += px[i + 2]; } const n = px.length / 4; show(rgb2hex(R / n, G / n, B / n));
+        ret.style.display = ''; ret.style.left = (ev.clientX - r.left) + 'px'; ret.style.top = (ev.clientY - r.top) + 'px'; };
+      pc.onpointerdown = pick; pc.onpointermove = (ev) => ev.buttons && pick(ev);
+    } catch { toast('No se pudo abrir la foto'); }
+  };
+}});
+
+/* ---- Carta RAL ---- */
+tool({ id: 'ral', cat: 'Color', icon: 'palette', name: 'Carta RAL', desc: 'RAL Classic y Design System+', mount(root) {
+  const tabs = h(`<div class="chips"><button class="chip on" data-t="c">RAL Classic (215)</button><button class="chip" data-t="d">RAL Design System+ (1.825)</button></div>`);
+  const q = h('<input type="search" placeholder="Busca por código o nombre, por ejemplo 7016 o antracita" aria-label="Buscar color RAL">');
+  const hues = h('<div class="chips" hidden></div>'), out = h('<div class="list"><p class="muted">Cargando carta…</p></div>');
+  root.append(tabs, q, hues, out);
+  let mode = 'c', hue = '000';
+  const chip = (it) => `<button class="sw-chip" data-hex="${it.hex}" data-title="${esc(it.code + (it.group ? ' ' + it.name : ''))}"><i style="background:${it.hex}"></i><b>${esc(it.code.replace('RAL ', ''))}</b><small>${esc(it.group ? it.name : it.hex.toUpperCase())}</small></button>`;
+  const norm = (x) => x.toLowerCase().normalize('NFD').replace(/\p{Diacritic}/gu, '');
+  function render() {
+    const term = norm(q.value.trim()).replace(/^ral\s*/, '');
+    if (mode === 'c') { hues.hidden = true;
+      const groups = [...new Set(RALC.map(x => x.group))]; let html = '';
+      groups.forEach(g => { const xs = RALC.filter(x => x.group === g && (!term || norm(x.code + ' ' + x.name).includes(term))); if (xs.length) html += `<div class="section-title">${g}</div><div class="swgrid">${xs.map(chip).join('')}</div>`; });
+      out.innerHTML = html || '<p class="muted">Ningún color RAL Classic coincide. Prueba con el número de cuatro cifras.</p>';
+    } else {
+      const t = term.replace(/[hlc]/g, ' ').replace(/\s+/g, ' ').trim();
+      hues.hidden = !!t;
+      const xs = t ? RALD.filter(x => x.code.toLowerCase().replace('ral ', '').startsWith(t)) : RALD.filter(x => x.code.startsWith('RAL ' + hue + ' '));
+      out.innerHTML = xs.length ? `<p class="muted" style="font-size:13px">Código: tono (H), luminosidad (L) y croma (C).</p><div class="swgrid">${xs.slice(0, 400).map(chip).join('')}</div>` : '<p class="muted">Ningún código coincide. Escribe tono, luminosidad y croma, por ejemplo 010 50 45.</p>';
+    }
+  }
+  ral().then(() => {
+    const hs = [...new Set(RALD.map(x => x.code.split(' ')[1]))];
+    hues.innerHTML = hs.map(x => { const s = RALD.find(y => y.code.startsWith('RAL ' + x + ' ') && y.code.endsWith(' 50 40')) || RALD.find(y => y.code.startsWith('RAL ' + x + ' '));
+      return `<button class="chip${x === hue ? ' on' : ''}" data-h="${x}" style="display:flex;gap:6px;align-items:center"><i style="width:12px;height:12px;border-radius:3px;background:${s.hex}"></i>${x === '000' ? 'Neutros' : 'H ' + x}</button>`; }).join('');
+    render();
+  }).catch(e => { out.innerHTML = `<p class="muted">${esc(e.message)}</p>`; });
+  tabs.onclick = (e) => { const t = e.target.closest('[data-t]'); if (!t || !RALC) return; mode = t.dataset.t; q.value = ''; q.placeholder = mode === 'c' ? 'Busca por código o nombre, por ejemplo 7016 o antracita' : 'Busca por código, por ejemplo 010 50 45'; tabs.querySelectorAll('.chip').forEach(c => c.classList.toggle('on', c === t)); hues.hidden = mode === 'c'; render(); };
+  hues.onclick = (e) => { const t = e.target.closest('[data-h]'); if (!t) return; hue = t.dataset.h; hues.querySelectorAll('.chip').forEach(c => c.classList.toggle('on', c === t)); render(); };
+  q.oninput = () => RALC && render();
+  out.onclick = (e) => { const c = e.target.closest('[data-hex]'); if (c) colorSheet(c.dataset.hex, c.dataset.title, { src: 'RAL' }); };
+}});
+
+/* ---- NCS ---- */
+tool({ id: 'ncs', cat: 'Color', icon: 'wheel', name: 'NCS', desc: 'Notación NCS a color y equivalente RAL', mount(root) {
+  let st = store.get('ncs', { s: 20, c: 50, h: 9 });
+  const sw = h('<div class="swatch-big"><span></span></div>');
+  const form = h(`<div class="card list"><label class="field">Notación NCS<input type="text" id="nn" autocapitalize="characters" spellcheck="false" placeholder="S 2050-Y90R"></label>
+    <label class="field">Negrura: <b id="ls" style="color:var(--text)"></b><input type="range" id="rs" min="5" max="90" step="5"></label>
+    <label class="field">Cromaticidad: <b id="lc" style="color:var(--text)"></b><input type="range" id="rc" min="0" max="95" step="5"></label>
+    <label class="field">Tono: <b id="lh" style="color:var(--text)"></b><input type="range" id="rh" min="0" max="${NCS_HUES.length - 1}" step="1"></label></div>`);
+  const eq = h('<div class="card"><div class="match"><i id="ei"></i><div><b id="et">—</b><br><small id="es"></small></div></div></div>');
+  const act = h('<div class="row"><button class="btn primary" id="nf">Ver ficha completa</button></div>');
+  root.append(sw, form, eq, act, h('<p class="muted" style="font-size:12.5px">Conversión aproximada a pantalla. NCS es marca de NCS Colour AB; para pedir pintura usa la carta física.</p>'));
+  let cur = null;
+  async function upd(fromText) {
+    const s = st.s, c = Math.min(st.c, 100 - s), hue = c === 0 ? 'N' : NCS_HUES[st.h];
+    const p = fromText ? parseNCS($('#nn', form).value) : parseNCS(ncsName(s, c, hue));
+    if (!p) { $('#nn', form).style.borderColor = 'var(--bad)'; return; } $('#nn', form).style.borderColor = '';
+    if (fromText) { st = { s: p.s, c: p.c, h: p.hue === 'N' ? st.h : Math.max(0, NCS_HUES.indexOf(p.hue)) }; } else $('#nn', form).value = p.name;
+    store.set('ncs', st);
+    $('#rs', form).value = p.s; $('#rc', form).value = p.c; $('#rh', form).value = st.h;
+    $('#ls', form).textContent = p.s + ' %'; $('#lc', form).textContent = p.c + ' %'; $('#lh', form).textContent = p.hue === 'N' ? 'neutro (sin color)' : p.hue;
+    const hex = rgb2hex(...p.rgb); cur = { hex, name: 'NCS ' + p.name }; sw.style.background = hex; sw.style.color = inkFor(hex); $('span', sw).textContent = `${p.name}  ${hex.toUpperCase()}`;
+    try { await ral(); const n = nearest(RALC, rgb2lab(...p.rgb)); $('#ei', eq).style.background = n.item.hex; $('#et', eq).textContent = `${n.item.code} ${n.item.name}`; $('#es', eq).textContent = `RAL Classic más cercano · ΔE ${fmt(n.dE, 1)}, ${dEText(n.dE)}`; } catch {}
+  }
+  $('#nn', form).onchange = () => upd(true);
+  ['#rs', '#rc', '#rh'].forEach(id => $(id, form).oninput = () => { st = { s: +$('#rs', form).value, c: Math.min(+$('#rc', form).value, 100 - +$('#rs', form).value), h: +$('#rh', form).value }; upd(false); });
+  $('#nf', act).onclick = () => cur && colorSheet(cur.hex, cur.name, { src: 'NCS' });
+  upd(false);
+}});
+
+/* ---- Mis colores ---- */
+function parseASE(buf) {
+  const dv = new DataView(buf); if (dv.getUint32(0) !== 0x41534546) throw new Error('No es un archivo .ase válido');
+  const n = dv.getUint32(8); let o = 12, group = ''; const out = [];
+  for (let i = 0; i < n && o < buf.byteLength; i++) {
+    const type = dv.getUint16(o), len = dv.getUint32(o + 2), start = o + 6; let p = start;
+    if (type === 0xc001 || type === 0x0001) { const nl = dv.getUint16(p); p += 2; let name = ''; for (let k = 0; k < nl - 1; k++) name += String.fromCharCode(dv.getUint16(p + k * 2)); p += nl * 2;
+      if (type === 0xc001) group = name; else { const model = String.fromCharCode(dv.getUint8(p), dv.getUint8(p + 1), dv.getUint8(p + 2), dv.getUint8(p + 3)).trim(); p += 4; const f = (k) => dv.getFloat32(p + k * 4); let rgb;
+        if (model === 'RGB') rgb = [f(0) * 255, f(1) * 255, f(2) * 255]; else if (model === 'CMYK') rgb = [0, 1, 2].map(k => 255 * (1 - f(k)) * (1 - f(3)));
+        else if (model === 'LAB') rgb = lab2rgb(f(0) * 100, f(1), f(2)); else if (model === 'Gray') rgb = [f(0) * 255, f(0) * 255, f(0) * 255];
+        if (rgb) out.push({ name: name || 'Sin nombre', hex: rgb2hex(...rgb), group }); } }
+    else if (type === 0xc002) group = '';
+    o = start + len;
+  }
+  return out;
+}
+function parsePaletteText(t) {
+  try { const j = JSON.parse(t); const arr = Array.isArray(j) ? j : j.colors || []; return arr.map(x => ({ name: x.name || x.nombre || x.hex, hex: x.hex || x.color })).filter(x => /^#?[0-9a-f]{6}$/i.test(x.hex || '')).map(x => ({ ...x, hex: '#' + x.hex.replace('#', '').toLowerCase() })); } catch {}
+  return t.split(/\r?\n/).map(l => { const m = l.match(/#?([0-9a-f]{6})\b/i); if (!m) return null; const name = l.replace(m[0], '').replace(/^[\s,;\t"]+|[\s,;\t"]+$/g, '').replace(/[,;\t]+/g, ' ').trim(); return { name: name || '#' + m[1].toUpperCase(), hex: '#' + m[1].toLowerCase() }; }).filter(Boolean);
+}
+tool({ id: 'mis-colores', cat: 'Color', icon: 'swatches', name: 'Mis colores', desc: 'Guarda colores e importa paletas', mount(root) {
+  const add = h(`<div class="card list"><div class="row" style="flex-wrap:nowrap"><input type="color" id="mc" value="#c1121c" aria-label="Elegir color" style="width:52px;height:46px;border:0;border-radius:var(--r-ctl);background:none;padding:0"><input type="text" id="mn" placeholder="Nombre o referencia, por ejemplo Fachada norte"><button class="btn primary" id="ma">Guardar</button></div>
+    <div class="row"><label class="btn">Importar paleta<input type="file" accept=".ase,.csv,.txt,.json" class="sr"></label><button class="btn" id="mx">Exportar CSV</button><button class="btn danger" id="mz">Borrar todo</button></div>
+    <p class="muted" style="font-size:12.5px">Importa archivos .ase (Adobe), .csv o .json. Las bibliotecas PANTONE® son de pago y Pantone LLC no permite incluirlas en otras apps. Si tienes licencia de Pantone Connect, exporta tu paleta como .ase e impórtala aquí para compararla con RAL y NCS.</p></div>`);
+  const q = h('<input type="search" placeholder="Buscar en mis colores" aria-label="Buscar en mis colores">');
+  const out = h('<div></div>'); root.append(add, q, out);
+  function render() {
+    const t = q.value.trim().toLowerCase(), xs = myColors.filter(x => !t || (x.name + ' ' + x.hex + ' ' + (x.src || '')).toLowerCase().includes(t));
+    if (!myColors.length) { out.innerHTML = '<p class="muted">Aún no tienes colores. Guarda uno desde el Cuentagotas, la Carta RAL o NCS, o elige uno arriba.</p>'; return; }
+    const groups = [...new Set(xs.map(x => x.src || 'manual'))];
+    out.innerHTML = groups.map(g => `<div class="section-title">${esc(g === 'manual' ? 'Agregados a mano' : g)}</div><div class="swgrid">${xs.filter(x => (x.src || 'manual') === g).slice(0, 600).map(x => `<button class="sw-chip" data-id="${x.id}"><i style="background:${x.hex}"></i><b>${esc(x.name)}</b><small>${x.hex.toUpperCase()}</small></button>`).join('')}</div>`).join('') || '<p class="muted">Ningún color coincide con la búsqueda.</p>';
+  }
+  $('#ma', add).onclick = () => { const hex = $('#mc', add).value; saveColor($('#mn', add).value.trim() || hex.toUpperCase(), hex, 'manual'); $('#mn', add).value = ''; render(); };
+  $('input[type=file]', add).onchange = async (e) => {
+    const f = e.target.files[0]; if (!f) return; e.target.value = '';
+    try { const list = /\.ase$/i.test(f.name) ? parseASE(await f.arrayBuffer()) : parsePaletteText(await f.text());
+      if (!list.length) return toast('El archivo no tiene colores reconocibles');
+      const src = f.name.replace(/\.[^.]+$/, ''), now = Date.now().toString(36);
+      myColors = [...list.map((x, i) => ({ id: now + i, name: x.name, hex: x.hex, src })), ...myColors].slice(0, 3000); store.set('colors', myColors); render(); toast(`${list.length} colores importados`);
+    } catch (err) { toast(err.message || 'No se pudo leer el archivo'); }
+  };
+  $('#mx', add).onclick = () => download('mis-colores.csv', 'nombre,hex,origen\n' + myColors.map(x => `"${x.name.replace(/"/g, '""')}",${x.hex},"${(x.src || '').replace(/"/g, '""')}"`).join('\n'));
+  $('#mz', add).onclick = () => { if (myColors.length && confirm(`¿Borrar los ${myColors.length} colores guardados?`)) { myColors = []; store.set('colors', myColors); render(); } };
+  q.oninput = render;
+  out.onclick = (e) => { const c = e.target.closest('[data-id]'); if (!c) return; const x = myColors.find(y => y.id === c.dataset.id); if (!x) return;
+    colorSheet(x.hex, x.name, { noSave: true }).then(() => { const sh = document.querySelector('.sheet .row'); if (!sh) return; const del = h('<button class="btn danger">Quitar de Mis colores</button>'); del.onclick = () => { myColors = myColors.filter(y => y.id !== x.id); store.set('colors', myColors); document.querySelector('.sheet [data-close]')?.click(); render(); }; sh.append(del); }); };
+  render();
+}});
+
 /* ============ navegación ============ */
-const CATS = ['Medición', 'Sensores', 'Óptica', 'Utilidades'];
+/* Cada categoría lleva un color de señalización RAL real; la herramienta abierta toma ese color como acento. */
+const CATS = [
+  { name: 'Medición', ral: '1003', c: '#f9a800', ink: '#1d1a10' },
+  { name: 'Sensores', ral: '6032', c: '#0f8558', ink: '#ffffff' },
+  { name: 'Óptica', ral: '4008', c: '#904684', ink: '#ffffff' },
+  { name: 'Color', ral: '3020', c: '#c1121c', ink: '#ffffff' },
+  { name: 'Utilidades', ral: '5005', c: '#154889', ink: '#ffffff' },
+];
+const catOf = (t) => CATS.find(c => c.name === t.cat) || CATS[0];
+function setAccent(cat) {
+  const r = document.documentElement.style;
+  if (!cat) { ['--accent', '--accent-ink', '--bar'].forEach(k => r.removeProperty(k)); return; }
+  // En tema oscuro, el azul y el violeta se aclaran un poco para leerse sobre grafito.
+  const dark = document.documentElement.dataset.theme !== 'light';
+  const lift = { '#154889': '#3f7fd6', '#904684': '#b768a9', '#0f8558': '#1fae74', '#c1121c': '#e0473f' };
+  r.setProperty('--accent', dark && lift[cat.c] ? lift[cat.c] : cat.c);
+  r.setProperty('--accent-ink', dark && lift[cat.c] ? '#ffffff' : cat.ink);
+  r.setProperty('--bar', cat.c);
+}
 let favs = store.get('favs', []);
 const main = $('#main'), titleEl = $('#title'), backEl = $('#back'), favEl = $('#fav');
 backEl.innerHTML = ico('back'); $('#settings').innerHTML = ico('gear'); favEl.innerHTML = ico('star');
 function teardown() { cleanups.splice(0).reverse().forEach(f => { try { f(); } catch {} }); }
-const tileHtml = (t) => `<button class="tile" data-id="${t.id}">${ico(t.icon)}<b>${esc(t.name)}</b><small>${esc(t.desc)}</small></button>`;
+const tileHtml = (t, i) => { const c = catOf(t); return `<button class="tile" data-id="${t.id}" style="--c:${c.c};--ink:${c.ink};--i:${i}"><span class="sw">${ico(t.icon)}<code>RAL ${c.ral}</code></span><span class="tx"><b>${esc(t.name)}</b><small>${esc(t.desc)}</small></span></button>`; };
+let introDone = false;
 function renderHome() {
-  teardown(); titleEl.textContent = 'Ingenia Kit'; document.title = 'Ingenia Kit'; backEl.hidden = favEl.hidden = true;
-  const el = h(`<div class="home"><input class="search" type="search" placeholder="Buscar herramienta…" aria-label="Buscar herramienta"><div id="lists"></div>
-    <div class="premium"><strong>Todo incluido.</strong> ${TOOLS.length} herramientas desbloqueadas, sin anuncios, sin cuentas y sin conexión una vez instalada. Tus calibraciones y tu historial quedan guardados solo en este dispositivo.</div></div>`);
+  teardown(); setAccent(null); titleEl.textContent = 'Ingenia Kit'; document.title = 'Ingenia Kit'; backEl.hidden = favEl.hidden = true;
+  const el = h(`<div class="home${introDone || matchMedia('(prefers-reduced-motion: reduce)').matches ? '' : ' intro'}">
+    <h2 class="hero">${TOOLS.length} herramientas de precisión en tu bolsillo</h2>
+    <div class="fan" aria-hidden="true">${CATS.map(c => `<span style="background:${c.c}"></span>`).join('')}</div>
+    <input class="search" type="search" placeholder="Buscar herramienta" aria-label="Buscar herramienta">
+    <nav class="jump" aria-label="Ir a una categoría">${CATS.map(c => `<button data-cat="${c.name}" style="--c:${c.c}"><i></i>${c.name}</button>`).join('')}</nav>
+    <div id="lists"></div>
+    <div class="premium"><strong>Todo incluido.</strong> Sin anuncios, sin cuentas y sin conexión una vez instalada. Tus calibraciones, colores e historial se guardan solo en este dispositivo.</div></div>`);
+  introDone = true;
   main.replaceChildren(el); main.scrollTop = 0;
   const lists = $('#lists', el);
   const draw = (q = '') => {
     q = q.toLowerCase().normalize('NFD').replace(/\p{Diacritic}/gu, '');
     const match = (t) => !q || (t.name + ' ' + t.desc + ' ' + t.cat).toLowerCase().normalize('NFD').replace(/\p{Diacritic}/gu, '').includes(q);
-    let html = '';
-    const f = TOOLS.filter(t => favs.includes(t.id) && match(t)); if (f.length && !q) html += `<div class="section-title">Favoritos</div><div class="grid">${f.map(tileHtml).join('')}</div>`;
-    CATS.forEach(c => { const ts = TOOLS.filter(t => t.cat === c && match(t)); if (ts.length) html += `<div class="section-title">${c}</div><div class="grid">${ts.map(tileHtml).join('')}</div>`; });
-    lists.innerHTML = html || '<p class="muted">No hay herramientas con ese nombre.</p>';
+    let html = '', i = 0;
+    const f = TOOLS.filter(t => favs.includes(t.id) && match(t));
+    if (f.length && !q) html += `<div class="cat-head" style="--c:var(--text)"><h3>Favoritos</h3><small>${f.length}</small></div><div class="grid">${f.map(t => tileHtml(t, i++)).join('')}</div>`;
+    CATS.forEach(c => { const ts = TOOLS.filter(t => t.cat === c.name && match(t)); if (ts.length) html += `<div class="cat-head" id="cat-${c.name}" style="--c:${c.c}"><h3>${c.name}</h3><small>${ts.length} ${ts.length === 1 ? 'herramienta' : 'herramientas'}</small></div><div class="grid">${ts.map(t => tileHtml(t, i++)).join('')}</div>`; });
+    lists.innerHTML = html || '<p class="muted" style="margin-top:20px">No hay herramientas con ese nombre. Prueba con otra palabra, por ejemplo “ángulo” o “color”.</p>';
   };
   $('.search', el).oninput = (e) => draw(e.target.value); draw();
-  el.onclick = (e) => { const t = e.target.closest('.tile'); if (t) location.hash = t.dataset.id; };
+  el.onclick = (e) => { const t = e.target.closest('.tile'); if (t) { location.hash = t.dataset.id; return; }
+    const j = e.target.closest('[data-cat]'); if (j) document.getElementById('cat-' + j.dataset.cat)?.scrollIntoView({ behavior: 'smooth', block: 'start' }); };
 }
 function renderTool(t) {
-  teardown(); titleEl.textContent = t.name; document.title = t.name + ' · Ingenia Kit'; backEl.hidden = favEl.hidden = false;
+  teardown(); setAccent(catOf(t)); titleEl.textContent = t.name; document.title = t.name + ' – Ingenia Kit'; backEl.hidden = favEl.hidden = false;
   favEl.classList.toggle('on', favs.includes(t.id)); favEl.setAttribute('aria-label', favs.includes(t.id) ? 'Quitar de favoritos' : 'Agregar a favoritos');
   favEl.querySelector('path').setAttribute('fill', favs.includes(t.id) ? 'currentColor' : 'none');
   const root = h(`<div class="tool${t.full ? ' full' : ''}"></div>`); main.replaceChildren(root); main.scrollTop = 0;
@@ -915,7 +1247,7 @@ $('#settings').onclick = () => {
     <button class="btn danger" id="sx">Borrar calibraciones, favoritos e historial</button>
     <p class="muted" style="font-size:13px">Ingenia Kit · Todas las herramientas incluidas. Ningún dato sale de tu dispositivo.</p></div>`);
   $('#su', body).value = settings.units; $('#st', body).value = settings.theme; $('#ss', body).checked = settings.sound; $('#sh', body).checked = settings.haptics;
-  body.onchange = () => { settings.units = $('#su', body).value; settings.theme = $('#st', body).value; settings.sound = $('#ss', body).checked; settings.haptics = $('#sh', body).checked; saveSettings(); applyTheme(); };
+  body.onchange = () => { settings.units = $('#su', body).value; settings.theme = $('#st', body).value; settings.sound = $('#ss', body).checked; settings.haptics = $('#sh', body).checked; saveSettings(); applyTheme(); const t = TOOLS.find(x => x.id === location.hash.slice(1)); setAccent(t ? catOf(t) : null); };
   if (!NATIVE) fetch('descargas/ingenia-kit.apk', { method: 'HEAD' }).then(r => { if (r.ok) $('#sapk', body).hidden = false; }).catch(() => {});
   $('#sx', body).onclick = () => { if (confirm('¿Borrar todos los datos guardados de la app?')) { store.clear(); favs = []; toast('Datos borrados'); route(); } };
   sheet('Ajustes', body);
