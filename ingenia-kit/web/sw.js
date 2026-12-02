@@ -1,5 +1,5 @@
 /* Ingenia Kit: funciona sin conexión una vez abierta. */
-const CACHE = 'ingenia-kit-v5';
+const CACHE = 'ingenia-kit-v6';
 const SHELL = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './vendor/zxing.min.js', './data/ral.js', './fonts/archivo.woff2'];
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(SHELL)).then(() => self.skipWaiting()));
