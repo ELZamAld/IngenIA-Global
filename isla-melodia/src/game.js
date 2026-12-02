@@ -27,15 +27,50 @@ function newProfile(name, birth, adj, avatar) {
   return p;
 }
 
-/* ---------- Curso según la fecha de nacimiento (sistema español) ----------
-   En España el curso depende del AÑO de nacimiento y cambia cada septiembre:
-   1.º de Primaria empieza en septiembre del año en que se cumplen 6.
-   «adj» guarda el ajuste manual (repetir, adelantar, otro sistema educativo). */
+/* ---------- Curso según la fecha de nacimiento y el país ----------
+   Cada país empieza el curso en un mes distinto y tiene su fecha límite de edad para
+   entrar a 1.º (ver COUNTRIES en content.js). «adj» guarda el ajuste manual
+   (repetir, adelantar o una regla distinta en su región o colegio). */
 const MONTHS = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'];
-const schoolYear = (d = new Date()) => (d.getMonth() >= 8 ? d.getFullYear() : d.getFullYear() - 1);
-const baseCourse = birth => schoolYear() - Number(birth.slice(0, 4)) - 5;
-const courseOf = p => (p.birth ? baseCourse(p.birth) + (p.adj || 0) : (p.grade || 3));
-const courseName = c => (c <= 0 ? 'Educación Infantil' : c <= 6 ? `${c}.º de Primaria` : c <= 10 ? `${c - 6}.º de la ESO` : 'Bachillerato');
+function courseFor(birth, cc) {
+  const K = COUNTRIES[cc] || COUNTRIES.ES, now = new Date();
+  const [by, bm, bd] = birth.split('-').map(Number);
+  const sy = now >= new Date(now.getFullYear(), K.start, 1) ? now.getFullYear() : now.getFullYear() - 1; // año en que empezó el curso actual
+  const cutoff = y => new Date(y - (K.prevYearCut ? 1 : 0), K.cut[0], K.cut[1]);
+  let first = by + 6;                                     // año en que entra a 1.º: el primero en que ya tiene 6 años en la fecha límite
+  while (first < by + 9 && new Date(by + 6, bm - 1, bd) > cutoff(first)) first++;
+  return sy - first + 1;
+}
+const baseCourse = (birth, cc) => courseFor(birth, cc || 'ES');
+const courseOf = p => (p.birth ? courseFor(p.birth, p.country || 'ES') + (p.adj || 0) : (p.grade || 3));
+const ORD = n => `${n}.${n === 1 || n === 3 ? 'er' : 'º'}`;
+function courseName(c, cc) {
+  const st = (COUNTRIES[cc || CC] || COUNTRIES.ES).style;
+  if (c <= 0) return 'Educación Infantil';
+  if (st === 'es') return c <= 6 ? `${c}.º de Primaria` : c <= 10 ? `${c - 6}.º de la ESO` : 'Bachillerato';
+  if (st === 'mx') return c <= 6 ? `${c}.º de primaria` : c <= 9 ? `${c - 6}.º de secundaria` : 'Preparatoria';
+  if (st === 'cl') return c <= 8 ? `${c}.° básico` : c <= 12 ? `${c - 8}.° medio` : 'Educación superior';
+  if (st === 'co') return c <= 11 ? `grado ${c}.°` : 'Educación superior';
+  if (st === 'egb') return c <= 10 ? `${c + 1}.º de EGB` : `${c - 10}.º de bachillerato`;
+  return c <= 6 ? `${ORD(c)} grado` : c <= 11 ? `${ORD(c - 6)} año de secundaria` : 'Educación superior';
+}
+/* País por defecto: idioma del móvil y, si no, su zona horaria */
+function guessCountry() {
+  try {
+    for (const l of navigator.languages || [navigator.language]) { const m = /^es-([A-Z]{2})/i.exec(l || ''); if (m && COUNTRIES[m[1].toUpperCase()]) return m[1].toUpperCase(); }
+    const tz = Intl.DateTimeFormat().resolvedOptions().timeZone || '';
+    const TZ = { Madrid: 'ES', Canary: 'ES', Ceuta: 'ES', Mexico: 'MX', Monterrey: 'MX', Cancun: 'MX', Tijuana: 'MX', Bogota: 'CO', Caracas: 'VE', Lima: 'PE', Santiago: 'CL', Buenos_Aires: 'AR', Cordoba: 'AR', Montevideo: 'UY', Asuncion: 'PY', La_Paz: 'BO', Guayaquil: 'EC', Guatemala: 'GT', El_Salvador: 'SV', Tegucigalpa: 'HN', Managua: 'NI', Costa_Rica: 'CR', Panama: 'PA', Havana: 'CU', Santo_Domingo: 'DO', Puerto_Rico: 'PR', Malabo: 'GQ' };
+    for (const k in TZ) if (tz.includes(k)) return TZ[k];
+  } catch (e) { /* nada */ }
+  return 'XX';
+}
+/* Aplica el país y la lengua de Ciencias del perfil activo */
+function applyLocale(p) {
+  setCountry(p ? p.country : 'ES');
+  const en = !p || p.sciEn;
+  Object.assign(SUBJECTS.science, en ? { name: 'Science', zone: 'Selva Science', lang: 'en' } : { name: 'Ciencias', zone: 'Selva de las Ciencias', lang: 'es' });
+  CASES.science = en ? CASES.science_en : CASES.science_es;
+}
 function syncGrade(p) { const c = courseOf(p); p.course = c; p.grade = Math.max(3, Math.min(6, c)); return c; }
 function ageOf(p) {
   if (!p.birth) return null;
@@ -64,6 +99,8 @@ function fixProfile(p) {
   p.look ||= { head: null, face: null, hand: 'lupa', aura: null, move: 'balanceo' };
   p.avatar ||= '🐱';
   p.rankSeen ??= null;
+  if (!p.country) { p.country = 'ES'; p.sciEn ??= true; }  // perfiles de versiones anteriores (España, colegio bilingüe)
+  p.sciEn ??= false;
   return p;
 }
 
@@ -73,7 +110,8 @@ let SETUP = blankSetup();
 function blankSetup(pid) {
   const p = pid && S.profiles.find(x => x.id === pid);
   const [y, m, d] = p && p.birth ? p.birth.split('-') : ['', '', ''];
-  return { pid: pid || null, name: p ? p.name : '', y, m: m ? String(+m) : '', d: d ? String(+d) : '', adj: p ? (p.adj || 0) : 0, adjOpen: !!(p && p.adj), avatar: p && AVATARS.includes(p.avatar) ? p.avatar : pick(AVATARS) };
+  return { pid: pid || null, name: p ? p.name : '', y, m: m ? String(+m) : '', d: d ? String(+d) : '', adj: p ? (p.adj || 0) : 0, adjOpen: !!(p && p.adj), avatar: p && AVATARS.includes(p.avatar) ? p.avatar : pick(AVATARS),
+    country: p && p.country ? p.country : guessCountry(), sciEn: p ? !!p.sciEn : false };
 }
 const setupBirth = () => (SETUP.y && SETUP.m && SETUP.d ? `${SETUP.y}-${String(SETUP.m).padStart(2, '0')}-${String(SETUP.d).padStart(2, '0')}` : null);
 
@@ -226,10 +264,10 @@ function speak(text, lang) {
     speechSynthesis.cancel();
     const clean = String(text).replace(/___/g, ' … ').replace(/\p{Extended_Pictographic}|️|‍/gu, ' ').replace(/[«»]/g, '');
     const u = new SpeechSynthesisUtterance(clean);
-    u.lang = lang === 'en' ? 'en-GB' : 'es-ES';
+    u.lang = lang === 'en' ? (CTRY().en === 'GB' ? 'en-GB' : 'en-US') : (CTRY().loc.length > 2 ? CTRY().loc : 'es-ES');
     u.rate = lang === 'en' ? 0.85 : 0.95;
     const vs = speechSynthesis.getVoices();
-    const v = vs.find(v => v.lang.replace('_', '-') === u.lang) || vs.find(v => v.lang.startsWith(lang));
+    const v = vs.find(v => v.lang.replace('_', '-') === u.lang) || (lang === 'es' && vs.find(v => /^es[-_](US|MX|419)/.test(v.lang) && CC !== 'ES')) || vs.find(v => v.lang.startsWith(lang));
     if (v) u.voice = v;
     speechSynthesis.speak(u);
   } catch (e) { /* sin voz disponible */ }
@@ -296,10 +334,11 @@ function makeQ(zone, p, idx, excl) {
   for (let tries = 0; tries < 8; tries++) {
     if (s === 'math') q = genMath(p.grade, hard);
     else if (s === 'english') { const r = Math.random(); q = r < 0.45 ? genVocab(lv, nOpts(p)) : r < 0.57 ? genNumber(lv) : bankPick('english', p, lv, excl); }
-    else q = bankPick(s, p, lv, excl);
+    else q = bankPick(s === 'science' && !p.sciEn ? 'science_es' : s, p, lv, excl);
     if (!excl.has(q.id)) break;
   }
   q.s = s; q.lang = q.lang || SUBJECTS[s].lang;
+  localizeQ(q);
   excl.add(q.id);
   return q;
 }
@@ -331,7 +370,11 @@ function reviewOk(p, q) {
    ============================================================ */
 /* ---------- Temporada del mes ---------- */
 const monthKey = (d = new Date()) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`;
-const seasonNow = () => SEASONS[new Date().getMonth()];
+const seasonIdx = () => (CTRY().south ? SOUTH_SEASONS[new Date().getMonth()] : new Date().getMonth());
+function seasonNow() {
+  const se = SEASONS[seasonIdx()];
+  return CTRY().south && se.fx === 'snow' && seasonIdx() === 11 ? { ...se, fx: 'confetti', deco: ['🎄', '🎁', '🏖️'] } : se;
+}
 function seasonDaysLeft() { const d = new Date(); return new Date(d.getFullYear(), d.getMonth() + 1, 0).getDate() - d.getDate() + 1; }
 function syncSeason() {
   const se = seasonNow();
@@ -448,7 +491,7 @@ function vSetup() {
   const st = SETUP, birth = setupBirth(), editing = !!st.pid, others = S.profiles.length > (editing ? 1 : 0);
   const years = []; for (let y = new Date().getFullYear() - 4; y >= new Date().getFullYear() - 14; y--) years.push(y);
   const dim = st.y && st.m ? new Date(+st.y, +st.m, 0).getDate() : 31;
-  const course = birth ? baseCourse(birth) + st.adj : null;
+  const course = birth ? courseFor(birth, st.country) + st.adj : null;
   return `<main class="screen setup">
     ${editing ? `<button class="back abs" data-a="go" data-v="me" aria-label="Volver">‹</button>` : ''}
     <div class="logo"><div class="isle-mark" aria-hidden="true">🏝️</div><h1>Isla Melodía</h1>
@@ -456,6 +499,9 @@ function vSetup() {
     <section class="card setup-card">
       <label for="setup-name">¿Cómo te llamas?</label>
       <input id="setup-name" data-setup="name" value="${esc(st.name)}" placeholder="Escribe tu nombre" maxlength="14" autocomplete="off">
+      <label for="setup-country">¿En qué país estudias?</label>
+      <select id="setup-country" data-setup="country">${Object.entries(COUNTRIES).map(([k, v]) => `<option value="${k}" ${st.country === k ? 'selected' : ''}>${v.n}</option>`).join('')}</select>
+      <label class="check"><input type="checkbox" id="setup-sci" data-setup="sciEn" ${st.sciEn ? 'checked' : ''}> En mi colegio, Ciencias (Science) se da en inglés</label>
       <span class="lbl" id="birth-lbl">¿Cuándo naciste?</span>
       <div class="dob" role="group" aria-labelledby="birth-lbl">
         <select id="setup-d" data-setup="d" aria-label="Día"><option value="">Día</option>${Array.from({ length: dim }, (_, k) => k + 1).map(d => `<option value="${d}" ${+st.d === d ? 'selected' : ''}>${d}</option>`).join('')}</select>
@@ -463,9 +509,9 @@ function vSetup() {
         <select id="setup-y" data-setup="y" aria-label="Año"><option value="">Año</option>${years.map(y => `<option value="${y}" ${+st.y === y ? 'selected' : ''}>${y}</option>`).join('')}</select>
       </div>
       ${course != null ? `<div class="course-box">
-        <p>Este curso estás en <b>${courseName(course)}</b>${st.adj ? '' : ' (por tu año de nacimiento)'}.</p>
-        ${st.adjOpen ? `<div class="adj"><button class="btn small" data-a="setupAdj" data-v="-1" aria-label="Un curso menos">−</button><b>${courseName(course)}</b><button class="btn small" data-a="setupAdj" data-v="1" aria-label="Un curso más">+</button></div>
-          <p class="fine">Cada septiembre el juego te subirá de curso automáticamente.</p>`
+        <p>Este curso estás en <b>${courseName(course, st.country)}</b>${st.adj ? '' : ' (según tu fecha de nacimiento)'}.</p>
+        ${st.adjOpen ? `<div class="adj"><button class="btn small" data-a="setupAdj" data-v="-1" aria-label="Un curso menos">−</button><b>${courseName(course, st.country)}</b><button class="btn small" data-a="setupAdj" data-v="1" aria-label="Un curso más">+</button></div>
+          <p class="fine">Cada año, cuando empiece el curso en ${esc(COUNTRIES[st.country].n)}, el juego te subirá de curso automáticamente.</p>`
         : `<button class="link" data-a="setupAdjOpen">¿No es tu curso? Cámbialo aquí</button>`}
       </div>` : ''}
       <span class="lbl">Elige tu personaje</span>
@@ -501,7 +547,7 @@ function vProfiles() {
     <div class="logo"><div class="isle-mark" aria-hidden="true">🏝️</div><h1>Isla Melodía</h1><p class="sub">¿Quién juega hoy?</p></div>
     <div class="plist">${S.profiles.map(p => `<button class="pcard" data-a="choose" data-v="${p.id}">
       <span class="pav">${p.avatar}</span><span class="pinfo"><span class="pname">${esc(p.name)}</span>
-      <span class="pmeta">${courseName(courseOf(p))} · ♪ ${p.notes} · ${totalSolved(p) + solvedIn(p, 'stage')} casos</span></span><span class="go-arrow" aria-hidden="true">›</span></button>`).join('')}</div>
+      <span class="pmeta">${courseName(courseOf(p), p.country)} · ♪ ${p.notes} · ${totalSolved(p) + solvedIn(p, 'stage')} casos</span></span><span class="go-arrow" aria-hidden="true">›</span></button>`).join('')}</div>
     <button class="btn ghost" data-a="go" data-v="parent">🔒 Zona de padres</button>
   </main>`;
 }
@@ -538,7 +584,7 @@ function vZone(p) {
   const z = V.zone;
   return `<main class="screen">
     <div class="zhead" style="--zc:${SUBJECTS[z].color}"><button class="back" data-a="go" data-v="map" aria-label="Volver al mapa">‹</button>
-    <span class="zi" aria-hidden="true">${SUBJECTS[z].icon}</span><div><h2>${SUBJECTS[z].zone}</h2><p>${SUBJECTS[z].name}${z === 'english' || z === 'science' ? ' · in English' : ''}${z === 'season' ? ` · ${seasonDaysLeft() === 1 ? 'último día' : `quedan ${seasonDaysLeft()} días`} · vuelve cada año` : ''}</p></div></div>
+    <span class="zi" aria-hidden="true">${SUBJECTS[z].icon}</span><div><h2>${SUBJECTS[z].zone}</h2><p>${SUBJECTS[z].name}${z === 'english' || (z === 'science' && p.sciEn) ? ' · in English' : ''}${z === 'season' ? ` · ${seasonDaysLeft() === 1 ? 'último día' : `quedan ${seasonDaysLeft()} días`} · vuelve cada año` : ''}</p></div></div>
     ${z === 'season' ? `<p class="season-story card" style="--zc:${SUBJECTS.season.color}">${esc(seasonNow().story)} Resuelve los 5 misterios para ganar <b>${esc(seasonNow().gift[3])}</b>, un regalo exclusivo de este evento.</p>` : ''}
     <ol class="cases">${CASES[z].map(([title, who], i) => {
       const st = p.cases[caseKey(z, i)] || 0, open = unlocked(p, z, i), gift = GIFTS[z][i] || (z === 'season' && i === 4 ? (WEAR[seasonNow().gift[0]].slot === 'aura' ? '✨' : WEAR[seasonNow().gift[0]].e) : null);
@@ -568,7 +614,7 @@ function storyText() {
     math: 'En la Cueva de los Números, los candados solo se abren con cuentas bien hechas.',
     lengua: 'En el Faro de las Palabras, cada candado guarda un secreto de nuestro idioma.',
     english: 'En Puerto English los candados solo entienden inglés. Good luck!',
-    science: 'En Selva Science los candados se abren con el poder de la ciencia (¡en inglés!).',
+    science: P() && P().sciEn ? 'En Selva Science los candados se abren con el poder de la ciencia (¡en inglés!).' : 'En la Selva de las Ciencias los candados se abren con el poder de la ciencia.',
     stage: 'En el Gran Escenario hay candados de todas las materias.',
   };
   if (z === 'season') return `${seasonNow().story} Abre los ${C.need} candados para ayudar.`;
@@ -744,12 +790,12 @@ function vMe(p) {
       <span class="we">${i > r ? '🔒' : '💃'}</span><span class="wn">${x.mn}</span><span class="wp">${i > r ? `${x.at} casos` : (p.look.move === x.move ? 'Puesto' : 'Usar')}</span></button>`).join('');
   } else {
     items = `<button class="witem ${!p.look[slot] ? 'on' : ''}" data-a="wear" data-v="${slot}|"><span class="we">🚫</span><span class="wn">Nada</span></button>` +
-      WARDROBE.filter(x => x.slot === slot && (x.season == null || p.ward[x.id] || x.season === new Date().getMonth())).map(x => {
+      WARDROBE.filter(x => x.slot === slot && (x.season == null || p.ward[x.id] || x.season === seasonIdx())).map(x => {
         const own = p.ward[x.id], on = p.look[slot] === x.id, prize = x.p === 0;
         const label = own ? (on ? 'Puesto' : 'Ponerse') : x.seasonGift ? 'Premio del evento' : prize ? `Rango: ${RANKS[x.r].n}` : `${x.season != null ? `${SEASONS[x.season].e} ` : ''}♪ ${x.p}`;
         const em = slot === 'aura' ? `<span class="aura-dot aura-${x.e}"></span>` : x.e;
         return `<button class="witem ${on ? 'on' : ''} ${!own && (prize || p.notes < x.p) ? 'locked' : ''}" data-a="${own ? 'wear' : 'buyWear'}" data-v="${own ? slot + '|' + x.id : x.id}">
-          <span class="we">${em}</span><span class="wn">${x.n}</span><span class="wp">${label}</span></button>`;
+          <span class="we">${em}</span><span class="wn">${esc(esLocal(x.n))}</span><span class="wp">${label}</span></button>`;
       }).join('');
   }
   const tabs = [['base', 'Animal'], ...SLOTS, ['move', 'Bailes']];
@@ -836,15 +882,17 @@ function vParent() {
     const mins = p.time.day === dayStr() ? Math.round(p.time.ms / 60000) : 0;
     const conf = V.confirm;
     return `<section class="card pcard-parent">
-      <div class="pp-head"><span class="pav">${p.avatar}</span><div><h3>${esc(p.name)}</h3><span class="fine">${courseName(courseOf(p))}${p.birth ? ` · ${ageOf(p)} años` : ''} · ${totalSolved(p) + solvedIn(p, 'stage')}/50 casos · ♪ ${p.notes} · hoy ${mins} min · ${dueReviews(p).length} en repaso · ${p.runs || 0} carreras</span></div></div>
+      <div class="pp-head"><span class="pav">${p.avatar}</span><div><h3>${esc(p.name)}</h3><span class="fine">${esc((COUNTRIES[p.country] || COUNTRIES.ES).n)} · ${courseName(courseOf(p), p.country)}${p.birth ? ` · ${ageOf(p)} años` : ''} · ${totalSolved(p) + solvedIn(p, 'stage')}/50 casos · ♪ ${p.notes} · hoy ${mins} min · ${dueReviews(p).length} en repaso · ${p.runs || 0} carreras</span></div></div>
       ${subj}
       <h4>Temas para reforzar</h4>
       ${w.length ? `<ul class="weak">${w.map(x => `<li><span>${SUBJECTS[x.z].icon} ${esc(TOPIC_NAMES[x.t] || cap(x.t))}</span><b>${x.pct} %</b><small>${x.n} resp.</small></li>`).join('')}</ul>` : '<p class="fine">Aún no hay suficientes respuestas (o todo va de maravilla).</p>'}
-      <details><summary>Ajustes de ${esc(p.name)}</summary>
+      <details data-id="${p.id}" ${V.openPf === p.id ? 'open' : ''}><summary>Ajustes de ${esc(p.name)}</summary>
         <label for="pf-name-${p.id}">Nombre</label><input id="pf-name-${p.id}" data-pf="name" data-id="${p.id}" value="${esc(p.name)}" maxlength="14">
+        <label for="pf-country-${p.id}">País</label><select id="pf-country-${p.id}" data-pf="country" data-id="${p.id}">${Object.entries(COUNTRIES).map(([k, v]) => `<option value="${k}" ${p.country === k ? 'selected' : ''}>${v.n}</option>`).join('')}</select>
+        <label class="check"><input type="checkbox" id="pf-sci-${p.id}" data-pf="sciEn" data-id="${p.id}" ${p.sciEn ? 'checked' : ''}> Ciencias en inglés (colegio bilingüe)</label>
         <label for="pf-birth-${p.id}">Fecha de nacimiento</label><input type="date" id="pf-birth-${p.id}" data-pf="birth" data-id="${p.id}" value="${esc(p.birth || '')}">
-        <span class="lbl">Curso</span><div class="adj"><button class="btn small" data-a="pfAdj" data-v="${p.id}|-1" aria-label="Un curso menos">−</button><b>${courseName(courseOf(p))}</b><button class="btn small" data-a="pfAdj" data-v="${p.id}|1" aria-label="Un curso más">+</button></div>
-        <p class="fine">${p.birth ? (p.adj ? `Ajustado ${p.adj > 0 ? '+' : ''}${p.adj} respecto a su año de nacimiento.` : 'Calculado por su año de nacimiento.') : 'Sin fecha de nacimiento.'} Sube solo cada septiembre.</p>
+        <span class="lbl">Curso</span><div class="adj"><button class="btn small" data-a="pfAdj" data-v="${p.id}|-1" aria-label="Un curso menos">−</button><b>${courseName(courseOf(p), p.country)}</b><button class="btn small" data-a="pfAdj" data-v="${p.id}|1" aria-label="Un curso más">+</button></div>
+        <p class="fine">${p.birth ? (p.adj ? `Ajustado ${p.adj > 0 ? '+' : ''}${p.adj} respecto a su año de nacimiento.` : 'Calculado por su año de nacimiento.') : 'Sin fecha de nacimiento.'} Sube solo cada año al empezar el curso.</p>
         <div class="row wrap">
           <button class="btn small" data-a="gift10" data-v="${p.id}">🎁 Regalar 10 notas</button>
           <button class="btn small" data-a="more15" data-v="${p.id}">⏱ +15 min hoy</button>
@@ -932,7 +980,7 @@ const ACT = {
   buyWear(v) {
     const p = P(), x = WEAR[v]; if (!x) return;
     if (x.seasonGift) { toast('Se gana resolviendo los 5 misterios del evento del mes.'); return; }
-    if (x.season != null && x.season !== new Date().getMonth()) { toast('Esta pieza vuelve el año que viene en su evento.'); return; }
+    if (x.season != null && x.season !== seasonIdx()) { toast('Esta pieza vuelve el año que viene en su evento.'); return; }
     if (x.p === 0) { toast(`Se gana al llegar al rango «${RANKS[x.r].n}».`); return; }
     if (p.notes < x.p) { toast(`Te faltan ${x.p - p.notes} notas. ¡Resuelve más casos!`); return; }
     p.notes -= x.p; p.ward[x.id] = true; p.look[x.slot] = x.id; save(); sfx.coin(); toast(`¡${x.n}! Ya lo llevas puesto.`); render(); burst(innerWidth / 2, innerHeight * 0.25, 40);
@@ -944,17 +992,17 @@ const ACT = {
   },
   setupAv(v) { SETUP.avatar = v; render(); },
   setupAdjOpen() { SETUP.adjOpen = true; render(); },
-  setupAdj(v) { const b = setupBirth(); if (!b) return; const c = baseCourse(b) + SETUP.adj + (+v); if (c < 1 || c > 10) return; SETUP.adj += +v; render(); },
+  setupAdj(v) { const b = setupBirth(); if (!b) return; const c = courseFor(b, SETUP.country) + SETUP.adj + (+v); if (c < 1 || c > 10) return; SETUP.adj += +v; render(); },
   setupDone() {
     const name = SETUP.name.trim(), birth = setupBirth();
     if (!name) { toast('Escribe tu nombre.'); document.getElementById('setup-name')?.focus(); return; }
     if (!birth) { toast('Elige el día, el mes y el año en que naciste.'); return; }
     if (SETUP.pid) {
       const p = S.profiles.find(x => x.id === SETUP.pid);
-      Object.assign(p, { name, birth, adj: SETUP.adj, avatar: SETUP.avatar }); syncGrade(p); p.lastCourse = p.course;
+      Object.assign(p, { name, birth, adj: SETUP.adj, avatar: SETUP.avatar, country: SETUP.country, sciEn: SETUP.sciEn }); syncGrade(p); p.lastCourse = p.course;
       S.active = p.id;
     } else {
-      const p = newProfile(name, birth, SETUP.adj, SETUP.avatar); S.profiles = [p]; S.active = p.id;
+      const p = newProfile(name, birth, SETUP.adj, SETUP.avatar); Object.assign(p, { country: SETUP.country, sciEn: SETUP.sciEn }); syncGrade(p); p.lastCourse = p.course; S.profiles = [p]; S.active = p.id;
     }
     SETUP = blankSetup(); save(); enter();
   },
@@ -1071,6 +1119,8 @@ const ACT = {
 };
 
 app.addEventListener('click', e => {
+  const sum = e.target.closest('summary');
+  if (sum && sum.parentElement.dataset.id) V.openPf = sum.parentElement.open ? null : sum.parentElement.dataset.id;
   const b = e.target.closest('[data-a]'); if (!b || b.disabled) return;
   const f = ACT[b.dataset.a]; if (f) f(b.dataset.v, b, e);
 });
@@ -1081,6 +1131,12 @@ app.addEventListener('input', e => {
 });
 app.addEventListener('change', e => {
   const t = e.target;
+  if (t.dataset.setup === 'country') { SETUP.country = t.value; render(); }
+  if (t.dataset.setup === 'sciEn') SETUP.sciEn = t.checked;
+  if (t.dataset.pf === 'country' || t.dataset.pf === 'sciEn') {
+    const p = S.profiles.find(x => x.id === t.dataset.id);
+    if (p) { if (t.dataset.pf === 'country') p.country = t.value; else p.sciEn = t.checked; syncGrade(p); p.lastCourse = p.course; if (p.id === S.active) { applyLocale(p); syncSeason(); } save(); render(); }
+  }
   if (['d', 'm', 'y'].includes(t.dataset.setup)) {
     SETUP[t.dataset.setup] = t.value;
     if (SETUP.y && SETUP.m && +SETUP.d > new Date(+SETUP.y, +SETUP.m, 0).getDate()) SETUP.d = '';
@@ -1102,8 +1158,9 @@ document.addEventListener('visibilitychange', () => { if (document.hidden) { sto
 
 /* Entrar al juego con el perfil activo: datos que falten, celebraciones y mapa */
 function enter() {
-  syncSeason();
   const p = P();
+  applyLocale(p);
+  syncSeason();
   if (!p) { go(S.profiles.length ? 'profiles' : 'setup'); return; }
   if (!p.birth) { SETUP = blankSetup(p.id); go('setup'); return; }
   const c = celebrationFor(p);
@@ -1114,6 +1171,7 @@ function boot() {
   if (!S.active && S.profiles.length === 1) S.active = S.profiles[0].id;
   if (S.active && !P()) S.active = null;
   S.profiles.forEach(syncGrade);
+  applyLocale(P());
   if (S.active) { enter(); return; }
   V = { name: S.profiles.length ? 'profiles' : 'setup' }; render();
 }

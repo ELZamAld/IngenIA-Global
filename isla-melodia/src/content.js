@@ -85,8 +85,57 @@ const TOPIC_NAMES = {
 const R = (a, b) => a + Math.floor(Math.random() * (b - a + 1));
 const pick = a => a[Math.floor(Math.random() * a.length)];
 const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
-const fmt = n => Number(n).toLocaleString('es-ES', { maximumFractionDigits: 2 });
-const dec = n => (Math.round(n * 100) / 100).toLocaleString('es-ES', { maximumFractionDigits: 2 });
+/* ============================================================
+   PAÍSES DE HABLA HISPANA
+   start: mes en que empieza el curso (0 = enero)
+   cut:   fecha límite para haber cumplido 6 años y entrar a 1.º (mismo año en que empieza el curso)
+   Son las reglas más comunes; varían por región o colegio, por eso el curso se puede ajustar.
+   ============================================================ */
+const COUNTRIES = {
+  AR: { n: 'Argentina', loc: 'es-AR', cur: ['$', ''], start: 2, cut: [5, 30], style: 'grado', en: 'US', south: true },
+  BO: { n: 'Bolivia', loc: 'es-BO', cur: ['Bs ', ''], start: 1, cut: [2, 31], style: 'grado', en: 'US', south: true },
+  CL: { n: 'Chile', loc: 'es-CL', cur: ['$', ''], start: 2, cut: [2, 31], style: 'cl', en: 'US', south: true },
+  CO: { n: 'Colombia', loc: 'es-CO', cur: ['$', ''], start: 1, cut: [2, 31], style: 'co', en: 'US' },
+  CR: { n: 'Costa Rica', loc: 'es-CR', cur: ['₡', ''], start: 1, cut: [1, 15], style: 'grado', en: 'US' },
+  CU: { n: 'Cuba', loc: 'es-CU', cur: ['$', ''], start: 8, cut: [11, 31], style: 'grado', en: 'US' },
+  EC: { n: 'Ecuador', loc: 'es-EC', cur: ['$', ''], start: 8, cut: [11, 31], style: 'egb', en: 'US' },
+  SV: { n: 'El Salvador', loc: 'es-SV', cur: ['$', ''], start: 0, cut: [11, 31], style: 'grado', en: 'US', prevYearCut: true },
+  ES: { n: 'España', loc: 'es-ES', cur: ['', ' €'], start: 8, cut: [11, 31], style: 'es', en: 'GB' },
+  US: { n: 'Estados Unidos', loc: 'es-US', cur: ['$', ''], start: 7, cut: [8, 1], style: 'grado', en: 'US' },
+  GQ: { n: 'Guinea Ecuatorial', loc: 'es-GQ', cur: ['', ' FCFA'], start: 8, cut: [11, 31], style: 'grado', en: 'US' },
+  GT: { n: 'Guatemala', loc: 'es-GT', cur: ['Q', ''], start: 0, cut: [11, 31], style: 'grado', en: 'US', prevYearCut: true },
+  HN: { n: 'Honduras', loc: 'es-HN', cur: ['L ', ''], start: 1, cut: [2, 31], style: 'grado', en: 'US' },
+  MX: { n: 'México', loc: 'es-MX', cur: ['$', ''], start: 7, cut: [11, 31], style: 'mx', en: 'US' },
+  NI: { n: 'Nicaragua', loc: 'es-NI', cur: ['C$', ''], start: 1, cut: [2, 31], style: 'grado', en: 'US' },
+  PA: { n: 'Panamá', loc: 'es-PA', cur: ['B/.', ''], start: 2, cut: [2, 31], style: 'grado', en: 'US' },
+  PY: { n: 'Paraguay', loc: 'es-PY', cur: ['₲', ''], start: 1, cut: [2, 31], style: 'grado', en: 'US', south: true },
+  PE: { n: 'Perú', loc: 'es-PE', cur: ['S/ ', ''], start: 2, cut: [2, 31], style: 'grado', en: 'US', south: true },
+  PR: { n: 'Puerto Rico', loc: 'es-PR', cur: ['$', ''], start: 7, cut: [11, 31], style: 'grado', en: 'US' },
+  DO: { n: 'República Dominicana', loc: 'es-DO', cur: ['RD$', ''], start: 7, cut: [11, 31], style: 'grado', en: 'US' },
+  UY: { n: 'Uruguay', loc: 'es-UY', cur: ['$', ''], start: 2, cut: [3, 30], style: 'grado', en: 'US', south: true },
+  VE: { n: 'Venezuela', loc: 'es-VE', cur: ['Bs. ', ''], start: 8, cut: [11, 31], style: 'grado', en: 'US' },
+  XX: { n: 'Otro país', loc: 'es', cur: ['$', ''], start: 8, cut: [11, 31], style: 'grado', en: 'US' },
+};
+let CC = 'ES';                                  // país activo
+const CTRY = () => COUNTRIES[CC] || COUNTRIES.ES;
+const fmt = n => Number(n).toLocaleString(CTRY().loc, { maximumFractionDigits: 2 });
+const dec = n => (Math.round(n * 100) / 100).toLocaleString(CTRY().loc, { maximumFractionDigits: 2 });
+const money = n => CTRY().cur[0] + (Number.isInteger(n) ? fmt(n) : dec(n)) + CTRY().cur[1];
+const DIV = () => (CC === 'ES' ? ':' : '÷');
+const DEC_WORD = () => ((1.5).toLocaleString(CTRY().loc).includes(',') ? 'la coma' : 'el punto');
+
+/* Palabras que cambian entre España y América */
+const ES_LATAM = { patata: 'papa', patatas: 'papas', bocadillo: 'sándwich', zumo: 'jugo', vaqueros: 'jeans', zapatillas: 'zapatos deportivos',
+  gafas: 'lentes', 'Gafas': 'Lentes', coche: 'carro', 'pantalón corto': 'short', vosotros: 'ustedes', ordenador: 'computadora', móvil: 'celular' };
+const EN_US = { biscuit: 'cookie', trainers: 'sneakers', colour: 'color', Colour: 'Color', colours: 'colors', favourite: 'favorite', spelt: 'spelled', rubbish: 'trash' };
+function swapWords(s, map) {
+  if (!s || typeof s !== 'string') return s;
+  return s.replace(/[\p{L}]+(?: corto)?/gu, w => (map[w] !== undefined ? map[w] : w));
+}
+const esLocal = s => (CC === 'ES' ? s : swapWords(s, ES_LATAM));
+const enLocal = s => (CTRY().en === 'GB' ? s : swapWords(s, EN_US));
+function setCountry(code) { CC = COUNTRIES[code] ? code : 'ES'; }
+
 
 function numWrongs(a, opts) {
   const o = opts || {};
@@ -143,7 +192,7 @@ const MATH_GENS = [
     else if (g === 4) { b = R(3, 9); c = R(6, h ? 60 : 20); }
     else { b = h ? R(12, 25) : R(3, 9); c = h ? R(4, 30) : R(12, 120); }
     const a = b * c;
-    return MQ('division', `${fmt(a)} : ${b} = ?`, c, `${fmt(a)} : ${b} = ${c}, porque ${c} × ${b} = ${fmt(a)}.`);
+    return MQ('division', `${fmt(a)} ${DIV()} ${b} = ?`, c, `${fmt(a)} ${DIV()} ${b} = ${c}, porque ${c} × ${b} = ${fmt(a)}.`);
   } },
   { t: 'posicional', g: [3, 6], f(g, h) {
     if (g <= 4) {
@@ -182,7 +231,7 @@ const MATH_GENS = [
   { t: 'dobles', g: [3, 4], f(g, h) {
     const k = R(0, h ? 2 : 1);
     if (k === 0) { const n = R(6, h ? 75 : 45); return MQ('dobles', `¿Cuál es el doble de ${n}?`, n * 2, `El doble es multiplicar por 2: ${n} × 2 = ${n * 2}.`); }
-    if (k === 1) { const n = R(5, h ? 99 : 49) * 2; return MQ('dobles', `¿Cuál es la mitad de ${n}?`, n / 2, `La mitad es dividir entre 2: ${n} : 2 = ${n / 2}.`); }
+    if (k === 1) { const n = R(5, h ? 99 : 49) * 2; return MQ('dobles', `¿Cuál es la mitad de ${n}?`, n / 2, `La mitad es dividir entre 2: ${n} ${DIV()} 2 = ${n / 2}.`); }
     const n = R(4, 33); return MQ('dobles', `¿Cuál es el triple de ${n}?`, n * 3, `El triple es multiplicar por 3: ${n} × 3 = ${n * 3}.`);
   } },
   { t: 'fracciones', g: [3, 4], f(g, h) {
@@ -194,11 +243,11 @@ const MATH_GENS = [
     }
     const d = pick(h ? [2, 3, 4, 5, 10] : [2, 4]); const n = d * R(2, h ? 12 : 10);
     const word = { 2: 'la mitad (1/2)', 3: 'un tercio (1/3)', 4: 'un cuarto (1/4)', 5: 'un quinto (1/5)', 10: 'un décimo (1/10)' }[d];
-    return MQ('fracciones', `¿Cuánto es ${word} de ${n}?`, n / d, `Para calcular 1/${d} de ${n} dividimos ${n} : ${d} = ${n / d}.`);
+    return MQ('fracciones', `¿Cuánto es ${word} de ${n}?`, n / d, `Para calcular 1/${d} de ${n} dividimos ${n} ${DIV()} ${d} = ${n / d}.`);
   } },
   { t: 'fracciones', g: [4, 6], f(g, h) {
     const k = R(0, 3);
-    if (k === 0) { const b = R(3, 8), a = R(2, b - 1), n = b * R(3, 12); return MQ('fracciones', `¿Cuánto es ${a}/${b} de ${n}?`, n / b * a, `Divide entre el denominador y multiplica por el numerador: ${n} : ${b} = ${n / b}; ${n / b} × ${a} = ${n / b * a}.`); }
+    if (k === 0) { const b = R(3, 8), a = R(2, b - 1), n = b * R(3, 12); return MQ('fracciones', `¿Cuánto es ${a}/${b} de ${n}?`, n / b * a, `Divide entre el denominador y multiplica por el numerador: ${n} ${DIV()} ${b} = ${n / b}; ${n / b} × ${a} = ${n / b * a}.`); }
     if (k === 1) { const b = R(3, 7), a = R(1, b - 1), m = R(2, 4); return MQ('fracciones', `¿Qué fracción es equivalente a ${a}/${b}?`, `${a * m}/${b * m}`, `Si multiplicas el numerador y el denominador por el mismo número (${m}), obtienes una fracción equivalente: ${a * m}/${b * m}.`, [`${a + m}/${b + m}`, `${a * m}/${b}`, `${b}/${a}`]); }
     if (k === 2) { const d = R(5, 12); let a = R(1, d - 1), b; do { b = R(1, d - 1); } while (b === a); const c = Math.max(a, b);
       return MQ('fracciones', '¿Qué fracción es mayor?', `${c}/${d}`, `Con el mismo denominador, es mayor la que tiene el numerador más grande: ${c}/${d}.`, [`${Math.min(a, b)}/${d}`]); }
@@ -208,14 +257,14 @@ const MATH_GENS = [
   { t: 'problemas', g: [3, 6], f(g, h) {
     const who = pick(PEOPLE), [pl] = pick(THINGS), k = R(0, 3);
     if (g <= 3) {
-      if (k === 0) { const n = R(2, h ? 9 : 5), p = R(2, h ? 9 : 5); return MQ('problemas', `${cap(who)} compra ${n} ${pl} a ${p} € cada una. ¿Cuántos euros paga?`, n * p, `${n} × ${p} € = ${n * p} €.`); }
-      if (k === 1) { const t = R(h ? 30 : 15, h ? 90 : 50), s = R(5, t - 3); return MQ('problemas', `${cap(who)} tiene ${t} € y gasta ${s} € en ${pl}. ¿Cuántos euros le quedan?`, t - s, `Es una resta: ${t} − ${s} = ${t - s} €.`); }
+      if (k === 0) { const n = R(2, h ? 9 : 5), p = R(2, h ? 9 : 5); return MQ('problemas', `${cap(who)} compra ${n} ${pl} a ${money(p)} cada una. ¿Cuánto paga?`, n * p, `${n} × ${money(p)} = ${money(n * p)}.`); }
+      if (k === 1) { const t = R(h ? 30 : 15, h ? 90 : 50), s = R(5, t - 3); return MQ('problemas', `${cap(who)} tiene ${money(t)} y gasta ${money(s)} en ${pl}. ¿Cuánto dinero le queda?`, t - s, `Es una resta: ${t} − ${s} = ${money(t - s)}.`); }
       if (k === 2) { const r = R(2, h ? 9 : 5), c = R(3, 9); return MQ('problemas', `En el gran baile hay ${r} filas con ${c} bailarines en cada fila. ¿Cuántos bailarines hay?`, r * c, `${r} filas × ${c} bailarines = ${r * c}.`); }
-      const kids = R(2, 6), each = R(2, h ? 9 : 6); return MQ('problemas', `${cap(who)} reparte ${kids * each} ${pl} entre ${kids} amigos a partes iguales. ¿Cuántas recibe cada uno?`, each, `Es una división: ${kids * each} : ${kids} = ${each}.`);
+      const kids = R(2, 6), each = R(2, h ? 9 : 6); return MQ('problemas', `${cap(who)} reparte ${kids * each} ${pl} entre ${kids} amigos a partes iguales. ¿Cuántas recibe cada uno?`, each, `Es una división: ${kids * each} ${DIV()} ${kids} = ${each}.`);
     }
-    if (k === 0) { const n = R(3, 9), p = R(12, 35), tot = n * p, bill = [50, 100, 200, 500].find(b => b > tot); return MQ('problemas', `${cap(who)} compra ${n} ${pl} a ${p} € cada una y paga con un billete de ${bill} €. ¿Cuántos euros le devuelven?`, bill - tot, `Primero multiplica: ${n} × ${p} = ${tot} €. Después resta: ${bill} − ${tot} = ${bill - tot} €.`); }
+    if (k === 0) { const n = R(3, 9), p = R(12, 35), tot = n * p, bill = [50, 100, 200, 500].find(b => b > tot); return MQ('problemas', `${cap(who)} compra ${n} ${pl} a ${money(p)} cada una y paga con un billete de ${money(bill)}. ¿Cuánto le devuelven?`, bill - tot, `Primero multiplica: ${n} × ${p} = ${money(tot)}. Después resta: ${bill} − ${tot} = ${money(bill - tot)}.`); }
     if (k === 1) { const shows = R(3, 8), seats = R(45, 160); return MQ('problemas', `Un teatro tiene ${seats} butacas. Si se llena en ${shows} funciones, ¿cuántas entradas se venden en total?`, seats * shows, `${seats} × ${shows} = ${fmt(seats * shows)} entradas.`); }
-    if (k === 2) { const groups = R(4, 9), per = R(12, 28), extra = R(1, groups - 1); return MQ('problemas', `${cap(who)} tiene ${groups * per + extra} pegatinas y las pega en páginas de ${per}. ¿Cuántas páginas llena completas?`, groups, `${fmt(groups * per + extra)} : ${per} = ${groups} y sobran ${extra}.`); }
+    if (k === 2) { const groups = R(4, 9), per = R(12, 28), extra = R(1, groups - 1); return MQ('problemas', `${cap(who)} tiene ${groups * per + extra} pegatinas y las pega en páginas de ${per}. ¿Cuántas páginas llena completas?`, groups, `${fmt(groups * per + extra)} ${DIV()} ${per} = ${groups} y sobran ${extra}.`); }
     const a = R(120, 480), b = R(60, 300), c = R(50, a + b - 20); return MQ('problemas', `En una fiesta había ${a} personas, llegaron ${b} más y se fueron ${c}. ¿Cuántas personas quedan?`, a + b - c, `${a} + ${b} = ${a + b}; ${a + b} − ${c} = ${a + b - c}.`);
   } },
   { t: 'geometria', g: [3, 6], f(g, h) {
@@ -228,7 +277,7 @@ const MATH_GENS = [
     }
     const k = R(0, 3);
     if (k === 0) { const a = R(4, 25), b = R(3, 15); return MQ('geometria', `¿Cuál es el área de un rectángulo de ${a} m de largo y ${b} m de ancho? (en m²)`, a * b, `Área = largo × ancho = ${a} × ${b} = ${a * b} m².`); }
-    if (k === 1) { const b = R(2, 12) * 2, hh = R(3, 14); return MQ('geometria', `Un triángulo tiene ${b} cm de base y ${hh} cm de altura. ¿Cuál es su área en cm²?`, b * hh / 2, `Área = base × altura : 2 = ${b} × ${hh} : 2 = ${b * hh / 2} cm².`); }
+    if (k === 1) { const b = R(2, 12) * 2, hh = R(3, 14); return MQ('geometria', `Un triángulo tiene ${b} cm de base y ${hh} cm de altura. ¿Cuál es su área en cm²?`, b * hh / 2, `Área = base × altura ${DIV()} 2 = ${b} × ${hh} ${DIV()} 2 = ${b * hh / 2} cm².`); }
     if (k === 2) { const d = pick([R(10, 85), 90, R(95, 175), 180]); const name = d < 90 ? 'agudo' : d === 90 ? 'recto' : d < 180 ? 'obtuso' : 'llano';
       return MQ('geometria', `Un ángulo de ${d}° es…`, name, 'Agudo: menos de 90°. Recto: 90°. Obtuso: entre 90° y 180°. Llano: 180°.', ['agudo', 'recto', 'obtuso', 'llano'].filter(x => x !== name)); }
     const a = R(30, 90), b = R(20, 150 - a); return MQ('geometria', `Dos ángulos de un triángulo miden ${a}° y ${b}°. ¿Cuántos grados mide el tercero?`, 180 - a - b, `Los ángulos de un triángulo suman 180°: 180 − ${a} − ${b} = ${180 - a - b}°.`);
@@ -238,7 +287,7 @@ const MATH_GENS = [
       const opts = [
         ['¿Cuántos centímetros hay en 1 metro?', 100, '1 m = 100 cm.'],
         ['¿Cuántos minutos hay en media hora?', 30, 'Una hora tiene 60 minutos; la mitad son 30.'],
-        ['¿Cuántos minutos hay en un cuarto de hora?', 15, '60 : 4 = 15 minutos.'],
+        ['¿Cuántos minutos hay en un cuarto de hora?', 15, `60 ${DIV()} 4 = 15 minutos.`],
         ['¿Cuántos días tiene una semana?', 7, 'Lunes, martes, miércoles, jueves, viernes, sábado y domingo: 7.'],
         ['¿Cuántos meses tiene un año?', 12, 'De enero a diciembre hay 12 meses.'],
         ['¿Cuántos gramos hay en 1 kilo?', 1000, '1 kg = 1000 g.'],
@@ -251,7 +300,7 @@ const MATH_GENS = [
     const k = R(0, 4);
     if (k === 0) { const n = R(2, 15); return MQ('medidas', `¿Cuántos metros son ${n} km?`, n * 1000, `1 km = 1000 m: ${n} × 1000 = ${fmt(n * 1000)} m.`); }
     if (k === 1) { const n = R(2, 9); return MQ('medidas', `¿Cuántos mililitros son ${n} litros?`, n * 1000, `1 l = 1000 ml: ${fmt(n * 1000)} ml.`); }
-    if (k === 2) { const n = R(12, 95) * 10; return MQ('medidas', `${n} cm son… ¿cuántos metros?`, dec(n / 100), `Divide entre 100: ${n} : 100 = ${dec(n / 100)} m.`, [dec(n / 10), dec(n / 1000), dec(n / 100 + 1)]); }
+    if (k === 2) { const n = R(12, 95) * 10; return MQ('medidas', `${n} cm son… ¿cuántos metros?`, dec(n / 100), `Divide entre 100: ${n} ${DIV()} 100 = ${dec(n / 100)} m.`, [dec(n / 10), dec(n / 1000), dec(n / 100 + 1)]); }
     if (k === 3) { const n = R(2, 8), m = R(1, 9) * 100; return MQ('medidas', `¿Cuántos gramos son ${n} kg y ${m} g?`, n * 1000 + m, `${n} kg = ${fmt(n * 1000)} g; más ${m} g = ${fmt(n * 1000 + m)} g.`); }
     const hh = R(2, 5), mm = pick([15, 30, 45]); return MQ('medidas', `Una película dura ${hh} horas y ${mm} minutos. ¿Cuántos minutos dura en total?`, hh * 60 + mm, `${hh} × 60 = ${hh * 60}; ${hh * 60} + ${mm} = ${hh * 60 + mm} minutos.`);
   } },
@@ -264,16 +313,16 @@ const MATH_GENS = [
   { t: 'decimales', g: [4, 6], f(g, h) {
     const k = R(0, 2);
     if (k === 0) { const a = R(11, 99) / 10, b = R(11, 99) / 10; const s = Math.round((a + b) * 10) / 10;
-      return MQ('decimales', `${dec(a)} + ${dec(b)} = ?`, dec(s), `Coloca la coma debajo de la coma: ${dec(a)} + ${dec(b)} = ${dec(s)}.`, [dec(s + 0.1), dec(s - 1), dec(s * 10)]); }
+      return MQ('decimales', `${dec(a)} + ${dec(b)} = ?`, dec(s), `Coloca ${DEC_WORD()} debajo de ${DEC_WORD()}: ${dec(a)} + ${dec(b)} = ${dec(s)}.`, [dec(s + 0.1), dec(s - 1), dec(s * 10)]); }
     if (k === 1) { const x = R(2, 9) / 10; let yc; do { yc = R(11, 99); } while (yc % 10 === 0); const y = yc / 100; const big = Math.max(x, y);
       return MQ('decimales', '¿Qué número es mayor?', dec(big), `Piensa en centésimas: ${dec(x)} = ${dec(x)}0 y ${dec(y)}. El mayor es ${dec(big)}.`, [dec(Math.min(x, y))]); }
     const p = R(2, 9) + pick([0.5, 0.25, 0.75]), n = R(2, 4); const t = p * n;
-    return MQ('decimales', `Una entrada cuesta ${dec(p)} €. ¿Cuánto cuestan ${n} entradas?`, dec(t) + ' €', `${dec(p)} × ${n} = ${dec(t)} €.`, [dec(t + 1) + ' €', dec(t - 0.5) + ' €', dec(p + n) + ' €', dec(t + 0.5) + ' €']);
+    return MQ('decimales', `Una entrada cuesta ${money(p)}. ¿Cuánto cuestan ${n} entradas?`, money(t), `${dec(p)} × ${n} = ${money(t)}.`, [money(t + 1), money(t - 0.5), money(p + n), money(t + 0.5)]);
   } },
   { t: 'porcentajes', g: [5, 6], f(g, h) {
     const p = pick(h ? [10, 20, 25, 50, 75] : [10, 50, 25]); const base = { 10: 10, 20: 5, 25: 4, 50: 2, 75: 4 }[p]; const n = base * R(2, 25) * (p === 10 ? 1 : 1);
     const v = n * p / 100;
-    return MQ('porcentajes', `¿Cuánto es el ${p} % de ${n}?`, v, p === 50 ? `El 50 % es la mitad: ${n} : 2 = ${v}.` : p === 25 ? `El 25 % es la cuarta parte: ${n} : 4 = ${v}.` : p === 10 ? `El 10 % es dividir entre 10: ${n} : 10 = ${v}.` : `${n} × ${p} : 100 = ${v}.`);
+    return MQ('porcentajes', `¿Cuánto es el ${p} % de ${n}?`, v, p === 50 ? `El 50 % es la mitad: ${n} ${DIV()} 2 = ${v}.` : p === 25 ? `El 25 % es la cuarta parte: ${n} ${DIV()} 4 = ${v}.` : p === 10 ? `El 10 % es dividir entre 10: ${n} ${DIV()} 10 = ${v}.` : `${n} × ${p} ${DIV()} 100 = ${v}.`);
   } },
   { t: 'multiplos', g: [5, 6], f(g, h) {
     const k = R(0, 2);
@@ -281,7 +330,7 @@ const MATH_GENS = [
       return MQ('multiplos', `¿Cuál es múltiplo de ${b}?`, m, `${m} = ${b} × ${m / b}, así que es múltiplo de ${b}.`, [...ws]); }
     if (k === 1) { const n = pick([12, 18, 20, 24, 30, 36, 40, 42, 48]); const divs = []; for (let i = 2; i < n; i++) if (n % i === 0) divs.push(i); const d = pick(divs);
       const ws = new Set(); while (ws.size < 3) { const v = R(2, n - 1); if (n % v) ws.add(v); }
-      return MQ('multiplos', `¿Cuál es divisor de ${n}?`, d, `${n} : ${d} = ${n / d}, división exacta, así que ${d} es divisor de ${n}.`, [...ws]); }
+      return MQ('multiplos', `¿Cuál es divisor de ${n}?`, d, `${n} ${DIV()} ${d} = ${n / d}, división exacta, así que ${d} es divisor de ${n}.`, [...ws]); }
     const pr = pick([2, 3, 5, 7, 11, 13, 17, 19, 23, 29, 31, 37, 41, 43]); const comp = shuffle([9, 15, 21, 25, 27, 33, 35, 39, 49, 51, 57, 12, 14]).slice(0, 3);
     return MQ('multiplos', '¿Cuál es un número primo?', pr, `Un número primo solo se puede dividir de forma exacta entre 1 y entre sí mismo. ${pr} es primo.`, comp);
   } },
@@ -382,7 +431,7 @@ const LENGUA = [
   ['gramática', 2, 'Completa: Ayer ___ en el concierto.', 'canté', ['cantaré', 'canto'], '«Ayer» indica pasado: canté.'],
   ['gramática', 2, '¿Cuál es el infinitivo de «bebían»?', 'beber', ['bebido', 'bebiendo'], 'El infinitivo es el nombre del verbo y termina en -ar, -er o -ir.'],
   ['gramática', 2, 'En «Las ballenas cantan en el mar», ¿cuál es el sujeto?', 'Las ballenas', ['cantan en el mar', 'el mar'], 'El sujeto es quien realiza la acción: ¿quién canta? Las ballenas.'],
-  ['gramática', 2, '¿Cuál es un pronombre personal?', 'nosotras', ['mesa', 'bonita'], 'Yo, tú, él, ella, nosotros, nosotras, vosotros, ellos… son pronombres personales.'],
+  ['gramática', 2, '¿Cuál es un pronombre personal?', 'nosotras', ['mesa', 'bonita'], 'Yo, tú, él, ella, nosotros, nosotras, vosotros, ustedes, ellos… son pronombres personales.'],
   ['ortografía', 2, 'Completa: Las ___ del mar son enormes.', 'olas', ['holas', 'ollas'], '«Ola» (del mar) no lleva h. «Hola» es un saludo.'],
   ['gramática', 3, 'En «Nosotros cantamos», ¿qué persona es?', '1.ª persona del plural', ['3.ª persona del plural', '1.ª persona del singular'], 'Nosotros = 1.ª persona del plural.'],
   ['gramática', 3, '¿De qué conjugación es el verbo «partir»?', '3.ª conjugación', ['1.ª conjugación', '2.ª conjugación'], '-ar = 1.ª, -er = 2.ª, -ir = 3.ª.'],
@@ -485,10 +534,10 @@ function genVocab(levels, nOpts) {
   const maxL = Math.max(...levels);
   const pool = VOCAB.filter(v => v[1] <= maxL);
   const item = pick(pool.filter(v => levels.includes(v[1])).length ? pool.filter(v => levels.includes(v[1])) : pool);
-  const [cat, , emo, en, es] = item;
-  const same = shuffle(pool.filter(v => v[0] === cat && v[3] !== en));
+  const [cat, , emo] = item, en = enLocal(item[3]), es = esLocal(item[4]);
+  const same = shuffle(pool.filter(v => v[0] === cat && v[3] !== item[3]));
   const others = same.length >= nOpts - 1 ? same : same.concat(shuffle(pool.filter(v => v[0] !== cat)));
-  const wr = others.slice(0, 3);
+  const wr = others.slice(0, 3).map(v => [v[0], v[1], v[2], enLocal(v[3]), esLocal(v[4])]);
   const base = { s: 'english', lang: 'en', sayAfter: en };
   const mode = pick(maxL >= 2 && !en.includes(' ') && !en.includes('-') ? [0, 1, 2, 3, 4, 2] : [0, 1, 2, 3, 2]);
   if (mode === 0) return { ...base, id: 'v0:' + en, t: 'vocab', q: "What's this?", big: emo, type: 'choice', correct: en, wrongs: wr.map(v => v[3]), x: `${emo} = ${en} (${es}).` };
@@ -711,8 +760,8 @@ const SEASONS = [
     cases: ['La flor más rara', 'El ramo deshecho', 'Mariposas confundidas', 'El huerto escondido', 'La gran fiesta de mayo'],
     shop: [['s5-ramo', 'hand', '💐', 'Ramo de flores', 12], ['s5-hibisco', 'head', '🌺', 'Flor tropical', 10]], gift: ['s5-aura', 'aura', 'flores', 'Aura de flores'] },
   { n: 'Llega el verano', e: '🍉', who: '🐢', color: '#F28C28', fx: null, deco: ['🍉', '🏖️', '⛱️'],
-    story: 'La tortuga Tula organiza la fiesta de San Juan, pero el fuego de la hoguera no se enciende.',
-    cases: ['La sombrilla voladora', 'La sandía misteriosa', 'La hoguera de San Juan', 'El helado derretido', 'La noche más corta'],
+    story: 'La tortuga Tula organiza la gran fiesta del verano, pero las luces de la playa no se encienden.',
+    cases: ['La sombrilla voladora', 'La sandía misteriosa', 'Las luces de la playa', 'El helado derretido', 'La noche de verano'],
     shop: [['s6-helado', 'hand', '🍦', 'Helado', 10], ['s6-sandia', 'hand', '🍉', 'Sandía', 12]], gift: ['s6-sol', 'head', '🌞', 'Sol sonriente'] },
   { n: 'Aventura en la playa', e: '🐚', who: '🐬', color: '#13A0AF', fx: 'bubbles', deco: ['🐚', '🦀', '⛵'],
     story: 'El delfín Nilo ha encontrado un mapa del tesoro dentro de una botella.',
@@ -731,16 +780,111 @@ const SEASONS = [
     cases: ['El fantasma travieso', 'La calabaza parlante', 'La casa de las telarañas', 'Los caramelos perdidos', 'La noche de las calabazas'],
     shop: [['s10-calabaza', 'head', '🎃', 'Calabaza', 14], ['s10-piruleta', 'hand', '🍭', 'Piruleta', 10]], gift: ['s10-aura', 'aura', 'noche', 'Aura de la noche'] },
   { n: 'Otoño y castañas', e: '🍂', who: '🐿️', color: '#C0622B', fx: 'leaves', deco: ['🍂', '🍁', '🌰'],
-    story: 'Es la castañada y la ardilla Nuri no recuerda dónde enterró sus castañas.',
-    cases: ['Las castañas enterradas', 'El bosque de hojas', 'La seta gigante', 'El viento del norte', 'La gran castañada'],
+    story: 'Llega el otoño y la ardilla Nuri no recuerda dónde enterró sus castañas.',
+    cases: ['Las castañas enterradas', 'El bosque de hojas', 'La seta gigante', 'El viento del norte', 'La gran fiesta del otoño'],
     shop: [['s11-hoja', 'head', '🍁', 'Hoja de arce', 10], ['s11-castana', 'hand', '🌰', 'Castaña', 10]], gift: ['s11-aura', 'aura', 'otono', 'Aura de otoño'] },
   { n: 'Navidad en la isla', e: '🎄', who: '🦌', color: '#C8323C', fx: 'snow', deco: ['🎄', '🎁', '⛄'],
     story: 'El reno Brillo ha perdido los regalos por la isla y la Navidad está en peligro.',
     cases: ['Los regalos perdidos', 'El árbol sin luces', 'La carta misteriosa', 'El trineo averiado', 'La noche mágica'],
     shop: [['s12-regalo', 'hand', '🎁', 'Regalo', 12], ['s12-estrella', 'head', '⭐', 'Estrella', 16]], gift: ['s12-aura', 'aura', 'nieve', 'Aura de nieve'] },
 ];
+SEASONS.push({ n: 'Mes de los niños', e: '🧸', who: '🐼', color: '#E86F3C', fx: 'confetti', deco: ['🧸', '🎈', '🎲'],
+  story: 'Es el Día del Niño y la panda Mei prepara juegos para toda la isla, pero alguien ha escondido los juguetes.',
+  cases: ['Los juguetes escondidos', 'El dado gigante', 'La carrera de sacos', 'El osito perdido', '¡La gran fiesta de juegos!'],
+  shop: [['s13-dado', 'hand', '🎲', 'Dado mágico', 10], ['s13-yoyo', 'hand', '🪀', 'Yoyó', 12]], gift: ['s13-osito', 'hand', '🧸', 'Osito de peluche'] });
+/* En el hemisferio sur las estaciones van al revés: enero es verano y el curso empieza en marzo */
+const SOUTH_SEASONS = [6, 1, 8, 3, 10, 0, 7, 12, 2, 9, 4, 11];
 SEASONS.forEach((s, m) => {
   s.shop.forEach(([id, slot, e, n, p]) => WARDROBE.push({ id, slot, e, n, p, r: 99, season: m }));
   const [id, slot, e, n] = s.gift; WARDROBE.push({ id, slot, e, n, p: 0, r: 99, season: m, seasonGift: true });
 });
 WARDROBE.forEach(w => { WEAR[w.id] = w; });
+
+/* ============================================================
+   CIENCIAS NATURALES EN ESPAÑOL (para colegios no bilingües)
+   ============================================================ */
+const SCIENCE_ES = [
+  ['seres vivos', 1, '¿Cuál es un ser vivo?', '🌳 un árbol', ['🪨 una roca', '💧 el agua'], 'Los seres vivos nacen, se alimentan, crecen, se reproducen y mueren. ¡Los árboles están vivos!'],
+  ['animales', 1, '¿Qué animal es un mamífero?', '🐬 el delfín', ['🦈 el tiburón', '🐢 la tortuga'], 'Los delfines son mamíferos: respiran aire y alimentan a sus crías con leche.'],
+  ['animales', 1, '¿Qué animal es un ave?', '🐧 el pingüino', ['🦇 el murciélago', '🦋 la mariposa'], 'Las aves tienen plumas y pico. ¡El pingüino es un ave que no vuela!'],
+  ['animales', 1, '¿Qué animal es un reptil?', '🐍 la serpiente', ['🐸 la rana', '🐟 el pez'], 'Los reptiles tienen la piel seca y cubierta de escamas.'],
+  ['animales', 1, '¿Qué animal es un anfibio?', '🐸 la rana', ['🦎 el lagarto', '🐍 la serpiente'], 'Los anfibios viven en el agua y en la tierra. Las ranas nacen como renacuajos.'],
+  ['animales', 1, 'Los peces respiran con…', 'branquias', ['pulmones', 'la nariz'], 'Los peces toman el oxígeno del agua con sus branquias.'],
+  ['animales', 1, '¿Qué animal es invertebrado?', '🐌 el caracol', ['🐱 el gato', '🐦 el pájaro'], 'Los invertebrados no tienen columna vertebral.'],
+  ['animales', 1, 'La vaca solo come plantas. Es…', 'herbívora', ['carnívora', 'omnívora'], 'Los herbívoros se alimentan de plantas.'],
+  ['animales', 1, 'El león come carne. Es…', 'carnívoro', ['herbívoro', 'omnívoro'], 'Los carnívoros se alimentan de otros animales.'],
+  ['animales', 1, 'El oso come plantas y carne. Es…', 'omnívoro', ['herbívoro', 'carnívoro'], 'Los omnívoros comen plantas y animales.'],
+  ['plantas', 1, '¿Qué parte de la planta absorbe el agua del suelo?', 'la raíz', ['las hojas', 'la flor'], 'La raíz sujeta la planta y absorbe el agua.'],
+  ['plantas', 1, '¿Qué necesitan las plantas para vivir?', 'agua, luz y aire', ['solo tierra', 'solo oscuridad'], 'Las plantas necesitan agua, luz del sol y aire.'],
+  ['cuerpo', 1, '¿Qué sentido usas para escuchar música?', '👂 el oído', ['👁️ la vista', '👅 el gusto'], 'Oímos con los oídos.'],
+  ['cuerpo', 1, 'Sentimos los sabores con…', 'la lengua', ['la nariz', 'la piel'], 'La lengua es el órgano del gusto.'],
+  ['cuerpo', 1, 'La piel es el órgano del…', 'tacto', ['olfato', 'la vista'], 'Con la piel sentimos el frío, el calor y si algo es suave.'],
+  ['cuerpo', 1, '¿Qué órgano bombea la sangre por el cuerpo?', 'el corazón', ['los pulmones', 'el estómago'], 'El corazón es un músculo fuerte que bombea la sangre. ❤️'],
+  ['cuerpo', 1, 'El esqueleto está formado por…', 'huesos', ['músculos', 'piel'], 'El esqueleto está hecho de huesos: nos protege y nos sostiene.'],
+  ['salud', 1, '¿Cuál es un hábito saludable?', 'dormir 9 o 10 horas', ['comer dulces todo el día', 'no lavarse nunca los dientes'], 'Los niños necesitan dormir mucho para crecer y aprender.'],
+  ['materia', 1, 'El hielo es…', 'sólido', ['líquido', 'gaseoso'], 'El hielo es agua en estado sólido. 🧊'],
+  ['materia', 1, 'El vapor de agua es…', 'un gas', ['un sólido', 'un líquido'], 'Cuando el agua hierve se convierte en gas: vapor de agua.'],
+  ['materia', 1, 'El agua se convierte en hielo cuando hace…', 'mucho frío', ['mucho calor', 'viento'], 'El agua se congela a 0 °C.'],
+  ['materiales', 1, '¿Qué material es transparente?', 'el vidrio', ['la madera', 'el metal'], 'A través del vidrio se puede ver: es transparente.'],
+  ['universo', 1, 'La Tierra gira alrededor del…', 'Sol', ['la Luna', 'Marte'], 'La Tierra da vueltas alrededor del Sol. ☀️'],
+  ['universo', 1, 'La Luna gira alrededor de…', 'la Tierra', ['el Sol', 'Júpiter'], 'La Luna es el satélite de la Tierra. 🌙'],
+  ['animales', 2, 'Los animales que nacen de huevos son…', 'ovíparos', ['vivíparos', 'herbívoros'], 'Los ovíparos ponen huevos: las aves, los reptiles, casi todos los peces…'],
+  ['animales', 2, '¿Qué animal es vivíparo?', '🐶 el perro', ['🐔 la gallina', '🐢 la tortuga'], 'Los vivíparos nacen del vientre de su madre.'],
+  ['animales', 2, 'Los insectos tienen…', 'seis patas', ['ocho patas', 'cuatro patas'], 'Todos los insectos tienen seis patas. ¡Las arañas (ocho patas) no son insectos!'],
+  ['animales', 2, 'Los vertebrados son animales con…', 'columna vertebral', ['caparazón', 'ningún hueso'], 'Los vertebrados tienen columna vertebral.'],
+  ['plantas', 2, 'Las plantas fabrican su alimento en…', 'las hojas', ['las raíces', 'las semillas'], 'Las hojas usan la luz del sol para fabricar alimento.'],
+  ['cuerpo', 2, '¿Qué articulación está en medio del brazo?', 'el codo', ['la rodilla', 'el tobillo'], 'Codo en el brazo, rodilla en la pierna, tobillo en el pie.'],
+  ['cuerpo', 2, '¿Cuántos huesos tiene una persona adulta?', '206', ['50', '1000'], 'El esqueleto adulto tiene 206 huesos.'],
+  ['cuerpo', 2, 'Los músculos nos ayudan a…', 'movernos', ['ver', 'respirar bajo el agua'], 'Los músculos tiran de los huesos para que nos movamos.'],
+  ['materiales', 2, '¿Qué material atrae un imán?', 'el hierro', ['el plástico', 'la madera'], 'Los imanes atraen el hierro y el acero. 🧲'],
+  ['universo', 2, '¿Cuánto tarda la Tierra en dar una vuelta al Sol?', 'un año', ['un día', 'un mes'], 'La Tierra tarda 365 días en dar la vuelta al Sol: un año.'],
+  ['universo', 2, 'El día y la noche ocurren porque la Tierra…', 'gira sobre sí misma', ['gira alrededor de la Luna', 'se detiene'], 'La Tierra da una vuelta sobre sí misma cada 24 horas: es la rotación.'],
+  ['materia', 2, 'Cuando el agua se convierte en vapor por el calor se llama…', 'evaporación', ['condensación', 'congelación'], 'El calor hace que el agua se evapore.'],
+  ['sonido', 2, 'El sonido se produce por…', 'vibraciones', ['la luz', 'los imanes'], 'Cuando un tambor o la cuerda de una guitarra vibran, suenan. 🎸'],
+  ['cuerpo', 3, 'La unidad más pequeña de los seres vivos es…', 'la célula', ['el órgano', 'el hueso'], 'Todos los seres vivos están formados por células.'],
+  ['cuerpo', 3, '¿Qué aparato transforma los alimentos que comemos?', 'el aparato digestivo', ['el aparato respiratorio', 'el aparato circulatorio'], 'El aparato digestivo convierte los alimentos en nutrientes.'],
+  ['cuerpo', 3, '¿Dónde empieza la digestión?', 'en la boca', ['en el estómago', 'en el corazón'], 'La digestión empieza en la boca, al masticar.'],
+  ['cuerpo', 3, 'Los pulmones forman parte del…', 'aparato respiratorio', ['aparato digestivo', 'sistema nervioso'], 'Respiramos con el aparato respiratorio.'],
+  ['cuerpo', 3, 'Los vasos sanguíneos que llevan la sangre desde el corazón son…', 'las arterias', ['las venas', 'los nervios'], 'Las arterias sacan la sangre del corazón y las venas la devuelven.'],
+  ['cuerpo', 3, 'El cerebro, la médula espinal y los nervios forman el…', 'sistema nervioso', ['esqueleto', 'aparato excretor'], 'El sistema nervioso controla todo el cuerpo.'],
+  ['cuerpo', 3, '¿Qué aparato limpia la sangre y produce la orina?', 'el aparato excretor', ['el aparato digestivo', 'el aparato respiratorio'], 'Los riñones limpian la sangre y producen la orina.'],
+  ['cuerpo', 3, '¿Cuántas cavidades tiene el corazón humano?', 'cuatro', ['dos', 'seis'], 'Dos aurículas y dos ventrículos.'],
+  ['ecosistemas', 3, 'En una cadena alimentaria, las plantas son…', 'productoras', ['consumidoras', 'descomponedoras'], 'Las plantas producen su propio alimento.'],
+  ['ecosistemas', 3, 'Los hongos y bacterias que descomponen los restos de seres vivos son…', 'descomponedores', ['productores', 'herbívoros'], 'Los descomponedores devuelven los nutrientes al suelo.'],
+  ['ecosistemas', 3, '🌿 → 🐛 → 🐦 → 🦅  En esta cadena, la oruga es…', 'consumidor primario', ['productor', 'descomponedor'], 'La oruga come la planta (productora), así que es consumidor primario.'],
+  ['ecosistemas', 3, 'Un ecosistema está formado por…', 'los seres vivos y el lugar donde viven', ['solo los animales', 'solo las rocas y el agua'], 'Un ecosistema incluye seres vivos y elementos sin vida.'],
+  ['plantas', 3, 'Las plantas fabrican alimento con la luz del sol. Esto se llama…', 'fotosíntesis', ['respiración', 'digestión'], 'Fotosíntesis: luz + agua + dióxido de carbono → alimento + oxígeno.'],
+  ['plantas', 3, 'Durante la fotosíntesis, las plantas liberan…', 'oxígeno', ['dióxido de carbono', 'humo'], 'Las plantas nos dan el oxígeno que respiramos.'],
+  ['plantas', 3, 'Las abejas ayudan a las plantas…', 'llevando el polen (polinización)', ['comiéndose sus raíces', 'haciéndolas más altas'], 'La polinización ayuda a que las plantas den semillas. 🐝'],
+  ['seres vivos', 3, 'Las setas pertenecen al reino…', 'de los hongos', ['de las plantas', 'de los animales'], 'Las setas son hongos, no plantas.'],
+  ['energía', 3, '¿Qué fuente de energía es renovable?', 'el viento', ['el carbón', 'el petróleo'], 'Las energías renovables no se agotan: el viento, el sol, el agua.'],
+  ['energía', 3, 'Los paneles solares usan la energía del…', 'Sol', ['viento', 'mar'], 'La energía solar viene del Sol.'],
+  ['fuerzas', 3, '¿Qué fuerza atrae los objetos hacia la Tierra?', 'la gravedad', ['el rozamiento', 'el magnetismo'], 'La gravedad hace que las cosas caigan.'],
+  ['fuerzas', 3, 'El rozamiento hace que los objetos en movimiento…', 'vayan más despacio', ['vayan más rápido', 'floten'], 'El rozamiento se opone al movimiento.'],
+  ['luz', 3, 'Cuando la luz rebota en un espejo se llama…', 'reflexión', ['refracción', 'absorción'], 'Los espejos reflejan la luz.'],
+  ['luz', 3, 'Un lápiz dentro de un vaso de agua parece roto por la…', 'refracción', ['reflexión', 'gravedad'], 'La luz se desvía al pasar del agua al aire: es la refracción.'],
+  ['sonido', 3, '¿Qué viaja más rápido?', 'la luz', ['el sonido', 'los dos igual'], 'Por eso vemos el relámpago antes de oír el trueno.'],
+  ['materia', 3, 'Cuando el vapor de agua se enfría y forma nubes se llama…', 'condensación', ['evaporación', 'precipitación'], 'Condensación: de gas a líquido.'],
+  ['materia', 3, 'Para separar arena y agua puedes…', 'filtrarla', ['congelarla', 'agitarla'], 'Un filtro deja pasar el agua y retiene la arena.'],
+  ['materia', 3, 'La sal disuelta en agua forma…', 'una disolución', ['un sólido', 'un imán'], 'Cuando la sal se disuelve en agua obtenemos una disolución.'],
+  ['universo', 3, '¿Qué planeta está más cerca del Sol?', 'Mercurio', ['Venus', 'Marte'], 'Mercurio, Venus, Tierra, Marte, Júpiter, Saturno, Urano y Neptuno.'],
+  ['universo', 3, '¿Cuál es el planeta más grande?', 'Júpiter', ['Saturno', 'la Tierra'], 'Júpiter es el planeta más grande del sistema solar.'],
+  ['universo', 3, '¿Qué planeta es el «planeta rojo»?', 'Marte', ['Venus', 'Neptuno'], 'Marte se ve rojo por el hierro de su suelo.'],
+  ['universo', 3, '¿Cuántos planetas hay en el sistema solar?', 'ocho', ['nueve', 'siete'], 'Hay ocho planetas.'],
+  ['Tierra', 3, 'La capa exterior de la Tierra, donde vivimos, es la…', 'corteza', ['el manto', 'el núcleo'], 'Corteza, manto y núcleo son las capas de la Tierra.'],
+];
+BANK.science_es = buildBank(SCIENCE_ES, 'science', 'es');
+CASES.science_es = [
+  ['La selva silenciosa', '🐸'], ['Huellas en el barro', '🐒'], ['El jardín secreto', '🦋'], ['El volcán dormido', '🦎'], ['El misterio del río', '🐸'],
+  ['El cielo de noche', '🦉'], ['El mensaje de la abeja', '🐝'], ['La cueva de los imanes', '🦇'], ['La cascada arcoíris', '🦋'], ['El corazón de la selva', '🐸'],
+];
+CASES.science_en = CASES.science;
+
+/* Localiza una pregunta ya creada (palabras de España/América e inglés británico/americano) */
+function localizeQ(q) {
+  const f = s => enLocal(esLocal(s));
+  q.q = f(q.q); q.correct = f(q.correct); q.x = f(q.x);
+  if (q.wrongs) q.wrongs = q.wrongs.map(f);
+  if (q.say) q.say = f(q.say); if (q.sayAfter) q.sayAfter = f(q.sayAfter);
+  return q;
+}

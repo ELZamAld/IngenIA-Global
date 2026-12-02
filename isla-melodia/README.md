@@ -1,6 +1,6 @@
 # Isla Melodía
 
-Juego educativo para el móvil (de 3.º a 6.º de Primaria), pensado para un colegio bilingüe de España.
+Juego educativo para el móvil, para niños de 8 a 12 años de cualquier país de habla hispana.
 
 El Gato Silencio se ha llevado la música de la isla. Cada misterio es un cofre con candados: cada candado se abre respondiendo bien una pregunta. Con las notas ♪ que ganan, las niñas construyen su isla, y los instrumentos que colocan suenan en la fiesta mientras los animales bailan.
 
@@ -10,6 +10,15 @@ El Gato Silencio se ha llevado la música de la isla. Cada misterio es un cofre 
 - **Retos entre amigos sin servidor**: cada carrera genera un código (`TIGRE-13KY-ZKC6F`) con la semilla de la pista, la puntuación y el animal. Quien lo escribe corre exactamente la misma pista e intenta superar la puntuación. Sin chat ni datos personales.
 - **Efectos**: confeti, rachas de aciertos con nota extra, vibración, reacciones del personaje y transiciones entre pantallas.
 - **Temporadas mensuales**: cada mes hay un evento (Carnaval, Día del Libro, Halloween, castañada, Navidad…) con 5 misterios propios, 2 piezas de ropa que solo se compran ese mes y un regalo exclusivo al completarlo. Decora la isla (nieve, hojas, pétalos…) y la pista de la carrera. Lo que se gana se queda para siempre y cada evento vuelve al año siguiente.
+- **23 países de habla hispana**: el niño elige su país al empezar (se sugiere solo según el idioma del móvil). Cambia según el país:
+  - cuándo empieza el curso y la edad para entrar a 1.º (curso calculado y ajustable),
+  - cómo se llama el curso («5.º de Primaria», «5.º de primaria», «4.° básico», «grado 4.°», «4.º grado»…),
+  - moneda, coma o punto decimal, separador de miles y signo de dividir (: o ÷),
+  - palabras de España o de América (zumo/jugo, patata/papa, coche/carro, vosotros/ustedes…),
+  - inglés británico (España) o americano (América), con su voz,
+  - eventos del mes según el hemisferio (en el sur, enero es verano y el curso empieza en marzo).
+  Las reglas de edad son las más comunes de cada país y pueden variar por región o colegio.
+- **Ciencias en español o en inglés**: casilla «Ciencias en inglés» para colegios bilingües; si no, las 68 preguntas de Ciencias Naturales salen en español.
 - **Ilustraciones 3D**: todos los personajes y objetos usan Fluent Emoji 3D de Microsoft (licencia MIT, ver `static/fe/LICENSE.txt`), guardadas dentro del juego para que funcione sin internet y se vea igual en todos los móviles. Para regenerarlas: `tools/fluent_assets.py`.
 - **5 zonas y 50 casos**: Matemáticas, Lengua, English, Science (en inglés, como en el cole) y el Gran Escenario (de todo).
 - **Matemáticas generadas**: nunca se repiten. División con «:», euros, romanos, fracciones, decimales, porcentajes…
