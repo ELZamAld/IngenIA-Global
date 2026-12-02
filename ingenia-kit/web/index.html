@@ -144,7 +144,19 @@ function beep(freq = 880, dur = 0.12, vol = 0.2) {
   if (!settings.sound) return;
   try { const a = audio(), o = a.createOscillator(), g = a.createGain(); o.frequency.value = freq; g.gain.value = vol; o.connect(g).connect(a.destination); o.start(); g.gain.exponentialRampToValueAtTime(0.0001, a.currentTime + dur); o.stop(a.currentTime + dur + 0.02); } catch {}
 }
+/* Puente con la app Android (Capacitor). En la web, NATIVE es null. */
+const NATIVE = window.Capacitor?.isNativePlatform?.() ? window.Capacitor.registerPlugin('IngeniaNative') : null;
+async function nativeSensor(type, onData) {
+  if (!NATIVE) return false;
+  try { if (!(await NATIVE.hasSensor({ type })).available) return false;
+    const sub = await NATIVE.addListener('sensor', (d) => { if (d.type === type) onData(d); });
+    await NATIVE.startSensor({ type });
+    onCleanup(() => { sub.remove(); NATIVE.stopSensor({ type }).catch(() => {}); });
+    return true; } catch { return false; }
+}
+function openUrl(url) { if (NATIVE) location.href = url; else window.open(url, '_blank', 'noopener'); }
 function download(name, text, type = 'text/csv') {
+  if (NATIVE) { NATIVE.shareFile({ name, content: text, mime: type }).catch(() => toast('No se pudo exportar')); return; }
   const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([text], { type })); a.download = name; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1000);
 }
 async function copy(text) { try { await navigator.clipboard.writeText(text); toast('Copiado'); } catch { toast('No se pudo copiar'); } }
@@ -187,7 +199,7 @@ async function camera(facing = 'environment', extra = {}) {
   return s;
 }
 async function attachVideo(video, stream) { video.srcObject = stream; video.muted = true; video.playsInline = true; video.setAttribute('playsinline', ''); await video.play().catch(() => {}); }
-async function wakeLock() { try { const l = await navigator.wakeLock?.request('screen'); if (l) onCleanup(() => l.release().catch(() => {})); } catch {} }
+async function wakeLock() { if (NATIVE) { NATIVE.keepAwake({ on: true }).catch(() => {}); onCleanup(() => NATIVE.keepAwake({ on: false }).catch(() => {})); return; } try { const l = await navigator.wakeLock?.request('screen'); if (l) onCleanup(() => l.release().catch(() => {})); } catch {} }
 function camError(stage, e) {
   const name = e && e.name;
   const msg = name === 'NotAllowedError' ? 'Diste permiso negado a la cámara. Habilitalo en los ajustes del navegador para este sitio.'
@@ -524,25 +536,26 @@ tool({ id: 'vibrometro', cat: 'Sensores', icon: 'vibe', name: 'Vibrómetro', des
 
 /* ---- Detector de metales ---- */
 tool({ id: 'metales', cat: 'Sensores', icon: 'metal', name: 'Detector de metales', desc: 'Magnetómetro con alarma', mount(root) {
-  if (!('Magnetometer' in window)) {
-    root.append(h(`<div class="notice"><b>Tu navegador todavía no da acceso al magnetómetro</b>En Chrome para Android se activa así: abrí <code>chrome://flags</code>, buscá <i>Generic Sensor Extra Classes</i>, ponelo en <i>Enabled</i> y reiniciá Chrome. En iPhone, Safari no permite leer este sensor.</div>`),
-      h(`<p class="muted">Cuando el sensor esté disponible, esta herramienta muestra el campo magnético en microteslas (µT), con alarma sonora y vibración al acercarte a un metal ferroso.</p>`));
-    return;
-  }
-  let base = store.get('magbase', null), thr = store.get('magthr', 15), val = 0, hist = [];
+  let base = store.get('magbase', null), thr = store.get('magthr', 15), val = 0, hist = [], ready = false;
   const top = h(`<div class="card" style="text-align:center"><div class="big" id="mv">—</div><div class="muted">µT · <span id="md">calibrá lejos de metales</span></div></div>`);
   const stage = h('<div class="stage" style="min-height:180px"></div>');
-  const ctr = h(`<div class="list"><label class="field">Sensibilidad: alerta a +<b id="mt" style="color:var(--text)">${thr}</b> µT<input type="range" min="3" max="60" value="${thr}"></label><div class="row"><button class="btn primary" id="mc">Calibrar (lejos de metales)</button></div></div>`);
+  const ctr = h(`<div class="list"><label class="field">Sensibilidad: alerta a +<b id="mt" style="color:var(--text)">${thr}</b> µT<input type="range" min="3" max="60" value="${thr}"></label><div class="row"><button class="btn primary" id="mc">Calibrar (lejos de metales)</button></div><p class="muted" style="font-size:13px">El sensor está cerca de la parte superior del teléfono. Detecta metales ferrosos (hierro, acero) y también imanes y cables con corriente.</p></div>`);
   root.append(top, stage, ctr);
   const s = canvasIn(stage); let lastBeep = 0;
-  try {
-    const m = new Magnetometer({ frequency: 30 });
-    m.onreading = () => { val = Math.hypot(m.x, m.y, m.z); };
-    m.onerror = (e) => stage.append(h(`<div class="overlay-msg"><div><b>Sensor no disponible</b><span class="muted">${esc(e.error?.name === 'NotAllowedError' ? 'Permiso denegado' : 'Este dispositivo no tiene magnetómetro accesible.')}</span></div></div>`));
-    m.start(); onCleanup(() => m.stop());
-  } catch (e) { root.append(h(`<div class="notice"><b>No se pudo iniciar el sensor</b>${esc(e.message)}</div>`)); }
+  const unsupported = () => { root.replaceChildren(h(`<div class="notice"><b>No hay magnetómetro disponible</b>${NATIVE ? 'Este teléfono no tiene magnetómetro.' : 'En el navegador, Chrome para Android lo habilita así: abrí <code>chrome://flags</code>, buscá <i>Generic Sensor Extra Classes</i>, ponelo en <i>Enabled</i> y reiniciá Chrome. En iPhone, Safari no permite leer este sensor. <b>La app Android de Ingenia Kit lo usa directamente, sin configurar nada.</b>'}</div>`)); };
+  (async () => {
+    if (await nativeSensor('magnetic', (d) => { val = Math.hypot(d.x, d.y, d.z); })) { ready = true; return; }
+    if (!('Magnetometer' in window)) return unsupported();
+    try {
+      const m = new Magnetometer({ frequency: 30 });
+      m.onreading = () => { val = Math.hypot(m.x, m.y, m.z); };
+      m.onerror = () => unsupported();
+      m.start(); onCleanup(() => m.stop()); ready = true;
+    } catch { unsupported(); }
+  })();
   wakeLock();
   loop((t) => {
+    if (!ready) return;
     hist.push(val); if (hist.length > 300) hist.shift();
     const delta = base == null ? 0 : val - base, alarm = base != null && Math.abs(delta) > thr;
     $('#mv', top).textContent = Math.round(val); $('#mv', top).style.color = alarm ? css('--bad') : '';
@@ -551,7 +564,7 @@ tool({ id: 'metales', cat: 'Sensores', icon: 'metal', name: 'Detector de metales
     lineGraph(s, [hist], [css('--accent')], 0, 300, [50, 100, 200]);
   });
   $('input', ctr).oninput = (e) => { thr = +e.target.value; $('#mt', ctr).textContent = thr; store.set('magthr', thr); };
-  $('#mc', ctr).onclick = () => { base = val; store.set('magbase', base); toast(`Base: ${Math.round(base)} µT`); };
+  $('#mc', ctr).onclick = () => { if (!ready) return; base = val; store.set('magbase', base); toast(`Base: ${Math.round(base)} µT`); };
 }});
 
 /* ---- Luxómetro ---- */
@@ -560,11 +573,15 @@ tool({ id: 'luxometro', cat: 'Sensores', icon: 'lux', name: 'Luxómetro', desc: 
   const REF = [[0, 'Noche oscura'], [10, 'Penumbra'], [50, 'Sala de estar'], [300, 'Oficina'], [500, 'Lectura cómoda'], [1000, 'Día nublado'], [10000, 'Luz de día'], [32000, 'Sol directo']];
   const tbl = h(`<div class="card"><table>${REF.map(([v, t]) => `<tr><td>${t}</td><td>${v.toLocaleString('es')} lx</td></tr>`).join('')}</table></div>`);
   root.append(top);
+  const showLux = (v) => { const ref = REF.filter(([x]) => v >= x).pop() || REF[0]; $('#lv', top).textContent = Math.round(v); $('#lu', top).textContent = 'lux · ' + ref[1]; tbl.querySelectorAll('tr').forEach((r, i) => r.classList.toggle('hit', REF[i] === ref)); };
+  (async () => {
+  if (await nativeSensor('light', (d) => showLux(d.x))) { root.append(tbl, h('<p class="muted" style="font-size:13px">El sensor de luz suele estar junto a la cámara frontal. Apuntá la pantalla hacia la fuente de luz.</p>')); return; }
   if ('AmbientLightSensor' in window) {
     try { const s = new AmbientLightSensor({ frequency: 5 }); s.onreading = () => { const v = s.illuminance; $('#lv', top).textContent = Math.round(v); $('#lu', top).textContent = 'lux · ' + (REF.filter(([x]) => v >= x).pop() || REF[0])[1]; tbl.querySelectorAll('tr').forEach((r, i) => r.classList.toggle('hit', REF[i] === (REF.filter(([x]) => v >= x).pop() || REF[0]))); };
       s.onerror = () => cam(); s.start(); onCleanup(() => s.stop()); root.append(tbl); return; } catch {}
   }
   cam();
+  })();
   function cam() {
     root.append(h(`<div class="notice"><b>Estimación con la cámara</b>Este navegador no da acceso al sensor de luz, así que se estima el brillo con la cámara trasera (0–100 %). Para medir en lux en Chrome para Android, activá <i>Generic Sensor Extra Classes</i> en <code>chrome://flags</code>.</div>`));
     const stage = h('<div class="stage" style="min-height:200px"></div>'); root.append(stage, tbl);
@@ -589,12 +606,13 @@ tool({ id: 'linterna', cat: 'Óptica', icon: 'flash', name: 'Linterna', desc: 'F
   const status = h('<p class="muted" style="text-align:center" id="fs"></p>');
   root.append(btn, status, modes, hzc, screenBtn);
   async function getTrack() {
+    if (NATIVE) { torchOK = true; return null; }
     if (track) return track;
     const st = await camera('environment', { width: { ideal: 640 }, height: { ideal: 480 } }); track = st.getVideoTracks()[0];
     const v = h('<video muted playsinline style="position:fixed;width:1px;height:1px;opacity:0"></video>'); document.body.append(v); onCleanup(() => v.remove()); await attachVideo(v, st);
     const caps = track.getCapabilities ? track.getCapabilities() : {}; torchOK = !!caps.torch; return track;
   }
-  const set = (v) => track && torchOK && track.applyConstraints({ advanced: [{ torch: v }] }).catch(() => {});
+  const set = (v) => NATIVE ? NATIVE.torch({ on: v }).catch((e) => { status.textContent = e.message || 'No se pudo usar el flash'; }) : track && torchOK && track.applyConstraints({ advanced: [{ torch: v }] }).catch(() => {});
   function stopPattern() { clearInterval(timer); clearTimeout(timer); timer = null; }
   onCleanup(() => { stopPattern(); set(false); });
   function run() {
@@ -622,7 +640,7 @@ tool({ id: 'lupa', cat: 'Óptica', icon: 'magnifier', name: 'Lupa', desc: 'Zoom,
   const bot = h(`<div class="hud bottom" style="flex-direction:column;align-items:stretch;background:linear-gradient(transparent,#000a)"><input type="range" min="1" max="8" step="0.1" value="2" aria-label="Zoom"><div class="row" style="justify-content:space-between"><button class="btn" id="zt">Luz</button><button class="btn" id="zf">Filtro: normal</button><button class="btn primary" id="zz">Congelar</button></div></div>`);
   stage.append(bot);
   let track, caps = {}, frozen = false, f = 0; const F = [['normal', ''], ['contraste', 'contrast(1.8) grayscale(1)'], ['invertido', 'invert(1) contrast(1.4) grayscale(1)']];
-  camera().then(async st => { await attachVideo(v, st); track = st.getVideoTracks()[0]; caps = track.getCapabilities ? track.getCapabilities() : {}; if (!caps.torch) $('#zt', bot).disabled = true; zoom(); }).catch(e => camError(stage, e));
+  camera().then(async st => { await attachVideo(v, st); track = st.getVideoTracks()[0]; caps = track.getCapabilities ? track.getCapabilities() : {}; if (!caps.torch && !NATIVE) $('#zt', bot).disabled = true; zoom(); }).catch(e => camError(stage, e));
   wakeLock();
   function zoom() {
     const z = +$('input', bot).value;
@@ -630,7 +648,7 @@ tool({ id: 'lupa', cat: 'Óptica', icon: 'magnifier', name: 'Lupa', desc: 'Zoom,
     else v.style.transform = `scale(${z})`;
   }
   $('input', bot).oninput = zoom;
-  let torch = false; $('#zt', bot).onclick = () => { torch = !torch; track?.applyConstraints({ advanced: [{ torch }] }).catch(() => {}); };
+  let torch = false; $('#zt', bot).onclick = () => { torch = !torch; if (caps.torch) track?.applyConstraints({ advanced: [{ torch }] }).catch(() => {}); else NATIVE?.torch({ on: torch }).catch(() => toast('El flash está ocupado por la cámara')); };
   $('#zf', bot).onclick = (e) => { f = (f + 1) % F.length; v.style.filter = img.style.filter = F[f][1]; e.target.textContent = 'Filtro: ' + F[f][0]; };
   $('#zz', bot).onclick = (e) => {
     frozen = !frozen;
@@ -650,19 +668,36 @@ tool({ id: 'espejo', cat: 'Óptica', icon: 'mirror', name: 'Espejo', desc: 'Cám
 }});
 
 /* ---- Escáner QR ---- */
+/* Usa el lector nativo del navegador si existe; si no (iPhone, app Android), ZXing incluido en la app. */
+let zxingLoad;
+async function makeDetector() {
+  if ('BarcodeDetector' in window) { try { const f = await BarcodeDetector.getSupportedFormats(); if (f.length) return new BarcodeDetector({ formats: f }); } catch {} }
+  zxingLoad ||= new Promise((ok, bad) => { const sc = document.createElement('script'); sc.src = 'vendor/zxing.min.js'; sc.onload = ok; sc.onerror = bad; document.head.append(sc); });
+  await zxingLoad;
+  const Z = window.ZXing, hints = new Map();
+  hints.set(Z.DecodeHintType.TRY_HARDER, true);
+  const reader = new Z.MultiFormatReader(); reader.setHints(hints);
+  const cv = document.createElement('canvas'), cx = cv.getContext('2d', { willReadFrequently: true });
+  const FMT = { QR_CODE: 'qr_code', EAN_13: 'ean_13', EAN_8: 'ean_8', UPC_A: 'upc_a', UPC_E: 'upc_e', CODE_128: 'code_128', CODE_39: 'code_39', CODE_93: 'code_93', ITF: 'itf', CODABAR: 'codabar', DATA_MATRIX: 'data_matrix', AZTEC: 'aztec', PDF_417: 'pdf417' };
+  return { async detect(src) {
+    const w = src.videoWidth || src.width, hh = src.videoHeight || src.height; if (!w) return [];
+    const k = Math.min(1, 800 / Math.max(w, hh)); cv.width = Math.round(w * k); cv.height = Math.round(hh * k);
+    cx.drawImage(src, 0, 0, cv.width, cv.height);
+    try { const r = reader.decode(new Z.BinaryBitmap(new Z.HybridBinarizer(new Z.HTMLCanvasElementLuminanceSource(cv))));
+      return [{ rawValue: r.getText(), format: FMT[Z.BarcodeFormat[r.getBarcodeFormat()]] || String(Z.BarcodeFormat[r.getBarcodeFormat()]).toLowerCase() }];
+    } catch { return []; } finally { reader.reset(); } } };
+}
 tool({ id: 'qr', cat: 'Óptica', icon: 'qr', name: 'Escáner QR y códigos', desc: 'QR, EAN, UPC y más, con historial', mount(root) {
   let hist = store.get('qrhist', []);
   const histEl = h('<div class="list"></div>');
   const renderHist = () => { histEl.innerHTML = hist.length ? '' : '<p class="muted">Todavía no escaneaste nada.</p>'; hist.forEach(it => { const r = h(`<div class="item"><span class="grow"></span><button class="btn">Copiar</button></div>`); r.querySelector('.grow').textContent = it.v; r.querySelector('button').onclick = () => copy(it.v); histEl.append(r); }); };
-  if (!('BarcodeDetector' in window)) {
-    root.append(h(`<div class="notice"><b>Tu navegador no tiene lector de códigos</b>Funciona en Chrome y Edge para Android y en Chrome para macOS. En iPhone, la app Cámara ya lee códigos QR.</div>`), h('<div class="section-title">Historial</div>'), histEl); renderHist(); return;
-  }
+  const histTitle = h('<div class="section-title">Historial</div>');
   const stage = h('<div class="stage" style="min-height:320px"></div>'); const v = h('<video muted playsinline></video>'); stage.append(v);
   stage.append(h(`<svg viewBox="0 0 100 100" style="position:absolute;inset:15%;width:70%;height:70%;z-index:2" fill="none" stroke="#ffb020" stroke-width="2"><path d="M0 20V0h20M80 0h20v20M100 80v20H80M20 100H0V80"/></svg>`));
   const ctr = h(`<div class="row"><label class="btn">Escanear imagen<input type="file" accept="image/*" class="sr"></label><button class="btn danger" id="qclr">Borrar historial</button></div>`);
-  root.append(stage, ctr, h('<div class="section-title">Historial</div>'), histEl); renderHist();
+  root.append(stage, ctr, histTitle, histEl); renderHist();
   let det, busy = false, open = false;
-  BarcodeDetector.getSupportedFormats().then(f => { det = new BarcodeDetector({ formats: f }); });
+  makeDetector().then(d => { det = d; }).catch(() => stage.append(h('<div class="overlay-msg"><div><b>Lector no disponible</b><span class="muted">No se pudo cargar el lector de códigos.</span></div></div>')));
   function found(c) {
     if (open) return; open = true; vibrate(40); beep(1200, 0.08);
     const val = c.rawValue; hist = [{ v: val, f: c.format, t: Date.now() }, ...hist.filter(x => x.v !== val)].slice(0, 30); store.set('qrhist', hist); renderHist();
@@ -670,7 +705,7 @@ tool({ id: 'qr', cat: 'Óptica', icon: 'qr', name: 'Escáner QR y códigos', des
     const body = h(`<div class="list"><small class="muted">${esc(c.format.toUpperCase())}</small><div class="card" style="word-break:break-all"></div><div class="row">${url ? '<button class="btn primary" data-o>Abrir enlace</button>' : ''}<button class="btn" data-c>Copiar</button>${navigator.share ? '<button class="btn" data-s>Compartir</button>' : ''}</div></div>`);
     $('.card', body).textContent = val;
     const close = sheet('Código leído', body); const obs = new MutationObserver(() => { if (!body.isConnected) { open = false; obs.disconnect(); } }); obs.observe(document.body, { childList: true });
-    $('[data-c]', body).onclick = () => copy(val); if (url) $('[data-o]', body).onclick = () => window.open(url, '_blank', 'noopener');
+    $('[data-c]', body).onclick = () => copy(val); if (url) $('[data-o]', body).onclick = () => openUrl(url);
     if (navigator.share) $('[data-s]', body).onclick = () => navigator.share({ text: val }).catch(() => {});
   }
   camera().then(async st => { await attachVideo(v, st); every(220, async () => { if (!det || busy || open || !v.videoWidth) return; busy = true; try { const r = await det.detect(v); if (r[0]) found(r[0]); } catch {} busy = false; }); }).catch(e => camError(stage, e));
@@ -862,10 +897,12 @@ $('#settings').onclick = () => {
     <label class="field">Tema<select id="st"><option value="auto">Automático</option><option value="dark">Oscuro</option><option value="light">Claro</option></select></label>
     <label class="row"><input type="checkbox" id="ss"> Sonidos</label>
     <label class="row"><input type="checkbox" id="sh"> Vibración</label>
+    <a class="btn" id="sapk" href="descargas/ingenia-kit.apk" download hidden style="text-align:center;text-decoration:none">Descargar app para Android (APK)</a>
     <button class="btn danger" id="sx">Borrar calibraciones, favoritos e historial</button>
     <p class="muted" style="font-size:13px">Ingenia Kit · Todas las herramientas incluidas. Ningún dato sale de tu dispositivo.</p></div>`);
   $('#su', body).value = settings.units; $('#st', body).value = settings.theme; $('#ss', body).checked = settings.sound; $('#sh', body).checked = settings.haptics;
   body.onchange = () => { settings.units = $('#su', body).value; settings.theme = $('#st', body).value; settings.sound = $('#ss', body).checked; settings.haptics = $('#sh', body).checked; saveSettings(); applyTheme(); };
+  if (!NATIVE) fetch('descargas/ingenia-kit.apk', { method: 'HEAD' }).then(r => { if (r.ok) $('#sapk', body).hidden = false; }).catch(() => {});
   $('#sx', body).onclick = () => { if (confirm('¿Borrar todos los datos guardados de la app?')) { store.clear(); favs = []; toast('Datos borrados'); route(); } };
   sheet('Ajustes', body);
 };

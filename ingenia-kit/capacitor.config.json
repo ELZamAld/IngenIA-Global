@@ -1,0 +1,10 @@
+{
+  "appId": "com.ingenia.kit",
+  "appName": "Ingenia Kit",
+  "webDir": "web",
+  "android": {
+    "allowMixedContent": false,
+    "adjustMarginsForEdgeToEdge": "force"
+  },
+  "backgroundColor": "#14161a"
+}

@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">Ingenia Kit</string>
+    <string name="title_activity_main">Ingenia Kit</string>
+    <string name="package_name">com.ingenia.kit</string>
+    <string name="custom_url_scheme">com.ingenia.kit</string>
+</resources>
