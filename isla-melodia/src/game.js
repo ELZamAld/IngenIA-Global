@@ -78,6 +78,41 @@ function blankSetup(pid) {
 const setupBirth = () => (SETUP.y && SETUP.m && SETUP.d ? `${SETUP.y}-${String(SETUP.m).padStart(2, '0')}-${String(SETUP.d).padStart(2, '0')}` : null);
 
 /* ============================================================
+   Ilustraciones 3D (Fluent Emoji de Microsoft, licencia MIT)
+   Cambia cada emoji de la pantalla por su ilustración. Si una imagen
+   no carga, vuelve a mostrarse el emoji normal.
+   ============================================================ */
+const FE_SKIP = new Set(['◀', '▶', '⏸', '⏹', '↔', '▲', '▼', '⤒', '©', '®', '™', '↩']);
+const EMOJI_RE = /(?:\p{Extended_Pictographic}|[\u{1F1E6}-\u{1F1FF}])(?:\uFE0F|\u200D\p{Extended_Pictographic}\uFE0F?|[\u{1F3FB}-\u{1F3FF}])*/gu;
+function feName(e) {
+  if (typeof FE_FILES === 'undefined' || FE_SKIP.has(e.replace(/\uFE0F/g, ''))) return null;
+  const cp = [...e].map(c => c.codePointAt(0).toString(16));
+  const code = cp.join('-'), bare = cp.filter(c => c !== 'fe0f').join('-');
+  return [code, bare, bare + '-fe0f'].find(c => FE_FILES.has(c)) || null;
+}
+const feSrc = e => { const n = feName(e); return n ? `fe/${n}.webp` : null; };
+function fluentize(root) {
+  if (!root || typeof FE_FILES === 'undefined') return;
+  const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, {
+    acceptNode: n => (/^(SCRIPT|STYLE|TEXTAREA|OPTION|SELECT|INPUT)$/.test(n.parentNode.nodeName) || !/[\u2190-\u2BFF\uD83C-\uDBFF]/.test(n.nodeValue)) ? NodeFilter.FILTER_REJECT : NodeFilter.FILTER_ACCEPT,
+  });
+  const nodes = []; while (walker.nextNode()) nodes.push(walker.currentNode);
+  for (const n of nodes) {
+    const t = n.nodeValue; let last = 0, frag = null;
+    t.replace(EMOJI_RE, (m, off) => {
+      const src = feSrc(m); if (!src) return m;
+      frag ||= document.createDocumentFragment();
+      if (off > last) frag.appendChild(document.createTextNode(t.slice(last, off)));
+      const img = document.createElement('img');
+      img.className = 'fe'; img.src = src; img.alt = m; img.draggable = false; img.decoding = 'async';
+      frag.appendChild(img); last = off + m.length; return m;
+    });
+    if (frag) { if (last < t.length) frag.appendChild(document.createTextNode(t.slice(last))); n.parentNode.replaceChild(frag, n); }
+  }
+}
+document.addEventListener('error', e => { const t = e.target; if (t && t.classList && t.classList.contains('fe')) t.replaceWith(document.createTextNode(t.alt)); }, true);
+
+/* ============================================================
    Efectos: confeti y vibración
    ============================================================ */
 let FX = null;
@@ -840,6 +875,7 @@ function vParent() {
       <textarea id="restore-box" rows="3" placeholder="Pega aquí la copia de seguridad"></textarea>
       <button class="btn small" data-a="restore">Restaurar</button>
     </section>
+    <p class="fine center credits">Ilustraciones 3D: Fluent Emoji © Microsoft Corporation, licencia MIT.</p>
   </main>`;
 }
 
@@ -862,6 +898,7 @@ function render() {
     default: h = vProfiles();
   }
   app.innerHTML = h;
+  fluentize(app);
   app.dataset.view = V.name;
   if (V.fresh) { V.fresh = false; app.classList.remove('view-in'); void app.offsetWidth; app.classList.add('view-in'); }
   if (V.name === 'run' && RUN.phase === 'play') runCanvasInit();
@@ -874,7 +911,7 @@ function render() {
 let toastT = null;
 function toast(msg) {
   const t = document.getElementById('toast'); if (!t) return;
-  t.textContent = msg; t.classList.add('show');
+  t.textContent = msg; fluentize(t); t.classList.add('show');
   clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('show'), 2600);
 }
 

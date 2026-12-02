@@ -93,6 +93,7 @@ function runStart(challenge) {
     coins: 0, correct: 0, combo: 0, bestCombo: 0, score: 0, gateIdx: 0, excl: new Set(),
     fb: null, paused: false, parts: [], deco: [], decoNext: 0, banner: null, raf: 0, last: 0, earned: 0,
   };
+  [p.avatar, '🎵', '🪨', '🪵', '🏁', '🌴', '🌺', '🐚', '🦀', '☀️', '🌙', '☁️', '❄️', ...seasonNow().deco, ...Object.values(p.look || {}).map(id => WEAR[id] && WEAR[id].e)].filter(Boolean).forEach(feImg);
   for (let d = 0; d < ZVIS; d += 14) RUN.deco.push({ d, side: Math.random() < 0.5 ? -1 : 1, e: pick(['🌴', '🌴', '🌺', '🌴', '🪨']) });
   go('run');
 }
@@ -225,6 +226,17 @@ function confettiAt(x, y, n) {
   for (let i = 0; i < n; i++) RUN.parts.push({ x, y, vx: (Math.random() - 0.5) * 520, vy: -260 - Math.random() * 380, life: 0.9 + Math.random() * 0.5, c: pick(cols), s: 4 + Math.random() * 4 });
 }
 
+/* ---------- Ilustraciones para el lienzo ---------- */
+const FE_IMG = new Map();
+function feImg(e) {
+  if (!FE_IMG.has(e)) {
+    const src = feSrc(e); if (!src) { FE_IMG.set(e, null); return null; }
+    const im = new Image(); im.decoding = 'async'; im.src = src; im.onerror = () => FE_IMG.set(e, null); FE_IMG.set(e, im);
+  }
+  const im = FE_IMG.get(e);
+  return im && im.complete && im.naturalWidth ? im : null;
+}
+
 /* ---------- Dibujo en perspectiva ---------- */
 function runDraw() {
   const r = RUN, v = r.view, ctx = v.ctx, W = v.W, H = v.H, p = P();
@@ -298,6 +310,8 @@ function runDraw() {
 
   function emoji(e, x, y, s, base) {
     if (s < 3) return;
+    const img = feImg(e);
+    if (img) { const w = s * 1.12; ctx.globalAlpha = 1; ctx.drawImage(img, x - w / 2, base ? y - w : y - w / 2, w, w); return; }
     ctx.font = `${Math.round(s)}px "Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif`;
     ctx.textAlign = 'center'; ctx.textBaseline = base ? 'bottom' : 'middle';
     ctx.fillStyle = '#000'; ctx.globalAlpha = 1;
@@ -315,6 +329,7 @@ function runDraw() {
       const emo = g.q.emojiOpts;
       const fs = Math.max(7, (emo ? 0.42 : 0.15) * laneW * s);
       ctx.font = `800 ${Math.round(fs)}px Nunito, system-ui, sans-serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      if (emo && feImg(opt)) { const sz = Math.min(w * 0.7, h * 0.8); ctx.drawImage(feImg(opt), x - sz / 2, y - post - h / 2 - sz / 2, sz, sz); continue; }
       const lines = wrapText(String(opt), w * 0.88, 3);
       lines.forEach((ln, k) => ctx.fillText(ln, x, y - post - h / 2 + (k - (lines.length - 1) / 2) * fs * 1.08));
     }
@@ -357,13 +372,13 @@ function runHud() {
   const r = RUN, g = r.track.gates[r.gateIdx];
   document.getElementById('run-dots').innerHTML = r.track.gates.map((x, i) => `<i class="${i < r.gateIdx ? 'done' : i === r.gateIdx ? 'now' : ''}"></i>`).join('');
   if (r.paused) { el.innerHTML = `<div class="rb-pause"><b>Pausa</b><button class="btn primary" data-a="runResume">Seguir corriendo</button><button class="btn ghost" data-a="runQuit">Salir</button></div>`; el.hidden = false; return; }
-  if (r.fb) { el.innerHTML = `<div class="rb-fb ${r.fb.ok ? 'ok' : 'ko'}">${esc(r.fb.text)}</div>`; el.hidden = false; return; }
+  if (r.fb) { el.innerHTML = `<div class="rb-fb ${r.fb.ok ? 'ok' : 'ko'}">${esc(r.fb.text)}</div>`; fluentize(el); el.hidden = false; return; }
   if (g && g.q) {
     const q = g.q, subj = SUBJECTS[q.s];
     el.innerHTML = `<div class="rb-q"><span class="chip">${subj.icon} ${subj.name}</span><button class="icon-btn small" data-a="runSpeak" aria-label="Escuchar">🔊</button>
       ${q.big ? `<div class="rb-big">${esc(q.big)}</div>` : ''}<p lang="${q.lang}">${fmtQ(q.q)}</p>
       <div class="rb-opts ${q.emojiOpts ? 'emo' : ''}">${q.opts.map((o, i) => `<span style="--lc:var(${LANE_VARS[i]})" aria-label="Carril ${LANE_NAMES[i]}">${esc(o)}</span>`).join('')}</div></div>`;
-    el.hidden = false; return;
+    fluentize(el); el.hidden = false; return;
   }
   el.hidden = true; el.innerHTML = '';
 }

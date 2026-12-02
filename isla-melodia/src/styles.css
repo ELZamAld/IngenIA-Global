@@ -458,3 +458,10 @@ details > .avs, details > .row { display: flex; }
 .aura-otono { background: radial-gradient(circle, #FFE8CF 0 45%, #C0622B 100%); border-color: #A4521F; }
 .aura-nieve { background: radial-gradient(circle at 25% 30%, #fff 0 4%, transparent 5%), radial-gradient(circle at 70% 70%, #fff 0 3%, transparent 4%), radial-gradient(circle, #DDEFFF 0 45%, #C8323C 100%); border-color: #C8323C; }
 @media (prefers-reduced-motion: reduce) { .sfx { display: none; } }
+
+/* ---------- ilustraciones 3D ---------- */
+img.fe { max-width: none; flex: none; height: 1.18em; width: 1.18em; vertical-align: -0.22em; object-fit: contain; display: inline-block; pointer-events: none; -webkit-user-drag: none; }
+.credits { padding-bottom: 8px; }
+section.card h3 { justify-content: flex-start; }
+section.card h3 > .fine { margin-left: auto; }
+.story-cat, .se-emoji, .rh-emoji, .zi, .cw, .pav, .we { flex: none; }

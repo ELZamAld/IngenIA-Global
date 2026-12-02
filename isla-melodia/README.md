@@ -10,6 +10,7 @@ El Gato Silencio se ha llevado la música de la isla. Cada misterio es un cofre 
 - **Retos entre amigos sin servidor**: cada carrera genera un código (`TIGRE-13KY-ZKC6F`) con la semilla de la pista, la puntuación y el animal. Quien lo escribe corre exactamente la misma pista e intenta superar la puntuación. Sin chat ni datos personales.
 - **Efectos**: confeti, rachas de aciertos con nota extra, vibración, reacciones del personaje y transiciones entre pantallas.
 - **Temporadas mensuales**: cada mes hay un evento (Carnaval, Día del Libro, Halloween, castañada, Navidad…) con 5 misterios propios, 2 piezas de ropa que solo se compran ese mes y un regalo exclusivo al completarlo. Decora la isla (nieve, hojas, pétalos…) y la pista de la carrera. Lo que se gana se queda para siempre y cada evento vuelve al año siguiente.
+- **Ilustraciones 3D**: todos los personajes y objetos usan Fluent Emoji 3D de Microsoft (licencia MIT, ver `static/fe/LICENSE.txt`), guardadas dentro del juego para que funcione sin internet y se vea igual en todos los móviles. Para regenerarlas: `tools/fluent_assets.py`.
 - **5 zonas y 50 casos**: Matemáticas, Lengua, English, Science (en inglés, como en el cole) y el Gran Escenario (de todo).
 - **Matemáticas generadas**: nunca se repiten. División con «:», euros, romanos, fracciones, decimales, porcentajes…
 - **Sabe el curso solo**: al abrirla por primera vez pregunta el nombre y la fecha de nacimiento. Calcula el curso con el sistema español (por año de nacimiento, cambia en septiembre), permite ajustarlo y lo sube cada septiembre. La dificultad también sube a partir del caso 6.
@@ -26,7 +27,8 @@ El Gato Silencio se ha llevado la música de la isla. Cada misterio es un cofre 
 ## Estructura
 
 - `src/`: código fuente (`content.js` = preguntas, `game.js` = juego, `runner.js` = carrera, `styles.css`, `index.html`).
-- `static/`: service worker, manifest e iconos.
+- `static/`: service worker, manifest, iconos e ilustraciones (`fe/`).
+- `tools/fluent_assets.py`: toma del paquete de Fluent Emoji solo las ilustraciones que usa el juego.
 - `build.py`: genera `dist/` (la web instalable) y `artifact.html` (vista previa).
 
 ```bash

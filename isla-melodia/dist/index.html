@@ -480,11 +480,21 @@ details > .avs, details > .row { display: flex; }
 .aura-nieve { background: radial-gradient(circle at 25% 30%, #fff 0 4%, transparent 5%), radial-gradient(circle at 70% 70%, #fff 0 3%, transparent 4%), radial-gradient(circle, #DDEFFF 0 45%, #C8323C 100%); border-color: #C8323C; }
 @media (prefers-reduced-motion: reduce) { .sfx { display: none; } }
 
+/* ---------- ilustraciones 3D ---------- */
+img.fe { max-width: none; flex: none; height: 1.18em; width: 1.18em; vertical-align: -0.22em; object-fit: contain; display: inline-block; pointer-events: none; -webkit-user-drag: none; }
+.credits { padding-bottom: 8px; }
+section.card h3 { justify-content: flex-start; }
+section.card h3 > .fine { margin-left: auto; }
+.story-cat, .se-emoji, .rh-emoji, .zi, .cw, .pav, .we { flex: none; }
+
 </style>
 <div id="app"></div>
 <div id="toast" role="status" aria-live="polite"></div>
 <noscript>Isla Melodía necesita JavaScript para funcionar.</noscript>
 <script>
+/* Generado por tools/fluent_assets.py: ilustraciones Fluent Emoji 3D disponibles */
+const FE_FILES = new Set(["1f308", "1f30b", "1f319", "1f31e", "1f327-fe0f", "1f330", "1f332", "1f333", "1f334", "1f335", "1f337", "1f338", "1f339", "1f33a", "1f33b", "1f33c", "1f33f", "1f341", "1f342", "1f344", "1f345", "1f347", "1f349", "1f34a", "1f34b", "1f34c", "1f34e", "1f350", "1f353", "1f355", "1f35a", "1f35e", "1f366", "1f36a", "1f36d", "1f36f", "1f370", "1f380", "1f381", "1f382", "1f383", "1f384", "1f388", "1f389", "1f392", "1f393", "1f3a0", "1f3a1", "1f3a4", "1f3a7", "1f3a9", "1f3aa", "1f3ad", "1f3b5", "1f3b6", "1f3b7", "1f3b8", "1f3b9", "1f3ba", "1f3bb", "1f3c1", "1f3c3", "1f3c5", "1f3c6", "1f3d4-fe0f", "1f3d6-fe0f", "1f3dd-fe0f", "1f3e0", "1f3f0", "1f404", "1f408-200d-2b1b", "1f40c", "1f40d", "1f411", "1f412", "1f414", "1f418", "1f419", "1f41a", "1f41b", "1f41c", "1f41d", "1f41f", "1f422", "1f426", "1f427", "1f428", "1f42c", "1f42d", "1f42f", "1f430", "1f431", "1f433", "1f434", "1f435", "1f436", "1f438", "1f43b", "1f43c", "1f43e", "1f43f-fe0f", "1f441-fe0f", "1f442", "1f443", "1f444", "1f445", "1f451", "1f452", "1f453", "1f455", "1f456", "1f457", "1f45f", "1f46a", "1f47b", "1f483", "1f490", "1f4a1", "1f4a7", "1f4cb", "1f4d0", "1f4d5", "1f4d6", "1f4da", "1f4e4", "1f50a", "1f50d", "1f512", "1f513", "1f522", "1f525", "1f52c", "1f534", "1f535", "1f552", "1f567", "1f576-fe0f", "1f577-fe0f", "1f578-fe0f", "1f58b-fe0f", "1f5fa-fe0f", "1f682", "1f68c", "1f697", "1f6a2", "1f6ab", "1f6b2", "1f6cd-fe0f", "1f6cf-fe0f", "1f6d6", "1f7e0", "1f7e1", "1f7e2", "1f7e3", "1f7e4", "1f7e7", "1f91d", "1f93f", "1f941", "1f954", "1f955", "1f957", "1f95a", "1f95b", "1f96a", "1f980", "1f981", "1f984", "1f985", "1f986", "1f987", "1f988", "1f989", "1f98a", "1f98b", "1f98c", "1f98e", "1f992", "1f993", "1f994", "1f998", "1f99c", "1f9a6", "1f9a9", "1f9b5", "1f9b6", "1f9b7", "1f9c0", "1f9ca", "1f9e0", "1f9e2", "1f9e3", "1f9e4", "1f9e5", "1f9e6", "1f9f0", "1f9f2", "1f9f8", "1fa73", "1fa81", "1fa85", "1fa91", "1faa8", "1fab5", "1fab6", "23f0", "23f1-fe0f", "23f8-fe0f", "23f9-fe0f", "2600-fe0f", "2601-fe0f", "2693", "26a1", "26aa", "26ab", "26bd", "26c4", "26f1-fe0f", "26f2", "26f5", "26fa", "2702-fe0f", "2708-fe0f", "270b", "270f-fe0f", "2728", "2744-fe0f", "2764-fe0f", "2b1c", "2b50"]);
+
 /* ============================================================
    Isla Melodía — contenido educativo
    Niveles: 1 = 3.º de Primaria · 2 = 3.º-5.º · 3 = 5.º-6.º
@@ -1312,6 +1322,41 @@ function blankSetup(pid) {
 const setupBirth = () => (SETUP.y && SETUP.m && SETUP.d ? `${SETUP.y}-${String(SETUP.m).padStart(2, '0')}-${String(SETUP.d).padStart(2, '0')}` : null);
 
 /* ============================================================
+   Ilustraciones 3D (Fluent Emoji de Microsoft, licencia MIT)
+   Cambia cada emoji de la pantalla por su ilustración. Si una imagen
+   no carga, vuelve a mostrarse el emoji normal.
+   ============================================================ */
+const FE_SKIP = new Set(['◀', '▶', '⏸', '⏹', '↔', '▲', '▼', '⤒', '©', '®', '™', '↩']);
+const EMOJI_RE = /(?:\p{Extended_Pictographic}|[\u{1F1E6}-\u{1F1FF}])(?:\uFE0F|\u200D\p{Extended_Pictographic}\uFE0F?|[\u{1F3FB}-\u{1F3FF}])*/gu;
+function feName(e) {
+  if (typeof FE_FILES === 'undefined' || FE_SKIP.has(e.replace(/\uFE0F/g, ''))) return null;
+  const cp = [...e].map(c => c.codePointAt(0).toString(16));
+  const code = cp.join('-'), bare = cp.filter(c => c !== 'fe0f').join('-');
+  return [code, bare, bare + '-fe0f'].find(c => FE_FILES.has(c)) || null;
+}
+const feSrc = e => { const n = feName(e); return n ? `fe/${n}.webp` : null; };
+function fluentize(root) {
+  if (!root || typeof FE_FILES === 'undefined') return;
+  const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, {
+    acceptNode: n => (/^(SCRIPT|STYLE|TEXTAREA|OPTION|SELECT|INPUT)$/.test(n.parentNode.nodeName) || !/[\u2190-\u2BFF\uD83C-\uDBFF]/.test(n.nodeValue)) ? NodeFilter.FILTER_REJECT : NodeFilter.FILTER_ACCEPT,
+  });
+  const nodes = []; while (walker.nextNode()) nodes.push(walker.currentNode);
+  for (const n of nodes) {
+    const t = n.nodeValue; let last = 0, frag = null;
+    t.replace(EMOJI_RE, (m, off) => {
+      const src = feSrc(m); if (!src) return m;
+      frag ||= document.createDocumentFragment();
+      if (off > last) frag.appendChild(document.createTextNode(t.slice(last, off)));
+      const img = document.createElement('img');
+      img.className = 'fe'; img.src = src; img.alt = m; img.draggable = false; img.decoding = 'async';
+      frag.appendChild(img); last = off + m.length; return m;
+    });
+    if (frag) { if (last < t.length) frag.appendChild(document.createTextNode(t.slice(last))); n.parentNode.replaceChild(frag, n); }
+  }
+}
+document.addEventListener('error', e => { const t = e.target; if (t && t.classList && t.classList.contains('fe')) t.replaceWith(document.createTextNode(t.alt)); }, true);
+
+/* ============================================================
    Efectos: confeti y vibración
    ============================================================ */
 let FX = null;
@@ -2074,6 +2119,7 @@ function vParent() {
       <textarea id="restore-box" rows="3" placeholder="Pega aquí la copia de seguridad"></textarea>
       <button class="btn small" data-a="restore">Restaurar</button>
     </section>
+    <p class="fine center credits">Ilustraciones 3D: Fluent Emoji © Microsoft Corporation, licencia MIT.</p>
   </main>`;
 }
 
@@ -2096,6 +2142,7 @@ function render() {
     default: h = vProfiles();
   }
   app.innerHTML = h;
+  fluentize(app);
   app.dataset.view = V.name;
   if (V.fresh) { V.fresh = false; app.classList.remove('view-in'); void app.offsetWidth; app.classList.add('view-in'); }
   if (V.name === 'run' && RUN.phase === 'play') runCanvasInit();
@@ -2108,7 +2155,7 @@ function render() {
 let toastT = null;
 function toast(msg) {
   const t = document.getElementById('toast'); if (!t) return;
-  t.textContent = msg; t.classList.add('show');
+  t.textContent = msg; fluentize(t); t.classList.add('show');
   clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('show'), 2600);
 }
 
@@ -2424,6 +2471,7 @@ function runStart(challenge) {
     coins: 0, correct: 0, combo: 0, bestCombo: 0, score: 0, gateIdx: 0, excl: new Set(),
     fb: null, paused: false, parts: [], deco: [], decoNext: 0, banner: null, raf: 0, last: 0, earned: 0,
   };
+  [p.avatar, '🎵', '🪨', '🪵', '🏁', '🌴', '🌺', '🐚', '🦀', '☀️', '🌙', '☁️', '❄️', ...seasonNow().deco, ...Object.values(p.look || {}).map(id => WEAR[id] && WEAR[id].e)].filter(Boolean).forEach(feImg);
   for (let d = 0; d < ZVIS; d += 14) RUN.deco.push({ d, side: Math.random() < 0.5 ? -1 : 1, e: pick(['🌴', '🌴', '🌺', '🌴', '🪨']) });
   go('run');
 }
@@ -2556,6 +2604,17 @@ function confettiAt(x, y, n) {
   for (let i = 0; i < n; i++) RUN.parts.push({ x, y, vx: (Math.random() - 0.5) * 520, vy: -260 - Math.random() * 380, life: 0.9 + Math.random() * 0.5, c: pick(cols), s: 4 + Math.random() * 4 });
 }
 
+/* ---------- Ilustraciones para el lienzo ---------- */
+const FE_IMG = new Map();
+function feImg(e) {
+  if (!FE_IMG.has(e)) {
+    const src = feSrc(e); if (!src) { FE_IMG.set(e, null); return null; }
+    const im = new Image(); im.decoding = 'async'; im.src = src; im.onerror = () => FE_IMG.set(e, null); FE_IMG.set(e, im);
+  }
+  const im = FE_IMG.get(e);
+  return im && im.complete && im.naturalWidth ? im : null;
+}
+
 /* ---------- Dibujo en perspectiva ---------- */
 function runDraw() {
   const r = RUN, v = r.view, ctx = v.ctx, W = v.W, H = v.H, p = P();
@@ -2629,6 +2688,8 @@ function runDraw() {
 
   function emoji(e, x, y, s, base) {
     if (s < 3) return;
+    const img = feImg(e);
+    if (img) { const w = s * 1.12; ctx.globalAlpha = 1; ctx.drawImage(img, x - w / 2, base ? y - w : y - w / 2, w, w); return; }
     ctx.font = `${Math.round(s)}px "Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif`;
     ctx.textAlign = 'center'; ctx.textBaseline = base ? 'bottom' : 'middle';
     ctx.fillStyle = '#000'; ctx.globalAlpha = 1;
@@ -2646,6 +2707,7 @@ function runDraw() {
       const emo = g.q.emojiOpts;
       const fs = Math.max(7, (emo ? 0.42 : 0.15) * laneW * s);
       ctx.font = `800 ${Math.round(fs)}px Nunito, system-ui, sans-serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      if (emo && feImg(opt)) { const sz = Math.min(w * 0.7, h * 0.8); ctx.drawImage(feImg(opt), x - sz / 2, y - post - h / 2 - sz / 2, sz, sz); continue; }
       const lines = wrapText(String(opt), w * 0.88, 3);
       lines.forEach((ln, k) => ctx.fillText(ln, x, y - post - h / 2 + (k - (lines.length - 1) / 2) * fs * 1.08));
     }
@@ -2688,13 +2750,13 @@ function runHud() {
   const r = RUN, g = r.track.gates[r.gateIdx];
   document.getElementById('run-dots').innerHTML = r.track.gates.map((x, i) => `<i class="${i < r.gateIdx ? 'done' : i === r.gateIdx ? 'now' : ''}"></i>`).join('');
   if (r.paused) { el.innerHTML = `<div class="rb-pause"><b>Pausa</b><button class="btn primary" data-a="runResume">Seguir corriendo</button><button class="btn ghost" data-a="runQuit">Salir</button></div>`; el.hidden = false; return; }
-  if (r.fb) { el.innerHTML = `<div class="rb-fb ${r.fb.ok ? 'ok' : 'ko'}">${esc(r.fb.text)}</div>`; el.hidden = false; return; }
+  if (r.fb) { el.innerHTML = `<div class="rb-fb ${r.fb.ok ? 'ok' : 'ko'}">${esc(r.fb.text)}</div>`; fluentize(el); el.hidden = false; return; }
   if (g && g.q) {
     const q = g.q, subj = SUBJECTS[q.s];
     el.innerHTML = `<div class="rb-q"><span class="chip">${subj.icon} ${subj.name}</span><button class="icon-btn small" data-a="runSpeak" aria-label="Escuchar">🔊</button>
       ${q.big ? `<div class="rb-big">${esc(q.big)}</div>` : ''}<p lang="${q.lang}">${fmtQ(q.q)}</p>
       <div class="rb-opts ${q.emojiOpts ? 'emo' : ''}">${q.opts.map((o, i) => `<span style="--lc:var(${LANE_VARS[i]})" aria-label="Carril ${LANE_NAMES[i]}">${esc(o)}</span>`).join('')}</div></div>`;
-    el.hidden = false; return;
+    fluentize(el); el.hidden = false; return;
   }
   el.hidden = true; el.innerHTML = '';
 }
