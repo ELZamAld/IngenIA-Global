@@ -1,23 +1,5 @@
 # Sitio de Netlify para Ingenia Kit.
-# En Netlify: "Base directory" = ingenia-kit  (este archivo se lee desde ahí).
+# Conectado a Git: "Base directory" = ingenia-kit. Los encabezados están en web/_headers.
 [build]
   publish = "web"
   command = ""
-
-[[headers]]
-  for = "/*"
-  [headers.values]
-    Permissions-Policy = "camera=(self), microphone=(self), geolocation=(self), accelerometer=(self), gyroscope=(self), magnetometer=(self), ambient-light-sensor=(self), screen-wake-lock=(self)"
-    X-Content-Type-Options = "nosniff"
-    Referrer-Policy = "strict-origin-when-cross-origin"
-
-[[headers]]
-  for = "/sw.js"
-  [headers.values]
-    Cache-Control = "no-cache"
-
-[[headers]]
-  for = "/descargas/*"
-  [headers.values]
-    Content-Type = "application/vnd.android.package-archive"
-    Content-Disposition = "attachment"
