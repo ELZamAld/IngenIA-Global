@@ -683,3 +683,64 @@ const RANKS = [
   { at: 35, n: 'Gran detective', move: 'giro', mn: 'Giro' },
   { at: 50, n: 'Leyenda del Baile', move: 'estrella', mn: 'Estrella' },
 ];
+
+/* ============================================================
+   TEMPORADAS: un evento por mes, que vuelve cada año.
+   Lo que se consigue se queda para siempre (sin presión).
+   [mes] = { n, e, who, color, fx, deco, story, cases[5], shop[[id,slot,e,n,p]], gift[id,slot,e,n] }
+   ============================================================ */
+const SEASONS = [
+  { n: 'Invierno mágico', e: '❄️', who: '🐧', color: '#5AA9E6', fx: 'snow', deco: ['⛄', '❄️', '🌲'],
+    story: 'Ha nevado en la isla y el pingüino Pipo no encuentra su bufanda musical.',
+    cases: ['La bufanda perdida', 'Huellas en la nieve', 'El iglú cerrado', 'El lago congelado', 'La gran guerra de bolas'],
+    shop: [['s1-copo', 'face', '❄️', 'Copo de nieve', 14], ['s1-muneco', 'hand', '⛄', 'Muñeco de nieve', 16]], gift: ['s1-aura', 'aura', 'hielo', 'Aura de hielo'] },
+  { n: 'Carnaval', e: '🎭', who: '🦜', color: '#E0457F', fx: 'confetti', deco: ['🎭', '🎉', '🪅'],
+    story: '¡Es Carnaval! Alguien ha escondido los disfraces del desfile del loro Coco.',
+    cases: ['Los disfraces escondidos', 'La máscara misteriosa', 'El desfile sin música', 'La carroza atascada', '¡Gran baile de disfraces!'],
+    shop: [['s2-mascara', 'face', '🎭', 'Máscara', 14], ['s2-pinata', 'hand', '🪅', 'Piñata', 16]], gift: ['s2-aura', 'aura', 'carnaval', 'Aura de carnaval'] },
+  { n: 'Primavera', e: '🌷', who: '🐝', color: '#E86FA8', fx: 'petals', deco: ['🌷', '🌸', '🌼'],
+    story: 'Las flores no se abren porque las abejas han perdido su canción.',
+    cases: ['Las flores dormidas', 'La colmena silenciosa', 'El jardín secreto', 'La cometa enredada', 'El despertar de las flores'],
+    shop: [['s3-margarita', 'head', '🌼', 'Margarita', 12], ['s3-cometa', 'hand', '🪁', 'Cometa', 16]], gift: ['s3-aura', 'aura', 'petalos', 'Aura de pétalos'] },
+  { n: 'Mes de los libros', e: '📚', who: '🦉', color: '#B5651D', fx: null, deco: ['📚', '📖', '✏️'],
+    story: 'El 23 de abril es el Día del Libro, pero las páginas del gran cuento se han mezclado.',
+    cases: ['Las páginas mezcladas', 'El cuento sin final', 'La biblioteca a oscuras', 'El dragón de papel', 'El último capítulo'],
+    shop: [['s4-libro', 'hand', '📕', 'Libro mágico', 12], ['s4-pluma2', 'hand', '🖋️', 'Pluma estilográfica', 14]], gift: ['s4-pluma', 'head', '🪶', 'Pluma de escritor'] },
+  { n: 'Fiesta de las flores', e: '💐', who: '🦋', color: '#D9468F', fx: 'petals', deco: ['💐', '🌺', '🦋'],
+    story: 'Las mariposas preparan un ramo gigante para la fiesta, pero falta la flor más rara.',
+    cases: ['La flor más rara', 'El ramo deshecho', 'Mariposas confundidas', 'El huerto escondido', 'La gran fiesta de mayo'],
+    shop: [['s5-ramo', 'hand', '💐', 'Ramo de flores', 12], ['s5-hibisco', 'head', '🌺', 'Flor tropical', 10]], gift: ['s5-aura', 'aura', 'flores', 'Aura de flores'] },
+  { n: 'Llega el verano', e: '🍉', who: '🐢', color: '#F28C28', fx: null, deco: ['🍉', '🏖️', '⛱️'],
+    story: 'La tortuga Tula organiza la fiesta de San Juan, pero el fuego de la hoguera no se enciende.',
+    cases: ['La sombrilla voladora', 'La sandía misteriosa', 'La hoguera de San Juan', 'El helado derretido', 'La noche más corta'],
+    shop: [['s6-helado', 'hand', '🍦', 'Helado', 10], ['s6-sandia', 'hand', '🍉', 'Sandía', 12]], gift: ['s6-sol', 'head', '🌞', 'Sol sonriente'] },
+  { n: 'Aventura en la playa', e: '🐚', who: '🐬', color: '#13A0AF', fx: 'bubbles', deco: ['🐚', '🦀', '⛵'],
+    story: 'El delfín Nilo ha encontrado un mapa del tesoro dentro de una botella.',
+    cases: ['El mensaje en la botella', 'La cueva de las conchas', 'El cangrejo guardián', 'El barco hundido', 'El tesoro del arrecife'],
+    shop: [['s7-buceo', 'face', '🤿', 'Gafas de buceo', 14], ['s7-concha', 'hand', '🐚', 'Concha', 10]], gift: ['s7-aura', 'aura', 'oceano', 'Aura del océano'] },
+  { n: 'Festival de música', e: '🎶', who: '🐒', color: '#7B5CD6', fx: 'notes', deco: ['🎶', '🎸', '🥁'],
+    story: 'El mono Bongo da el gran concierto del verano, pero los instrumentos han desaparecido.',
+    cases: ['El escenario vacío', 'La guitarra sin cuerdas', 'El tambor escondido', 'Los cascos perdidos', '¡El gran concierto!'],
+    shop: [['s8-cascos', 'head', '🎧', 'Cascos', 14], ['s8-trompeta', 'hand', '🎺', 'Trompeta', 16]], gift: ['s8-aura', 'aura', 'escenario', 'Aura de escenario'] },
+  { n: 'Vuelta al cole', e: '🎒', who: '🦊', color: '#2E9E5E', fx: null, deco: ['🎒', '✏️', '📐'],
+    story: 'El zorro Rufo empieza el curso, pero su mochila se ha quedado vacía.',
+    cases: ['La mochila vacía', 'El estuche perdido', 'La pizarra borrada', 'El recreo misterioso', 'El primer día'],
+    shop: [['s9-mochila', 'hand', '🎒', 'Mochila', 12], ['s9-lapiz', 'hand', '✏️', 'Lápiz gigante', 10]], gift: ['s9-regla', 'hand', '📐', 'Escuadra de oro'] },
+  { n: 'Halloween', e: '🎃', who: '🦇', color: '#F07C1E', fx: 'bats', deco: ['🎃', '👻', '🕸️'],
+    story: 'En la noche de Halloween, un fantasma travieso se ha llevado todos los caramelos.',
+    cases: ['El fantasma travieso', 'La calabaza parlante', 'La casa de las telarañas', 'Los caramelos perdidos', 'La noche de las calabazas'],
+    shop: [['s10-calabaza', 'head', '🎃', 'Calabaza', 14], ['s10-piruleta', 'hand', '🍭', 'Piruleta', 10]], gift: ['s10-aura', 'aura', 'noche', 'Aura de la noche'] },
+  { n: 'Otoño y castañas', e: '🍂', who: '🐿️', color: '#C0622B', fx: 'leaves', deco: ['🍂', '🍁', '🌰'],
+    story: 'Es la castañada y la ardilla Nuri no recuerda dónde enterró sus castañas.',
+    cases: ['Las castañas enterradas', 'El bosque de hojas', 'La seta gigante', 'El viento del norte', 'La gran castañada'],
+    shop: [['s11-hoja', 'head', '🍁', 'Hoja de arce', 10], ['s11-castana', 'hand', '🌰', 'Castaña', 10]], gift: ['s11-aura', 'aura', 'otono', 'Aura de otoño'] },
+  { n: 'Navidad en la isla', e: '🎄', who: '🦌', color: '#C8323C', fx: 'snow', deco: ['🎄', '🎁', '⛄'],
+    story: 'El reno Brillo ha perdido los regalos por la isla y la Navidad está en peligro.',
+    cases: ['Los regalos perdidos', 'El árbol sin luces', 'La carta misteriosa', 'El trineo averiado', 'La noche mágica'],
+    shop: [['s12-regalo', 'hand', '🎁', 'Regalo', 12], ['s12-estrella', 'head', '⭐', 'Estrella', 16]], gift: ['s12-aura', 'aura', 'nieve', 'Aura de nieve'] },
+];
+SEASONS.forEach((s, m) => {
+  s.shop.forEach(([id, slot, e, n, p]) => WARDROBE.push({ id, slot, e, n, p, r: 99, season: m }));
+  const [id, slot, e, n] = s.gift; WARDROBE.push({ id, slot, e, n, p: 0, r: 99, season: m, seasonGift: true });
+});
+WARDROBE.forEach(w => { WEAR[w.id] = w; });

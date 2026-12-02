@@ -255,7 +255,7 @@ function bankPick(s, p, lv, excl) {
   return { ...pick(pool.filter(q => (p.seen[q.id] || 0) === min)) };
 }
 function makeQ(zone, p, idx, excl) {
-  const s = zone === 'stage' ? pick(ZONES) : zone;
+  const s = zone === 'stage' || zone === 'season' ? pick(ZONES) : zone;
   const lv = levelsFor(p, idx), hard = idx >= 5;
   let q;
   for (let tries = 0; tries < 8; tries++) {
@@ -294,23 +294,35 @@ function reviewOk(p, q) {
 /* ============================================================
    Casos (misterios)
    ============================================================ */
-const solvedIn = (p, z) => CASES[z].reduce((n, _, i) => n + (p.cases[z + ':' + i] ? 1 : 0), 0);
+/* ---------- Temporada del mes ---------- */
+const monthKey = (d = new Date()) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`;
+const seasonNow = () => SEASONS[new Date().getMonth()];
+function seasonDaysLeft() { const d = new Date(); return new Date(d.getFullYear(), d.getMonth() + 1, 0).getDate() - d.getDate() + 1; }
+function syncSeason() {
+  const se = seasonNow();
+  SUBJECTS.season = { name: 'Evento del mes', zone: se.n, icon: se.e, lang: 'es', color: se.color };
+  CASES.season = se.cases.map(t => [t, se.who]);
+  GIFTS.season = {};
+}
+const caseKey = (z, i) => (z === 'season' ? `season:${monthKey()}:${i}` : z + ':' + i);
+syncSeason();
+const solvedIn = (p, z) => CASES[z].reduce((n, _, i) => n + (p.cases[caseKey(z, i)] ? 1 : 0), 0);
 const totalSolved = p => ZONES.reduce((n, z) => n + solvedIn(p, z), 0);
-const starsIn = (p, z) => CASES[z].reduce((n, _, i) => n + (p.cases[z + ':' + i] || 0), 0);
+const starsIn = (p, z) => CASES[z].reduce((n, _, i) => n + (p.cases[caseKey(z, i)] || 0), 0);
 function unlocked(p, z, i) {
-  if (i > 0 && !p.cases[z + ':' + (i - 1)]) return false;
+  if (i > 0 && !p.cases[caseKey(z, i - 1)]) return false;
   if (z === 'stage') return totalSolved(p) >= (i + 1) * 3;
   return true;
 }
 function startCase(zone, idx) {
   const p = P(), excl = new Set(), queue = [];
-  let need = zone === 'stage' ? 6 : 4;
+  let need = zone === 'stage' ? 6 : zone === 'season' ? 5 : 4;
   if (zone === 'review') {
     const due = dueReviews(p).slice(0, 5);
     due.forEach(r => queue.push({ ...r.q, review: true }));
     need = queue.length;
   } else {
-    dueReviews(p).filter(r => zone === 'stage' || r.q.s === zone).slice(0, zone === 'stage' ? 2 : 1)
+    dueReviews(p).filter(r => zone === 'stage' || zone === 'season' || r.q.s === zone).slice(0, zone === 'stage' ? 2 : 1)
       .forEach(r => { queue.push({ ...r.q, review: true }); excl.add(r.q.id); });
     while (queue.length < need) queue.push(makeQ(zone, p, idx, excl));
   }
@@ -354,16 +366,17 @@ function finishCase() {
   let gain, gift = null, first = false;
   if (z === 'review') gain = 3 + C.opened;
   else {
-    const key = z + ':' + i, prev = p.cases[key] || 0;
+    const key = caseKey(z, i), prev = p.cases[key] || 0;
     first = !prev; p.cases[key] = Math.max(prev, stars);
     gain = first ? 6 + stars * 2 : 2 + stars;
     if (z === 'stage') gain = Math.round(gain * 1.5);
     if (first && GIFTS[z][i]) { gift = GIFTS[z][i]; p.inv[gift] = (p.inv[gift] || 0) + 1; }
+    if (z === 'season' && i === 4 && !p.ward[seasonNow().gift[0]]) { const gid = seasonNow().gift[0]; p.ward[gid] = true; C.wearGift = gid; }
   }
   p.notes += gain;
   const d = dayStr();
   if (p.streak.last !== d) { p.streak.n = p.streak.last === yesterday() ? p.streak.n + 1 : 1; p.streak.last = d; }
-  C.result = { stars, gain, gift, first };
+  C.result = { stars, gain, gift, first, wearGift: C.wearGift || null };
   C.rankUp = checkRank(p);
   C.phase = 'done';
   save(); sfx.fanfare();
@@ -474,6 +487,8 @@ function vMap(p) {
   return `<main class="screen">
     <div class="hello-row">${charHTML(p, 'm', { dance: true })}<div><h2 class="hello">¡Hola, ${esc(p.name)}!</h2><span class="rank-chip">${RANKS[rankOf(p)].n}</span></div></div>
     <button class="run-hero" data-a="go" data-v="run"><span class="rh-emoji" aria-hidden="true">🏃</span><span class="zt"><b>Carrera de las Respuestas</b><span>Corre, esquiva y cruza la puerta correcta${p.runBest ? ` · récord ${p.runBest}` : ''}</span></span><span class="go-arrow" aria-hidden="true">›</span></button>
+    ${(() => { const se = seasonNow(), n = solvedIn(p, 'season'); return `<button class="season-card" data-a="zone" data-v="season" style="--zc:${se.color}">
+      <span class="se-emoji" aria-hidden="true">${se.e}</span><span class="zt"><b>Evento: ${esc(se.n)}</b><span>${n}/5 misterios · ${seasonDaysLeft() === 1 ? 'último día' : `quedan ${seasonDaysLeft()} días`}${n >= 5 ? ' · ¡completado!' : ''}</span></span><span class="go-arrow" aria-hidden="true">›</span></button>`; })()}
     ${story}
     ${due ? `<button class="review card" data-a="review"><span class="zi" aria-hidden="true">🦉</span><span class="zt"><b>Repaso del búho</b><span>${due} ${due === 1 ? 'pregunta te espera' : 'preguntas te esperan'} para que no se te olviden · ♪ extra</span></span><span class="go-arrow" aria-hidden="true">›</span></button>` : ''}
     <div class="zones">${ZONES.map(zoneCard).join('')}</div>
@@ -488,9 +503,10 @@ function vZone(p) {
   const z = V.zone;
   return `<main class="screen">
     <div class="zhead" style="--zc:${SUBJECTS[z].color}"><button class="back" data-a="go" data-v="map" aria-label="Volver al mapa">‹</button>
-    <span class="zi" aria-hidden="true">${SUBJECTS[z].icon}</span><div><h2>${SUBJECTS[z].zone}</h2><p>${SUBJECTS[z].name}${z === 'english' || z === 'science' ? ' · in English' : ''}</p></div></div>
+    <span class="zi" aria-hidden="true">${SUBJECTS[z].icon}</span><div><h2>${SUBJECTS[z].zone}</h2><p>${SUBJECTS[z].name}${z === 'english' || z === 'science' ? ' · in English' : ''}${z === 'season' ? ` · ${seasonDaysLeft() === 1 ? 'último día' : `quedan ${seasonDaysLeft()} días`} · vuelve cada año` : ''}</p></div></div>
+    ${z === 'season' ? `<p class="season-story card" style="--zc:${SUBJECTS.season.color}">${esc(seasonNow().story)} Resuelve los 5 misterios para ganar <b>${esc(seasonNow().gift[3])}</b>, un regalo exclusivo de este evento.</p>` : ''}
     <ol class="cases">${CASES[z].map(([title, who], i) => {
-      const st = p.cases[z + ':' + i] || 0, open = unlocked(p, z, i), gift = GIFTS[z][i];
+      const st = p.cases[caseKey(z, i)] || 0, open = unlocked(p, z, i), gift = GIFTS[z][i] || (z === 'season' && i === 4 ? (WEAR[seasonNow().gift[0]].slot === 'aura' ? '✨' : WEAR[seasonNow().gift[0]].e) : null);
       return `<li><button class="case ${open ? '' : 'locked'} ${st ? 'done' : ''}" data-a="${open ? 'case' : 'lockedCase'}" data-v="${i}" style="--zc:${SUBJECTS[z].color}">
         <span class="cn">Caso ${i + 1}</span><span class="cw" aria-hidden="true">${open ? who : '🔒'}</span>
         <span class="ct">${esc(title)}</span>
@@ -520,6 +536,7 @@ function storyText() {
     science: 'En Selva Science los candados se abren con el poder de la ciencia (¡en inglés!).',
     stage: 'En el Gran Escenario hay candados de todas las materias.',
   };
+  if (z === 'season') return `${seasonNow().story} Abre los ${C.need} candados para ayudar.`;
   return `¡Necesito tu ayuda! Junto al cofre hay huellas de gato 🐾. ${lines[z]} Abre los ${C.need} candados para recuperar la canción.`;
 }
 
@@ -542,6 +559,7 @@ function vCase(p) {
       ${last ? '<p>El Gato Silencio ya sabe bailar y ahora toca el tambor con todos. ¡Gracias por salvar Isla Melodía!</p>' : ''}
       <div class="stars" aria-label="${r.stars} estrellas">${'★'.repeat(r.stars)}<span>${'☆'.repeat(3 - r.stars)}</span></div>
       <p class="gain">+${r.gain} notas ♪</p>
+      ${r.wearGift ? `<div class="gift"><span aria-hidden="true">${WEAR[r.wearGift].slot === 'aura' ? `<span class="aura-dot aura-${WEAR[r.wearGift].e}"></span>` : WEAR[r.wearGift].e}</span><div><b>¡Regalo del evento: ${esc(WEAR[r.wearGift].n)}!</b><br>Es tuyo para siempre. Póntelo en «Yo».</div></div>` : ''}
       ${r.gift ? `<div class="gift"><span aria-hidden="true">${r.gift}</span><div><b>¡Has rescatado a un nuevo amigo: ${ITEM[r.gift].n}!</b><br>Está en tu mochila. Colócalo en tu isla.</div></div>` : ''}
       ${C.mistakes ? `<p class="fine">Las preguntas que fallaste volverán en el Repaso del búho.</p>` : '<p class="fine">¡Sin ningún fallo! Detective de primera.</p>'}
       <div class="row">${nextOpen ? `<button class="btn big primary" data-a="case" data-v="${C.idx + 1}" data-z="${C.zone}">Siguiente caso</button>` : ''}
@@ -591,6 +609,13 @@ function qHTML(p) {
   return h + '</section>';
 }
 
+function seasonFxHTML() {
+  const se = seasonNow(), fx = { snow: '❄️', confetti: '🎉', petals: '🌸', leaves: '🍂', bats: '🦇', bubbles: '💧', notes: '🎵' }[se.fx];
+  if (!fx) return '';
+  let h = '';
+  for (let i = 0; i < 10; i++) h += `<span style="left:${(i * 37) % 100}%;animation-delay:${-(i * 1.3) % 8}s;animation-duration:${7 + (i % 4)}s;font-size:${0.9 + (i % 3) * 0.35}rem">${fx}</span>`;
+  return `<div class="sfx" aria-hidden="true">${h}</div>`;
+}
 function vIsland(p) {
   const sel = V.sel, party = MUS.on;
   const lights = party && p.grid.includes('✨');
@@ -605,7 +630,7 @@ function vIsland(p) {
   const shop = ITEMS.filter(i => i.k === tab && !i.gift);
   const instCount = p.grid.filter(e => e && ITEM[e] && ITEM[e].k === 'music').length;
   return `<main class="screen">
-    <div class="island-wrap ${party ? 'party' : ''} ${lights ? 'lights' : ''}">
+    <div class="island-wrap ${party ? 'party' : ''} ${lights ? 'lights' : ''}">${seasonFxHTML()}
       <div class="island" role="group" aria-label="Tu isla">${tiles}</div>
       <div class="island-me">${charHTML(p, 'm', { dance: party })}</div>
     </div>
@@ -684,9 +709,9 @@ function vMe(p) {
       <span class="we">${i > r ? '🔒' : '💃'}</span><span class="wn">${x.mn}</span><span class="wp">${i > r ? `${x.at} casos` : (p.look.move === x.move ? 'Puesto' : 'Usar')}</span></button>`).join('');
   } else {
     items = `<button class="witem ${!p.look[slot] ? 'on' : ''}" data-a="wear" data-v="${slot}|"><span class="we">🚫</span><span class="wn">Nada</span></button>` +
-      WARDROBE.filter(x => x.slot === slot).map(x => {
+      WARDROBE.filter(x => x.slot === slot && (x.season == null || p.ward[x.id] || x.season === new Date().getMonth())).map(x => {
         const own = p.ward[x.id], on = p.look[slot] === x.id, prize = x.p === 0;
-        const label = own ? (on ? 'Puesto' : 'Ponerse') : prize ? `Rango: ${RANKS[x.r].n}` : `♪ ${x.p}`;
+        const label = own ? (on ? 'Puesto' : 'Ponerse') : x.seasonGift ? 'Premio del evento' : prize ? `Rango: ${RANKS[x.r].n}` : `${x.season != null ? `${SEASONS[x.season].e} ` : ''}♪ ${x.p}`;
         const em = slot === 'aura' ? `<span class="aura-dot aura-${x.e}"></span>` : x.e;
         return `<button class="witem ${on ? 'on' : ''} ${!own && (prize || p.notes < x.p) ? 'locked' : ''}" data-a="${own ? 'wear' : 'buyWear'}" data-v="${own ? slot + '|' + x.id : x.id}">
           <span class="we">${em}</span><span class="wn">${x.n}</span><span class="wp">${label}</span></button>`;
@@ -869,6 +894,8 @@ const ACT = {
   wear(v) { const p = P(), [slot, id] = v.split('|'); p.look[slot] = id || null; save(); sfx.tap(); render(); },
   buyWear(v) {
     const p = P(), x = WEAR[v]; if (!x) return;
+    if (x.seasonGift) { toast('Se gana resolviendo los 5 misterios del evento del mes.'); return; }
+    if (x.season != null && x.season !== new Date().getMonth()) { toast('Esta pieza vuelve el año que viene en su evento.'); return; }
     if (x.p === 0) { toast(`Se gana al llegar al rango «${RANKS[x.r].n}».`); return; }
     if (p.notes < x.p) { toast(`Te faltan ${x.p - p.notes} notas. ¡Resuelve más casos!`); return; }
     p.notes -= x.p; p.ward[x.id] = true; p.look[x.slot] = x.id; save(); sfx.coin(); toast(`¡${x.n}! Ya lo llevas puesto.`); render(); burst(innerWidth / 2, innerHeight * 0.25, 40);
@@ -1038,6 +1065,7 @@ document.addEventListener('visibilitychange', () => { if (document.hidden) { sto
 
 /* Entrar al juego con el perfil activo: datos que falten, celebraciones y mapa */
 function enter() {
+  syncSeason();
   const p = P();
   if (!p) { go(S.profiles.length ? 'profiles' : 'setup'); return; }
   if (!p.birth) { SETUP = blankSetup(p.id); go('setup'); return; }

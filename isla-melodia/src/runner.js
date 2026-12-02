@@ -202,7 +202,7 @@ function runTick(dt) {
   }
   if (r.fb && r.t > r.fb.until) { r.fb = null; runHud(); }
   // decorado
-  while (r.decoNext < r.z + ZVIS) { r.deco.push({ d: r.decoNext + ZVIS, side: Math.random() < 0.5 ? -1 : 1, e: pick(['🌴', '🌴', '🌺', '🌴', '🐚', '🦀']) }); r.decoNext += 9 + Math.random() * 10; }
+  while (r.decoNext < r.z + ZVIS) { r.deco.push({ d: r.decoNext + ZVIS, side: Math.random() < 0.5 ? -1 : 1, e: Math.random() < 0.35 ? pick(seasonNow().deco) : pick(['🌴', '🌴', '🌺', '🌴', '🐚', '🦀']) }); r.decoNext += 9 + Math.random() * 10; }
   r.deco = r.deco.filter(o => o.d - r.z > -5);
   // partículas
   r.parts = r.parts.filter(q => (q.life -= dt) > 0);
@@ -242,6 +242,7 @@ function runDraw() {
   ctx.font = `${Math.round(W * 0.09)}px serif`;
   ctx.fillText('☁️', ((W * 0.2 - r.t * 8) % (W + 80) + W + 80) % (W + 80) - 40, hy * 0.3);
   ctx.fillText('☁️', ((W * 0.62 - r.t * 5) % (W + 80) + W + 80) % (W + 80) - 40, hy * 0.62);
+  if (seasonNow().fx === 'snow') { ctx.font = `${Math.round(W * 0.04)}px serif`; for (let i = 0; i < 14; i++) { const x = (i * 97 + Math.sin(r.t + i) * 20) % W, y = ((i * 53 + r.t * 40) % (H * 0.95)); ctx.fillStyle = '#000'; ctx.fillText('❄️', x, y); } }
   // mar
   ctx.fillStyle = v.c.sea; ctx.fillRect(0, hy, W, H - hy);
   ctx.strokeStyle = 'rgba(255,255,255,.25)'; ctx.lineWidth = 2;
