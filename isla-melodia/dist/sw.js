@@ -1,5 +1,5 @@
 /* Isla Melodía: funciona sin conexión una vez instalada. */
-const CACHE = 'isla-melodia-9a12a816';
+const CACHE = 'isla-melodia-10b285fc';
 const SHELL = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png'];
 
 self.addEventListener('install', e => {

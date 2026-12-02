@@ -6,9 +6,9 @@
 const KEY = 'islaMelodia.v1';
 const app = document.getElementById('app');
 const DAY = 864e5;
-const AVATARS = ['🦩', '🐬', '🦄', '🐼', '🦊', '🐱', '🐰', '🦜'];
+const AVATARS = BASES.map(b => b[0]);
 const ZONES = ['math', 'lengua', 'english', 'science'];
-const PLAY_VIEWS = ['map', 'zone', 'case', 'island', 'dance'];
+const PLAY_VIEWS = ['map', 'zone', 'case', 'island', 'dance', 'me'];
 
 let S = null;
 try { S = JSON.parse(localStorage.getItem(KEY)); } catch (e) { S = null; }
@@ -23,7 +23,7 @@ const yesterday = () => { const d = new Date(); d.setDate(d.getDate() - 1); retu
 
 function newProfile(name, birth, adj, avatar) {
   const p = fixProfile({ id: 'p' + Math.random().toString(36).slice(2, 9), name, birth, adj, avatar, notes: 15 });
-  syncGrade(p); p.lastCourse = p.course; p.bdayYear = isBirthday(p) ? new Date().getFullYear() : null;
+  syncGrade(p); p.lastCourse = p.course; p.bdayYear = isBirthday(p) ? new Date().getFullYear() : null; p.rankSeen = 0;
   return p;
 }
 
@@ -60,6 +60,10 @@ function fixProfile(p) {
   if (!Array.isArray(p.grid) || p.grid.length !== 30) p.grid = Array(30).fill(null);
   p.streak ||= { last: null, n: 0 }; p.time ||= { day: null, ms: 0 }; p.bonus ||= { day: null, n: 0 };
   p.best ||= 0; p.notes ??= 15;
+  p.ward ||= { lupa: true };
+  p.look ||= { head: null, face: null, hand: 'lupa', aura: null, move: 'balanceo' };
+  p.avatar ||= '🐱';
+  p.rankSeen ??= null;
   return p;
 }
 
@@ -69,9 +73,35 @@ let SETUP = blankSetup();
 function blankSetup(pid) {
   const p = pid && S.profiles.find(x => x.id === pid);
   const [y, m, d] = p && p.birth ? p.birth.split('-') : ['', '', ''];
-  return { pid: pid || null, name: p ? p.name : '', y, m: m ? String(+m) : '', d: d ? String(+d) : '', adj: p ? (p.adj || 0) : 0, adjOpen: !!(p && p.adj), avatar: p ? p.avatar : pick(AVATARS) };
+  return { pid: pid || null, name: p ? p.name : '', y, m: m ? String(+m) : '', d: d ? String(+d) : '', adj: p ? (p.adj || 0) : 0, adjOpen: !!(p && p.adj), avatar: p && AVATARS.includes(p.avatar) ? p.avatar : pick(AVATARS) };
 }
 const setupBirth = () => (SETUP.y && SETUP.m && SETUP.d ? `${SETUP.y}-${String(SETUP.m).padStart(2, '0')}-${String(SETUP.d).padStart(2, '0')}` : null);
+
+/* ============================================================
+   Personaje
+   ============================================================ */
+const solvedAll = p => ZONES.concat('stage').reduce((n, z) => n + CASES[z].reduce((k, _, i) => k + (p.cases[z + ':' + i] ? 1 : 0), 0), 0);
+function rankOf(p) { const s = solvedAll(p); let r = 0; RANKS.forEach((x, i) => { if (s >= x.at) r = i; }); return r; }
+function charHTML(p, size = 'm', opts = {}) {
+  const L = p.look || {}, w = id => (id && WEAR[id] ? WEAR[id].e : '');
+  const aura = L.aura && WEAR[L.aura] ? 'aura-' + WEAR[L.aura].e : '';
+  const move = opts.dance ? 'dance-' + (L.move || 'balanceo') : '';
+  return `<span class="char ch-${size} ${aura} ${move}" role="img" aria-label="${esc(p.name)}: ${esc((BASES.find(b => b[0] === p.avatar) || [, 'personaje'])[1])}">
+    <span class="ch-base">${p.avatar}</span>
+    ${L.head ? `<span class="ch-head">${w(L.head)}</span>` : ''}
+    ${L.face ? `<span class="ch-face">${w(L.face)}</span>` : ''}
+    ${L.hand ? `<span class="ch-hand">${w(L.hand)}</span>` : ''}
+  </span>`;
+}
+/* Premios al subir de rango: se entregan una sola vez */
+function checkRank(p) {
+  const r = rankOf(p);
+  if (p.rankSeen == null) p.rankSeen = 0;
+  if (r <= p.rankSeen) return null;
+  WARDROBE.filter(x => x.p === 0 && x.r > p.rankSeen && x.r <= r).forEach(x => { p.ward[x.id] = true; });
+  p.rankSeen = r; save();
+  return r;
+}
 
 /* ============================================================
    Sonido: efectos, voz y la música de la fiesta
@@ -304,6 +334,7 @@ function finishCase() {
   const d = dayStr();
   if (p.streak.last !== d) { p.streak.n = p.streak.last === yesterday() ? p.streak.n + 1 : 1; p.streak.last = d; }
   C.result = { stars, gain, gift, first };
+  C.rankUp = checkRank(p);
   C.phase = 'done';
   save(); sfx.fanfare();
 }
@@ -324,13 +355,13 @@ function overLimit() {
 
 function topbar(p) {
   return `<header class="top">
-    <button class="who" data-a="go" data-v="profiles" aria-label="Cambiar de perfil"><span class="av">${p.avatar}</span><span class="nm">${esc(p.name)}</span></button>
+    <button class="who" data-a="go" data-v="me" aria-label="Mi personaje">${charHTML(p, 's')}<span class="nm">${esc(p.name)}</span></button>
     <div class="pills">${p.streak.n > 1 && p.streak.last === dayStr() ? `<span class="pill" title="Días seguidos jugando">☀️ ${p.streak.n} días</span>` : ''}
     <span class="pill notes" title="Notas musicales para gastar en tu isla">♪ <b>${p.notes}</b></span></div>
   </header>`;
 }
 function nav(cur) {
-  const it = [['map', '🗺️', 'Misterios'], ['island', '🏝️', 'Mi isla'], ['dance', '💃', 'Baile']];
+  const it = [['map', '🗺️', 'Misterios'], ['island', '🏝️', 'Mi isla'], ['dance', '💃', 'Baile'], ['me', '⭐', 'Yo']];
   return `<nav class="nav" aria-label="Secciones">${it.map(([v, i, l]) => `<button data-a="go" data-v="${v}" class="${cur === v ? 'on' : ''}" ${cur === v ? 'aria-current="page"' : ''}><span class="ni">${i}</span>${l}</button>`).join('')}</nav>`;
 }
 
@@ -340,7 +371,7 @@ function vSetup() {
   const dim = st.y && st.m ? new Date(+st.y, +st.m, 0).getDate() : 31;
   const course = birth ? baseCourse(birth) + st.adj : null;
   return `<main class="screen setup">
-    ${others ? `<button class="back abs" data-a="go" data-v="profiles" aria-label="Volver">‹</button>` : ''}
+    ${editing ? `<button class="back abs" data-a="go" data-v="me" aria-label="Volver">‹</button>` : ''}
     <div class="logo"><div class="isle-mark" aria-hidden="true">🏝️</div><h1>Isla Melodía</h1>
     <p class="sub">${editing ? 'Completa tus datos para que el juego sepa tu curso.' : 'El Gato Silencio se ha llevado la música de la isla. ¿Nos ayudas a recuperarla?'}</p></div>
     <section class="card setup-card">
@@ -358,8 +389,9 @@ function vSetup() {
           <p class="fine">Cada septiembre el juego te subirá de curso automáticamente.</p>`
         : `<button class="link" data-a="setupAdjOpen">¿No es tu curso? Cámbialo aquí</button>`}
       </div>` : ''}
-      <span class="lbl">Elige tu animal</span>
-      <div class="avs">${AVATARS.map(a => `<button class="avb ${st.avatar === a ? 'on' : ''}" data-a="setupAv" data-v="${a}" aria-label="Elegir ${a}">${a}</button>`).join('')}</div>
+      <span class="lbl">Elige tu personaje</span>
+      <div class="setup-char">${charHTML({ name: st.name || 'Tu personaje', avatar: st.avatar, look: { hand: 'lupa' } }, 'l', { dance: true })}<p class="fine">Luego podrás vestirlo y enseñarle bailes nuevos.</p></div>
+      <div class="avs">${BASES.map(([a, n]) => `<button class="avb ${st.avatar === a ? 'on' : ''}" data-a="setupAv" data-v="${a}" aria-label="${n}">${a}</button>`).join('')}</div>
     </section>
     <button class="btn big primary" data-a="setupDone">${editing ? 'Guardar' : '¡A la isla! 🏝️'}</button>
     <p class="fine center">Todo se guarda solo en este móvil. No hace falta crear cuentas ni dar correos.</p>
@@ -408,7 +440,7 @@ function vMap(p) {
   };
   const stageOpen = unlocked(p, 'stage', 0);
   return `<main class="screen">
-    <h2 class="hello">¡Hola, ${esc(p.name)}! ${p.avatar}</h2>
+    <div class="hello-row">${charHTML(p, 'm', { dance: true })}<div><h2 class="hello">¡Hola, ${esc(p.name)}!</h2><span class="rank-chip">${RANKS[rankOf(p)].n}</span></div></div>
     ${story}
     ${due ? `<button class="review card" data-a="review"><span class="zi" aria-hidden="true">🦉</span><span class="zt"><b>Repaso del búho</b><span>${due} ${due === 1 ? 'pregunta te espera' : 'preguntas te esperan'} para que no se te olviden · ♪ extra</span></span><span class="go-arrow" aria-hidden="true">›</span></button>` : ''}
     <div class="zones">${ZONES.map(zoneCard).join('')}</div>
@@ -464,14 +496,15 @@ function vCase(p) {
   const head = `<div class="chead" style="--zc:${color}"><button class="back" data-a="exitCase" aria-label="Salir del caso">‹</button><div><span class="cn">${C.zone === 'review' ? 'Repaso' : 'Caso ' + (C.idx + 1)}</span><h2>${esc(title)}</h2></div></div>`;
   if (C.phase === 'intro') {
     return `<main class="screen case-screen" style="--zc:${color}">${head}
-      <div class="intro card"><div class="who-big" aria-hidden="true">${who}</div><p>${storyText()}</p>${locksHTML()}
+      <div class="intro card"><div class="duo"><div class="who-big" aria-hidden="true">${who}</div>${charHTML(p, 'l')}</div><p>${storyText()}</p>${locksHTML()}
       <button class="btn big primary" data-a="startQ">Abrir el cofre</button></div></main>`;
   }
   if (C.phase === 'done') {
     const r = C.result, last = C.zone === 'stage' && C.idx === 9;
     const nextOpen = C.zone !== 'review' && C.idx < 9 && unlocked(p, C.zone, C.idx + 1);
     return `<main class="screen case-screen" style="--zc:${color}">${head}
-      <div class="done card"><div class="burst" aria-hidden="true">🎁</div>
+      <div class="done card"><div class="duo">${charHTML(p, 'l', { dance: true })}<div class="burst" aria-hidden="true">🎁</div></div>
+      ${C.rankUp != null ? `<div class="gift rankup"><span aria-hidden="true">🏅</span><div><b>¡Nuevo rango: ${RANKS[C.rankUp].n}!</b><br>Has aprendido el paso «${RANKS[C.rankUp].mn}»${WARDROBE.some(x => x.p === 0 && x.r === C.rankUp) ? ` y ganas: ${WARDROBE.filter(x => x.p === 0 && x.r === C.rankUp).map(x => x.n).join(', ')}` : ''}. Pruébalo en «Yo».</div></div>` : ''}
       <h2>${last ? '¡La música ha vuelto a la isla!' : '¡Caso resuelto!'}</h2>
       ${last ? '<p>El Gato Silencio ya sabe bailar y ahora toca el tambor con todos. ¡Gracias por salvar Isla Melodía!</p>' : ''}
       <div class="stars" aria-label="${r.stars} estrellas">${'★'.repeat(r.stars)}<span>${'☆'.repeat(3 - r.stars)}</span></div>
@@ -541,6 +574,7 @@ function vIsland(p) {
   return `<main class="screen">
     <div class="island-wrap ${party ? 'party' : ''} ${lights ? 'lights' : ''}">
       <div class="island" role="group" aria-label="Tu isla">${tiles}</div>
+      <div class="island-me">${charHTML(p, 'm', { dance: party })}</div>
     </div>
     <div class="isl-bar">
       <button class="btn ${party ? '' : 'primary'}" data-a="fiesta">${party ? '⏹ Parar la fiesta' : '🎉 ¡Fiesta!'}</button>
@@ -567,7 +601,7 @@ function vDance(p) {
   const left = p.bonus.day === dayStr() ? Math.max(0, 3 - p.bonus.n) : 3;
   const msg = { idle: 'Mira y escucha el baile de los animales. Después, cópialo en el mismo orden.', show: 'Mira con atención…', input: '¡Tu turno! Copia el baile.', over: `¡Fin! Has copiado ${SIM.score} ${SIM.score === 1 ? 'paso' : 'pasos'}.${SIM.reward ? ` Ganas ♪ ${SIM.reward}.` : ''}` }[SIM.state];
   return `<main class="screen">
-    <h2 class="hello">Copia el baile 💃</h2>
+    <div class="hello-row">${charHTML(p, 'm', { dance: SIM.state === 'show' })}<h2 class="hello">Copia el baile</h2></div>
     <p class="sub">${msg}</p>
     <div class="simon ${SIM.state}">${PADS.map(([e, c], i) => `<button class="pad ${c}" data-a="pad" data-v="${i}" id="pad-${i}" ${SIM.state === 'input' ? '' : 'disabled'} aria-label="Paso ${i + 1}">${e}</button>`).join('')}</div>
     <div class="sim-info"><span>Pasos: <b>${SIM.score}</b></span><span>Récord: <b>${p.best}</b></span></div>
@@ -606,6 +640,46 @@ function simPad(i) {
   if (SIM.pos === SIM.seq.length) { SIM.score = SIM.seq.length; SIM.seq.push(R(0, 3)); SIM.state = 'show'; setTimeout(simShow, 450); render(); }
 }
 
+function vMe(p) {
+  const r = rankOf(p), next = RANKS[r + 1], solved = solvedAll(p), slot = V.slot || 'base';
+  const pct = next ? Math.round((solved - RANKS[r].at) / (next.at - RANKS[r].at) * 100) : 100;
+  let items = '';
+  if (slot === 'base') {
+    items = BASES.map(([a, n]) => `<button class="witem ${p.avatar === a ? 'on' : ''}" data-a="setBase" data-v="${a}"><span class="we">${a}</span><span class="wn">${n}</span></button>`).join('');
+  } else if (slot === 'move') {
+    items = RANKS.map((x, i) => `<button class="witem ${p.look.move === x.move ? 'on' : ''} ${i > r ? 'locked' : ''}" data-a="setMove" data-v="${i}" ${i > r ? 'aria-disabled="true"' : ''}>
+      <span class="we">${i > r ? '🔒' : '💃'}</span><span class="wn">${x.mn}</span><span class="wp">${i > r ? `${x.at} casos` : (p.look.move === x.move ? 'Puesto' : 'Usar')}</span></button>`).join('');
+  } else {
+    items = `<button class="witem ${!p.look[slot] ? 'on' : ''}" data-a="wear" data-v="${slot}|"><span class="we">🚫</span><span class="wn">Nada</span></button>` +
+      WARDROBE.filter(x => x.slot === slot).map(x => {
+        const own = p.ward[x.id], on = p.look[slot] === x.id, prize = x.p === 0;
+        const label = own ? (on ? 'Puesto' : 'Ponerse') : prize ? `Rango: ${RANKS[x.r].n}` : `♪ ${x.p}`;
+        const em = slot === 'aura' ? `<span class="aura-dot aura-${x.e}"></span>` : x.e;
+        return `<button class="witem ${on ? 'on' : ''} ${!own && (prize || p.notes < x.p) ? 'locked' : ''}" data-a="${own ? 'wear' : 'buyWear'}" data-v="${own ? slot + '|' + x.id : x.id}">
+          <span class="we">${em}</span><span class="wn">${x.n}</span><span class="wp">${label}</span></button>`;
+      }).join('');
+  }
+  const tabs = [['base', 'Animal'], ...SLOTS, ['move', 'Bailes']];
+  return `<main class="screen">
+    <section class="me-hero card">
+      ${charHTML(p, 'xl', { dance: V.dancing })}
+      <div class="me-info">
+        <h2>${esc(p.name)}</h2>
+        <span class="rank-chip">🏅 ${RANKS[r].n}</span>
+        <div class="bar small"><i style="width:${pct}%"></i></div>
+        <p class="fine">${next ? `${solved} casos resueltos · faltan ${next.at - solved} para «${next.n}»` : '¡Has llegado al rango más alto!'}</p>
+        <button class="btn small primary" data-a="danceMe">💃 ¡Baila!</button>
+      </div>
+    </section>
+    <section class="card">
+      <h3>Vestuario <span class="fine">Tienes ♪ ${p.notes}</span></h3>
+      <div class="tabs" role="tablist">${tabs.map(([k, l]) => `<button role="tab" aria-selected="${slot === k}" class="${slot === k ? 'on' : ''}" data-a="slot" data-v="${k}">${l}</button>`).join('')}</div>
+      <div class="ward">${items}</div>
+    </section>
+    <button class="btn ghost" data-a="go" data-v="parent">🔒 Zona de padres</button>
+  </main>`;
+}
+
 function vRest(p) {
   const min = Math.round((p?.time.ms || 0) / 60000);
   return `<main class="screen center">
@@ -623,7 +697,7 @@ function vParent() {
   if (st !== 'panel') {
     const title = st === 'create' ? 'Crea un PIN de 4 cifras' : 'Escribe el PIN';
     return `<main class="screen center">
-      <button class="back abs" data-a="go" data-v="${S.profiles.length ? 'profiles' : 'setup'}" aria-label="Volver">‹</button>
+      <button class="back abs" data-a="go" data-v="home" aria-label="Volver">‹</button>
       <div class="isle-mark small" aria-hidden="true">🔒</div><h2>Zona de padres</h2><p class="sub">${title}</p>
       <div class="pindots ${V.bad ? 'shake' : ''}" aria-label="${(V.pin || '').length} de 4 cifras">${[0, 1, 2, 3].map(i => `<i class="${(V.pin || '').length > i ? 'on' : ''}"></i>`).join('')}</div>
       <div class="keypad pin">${[1, 2, 3, 4, 5, 6, 7, 8, 9].map(n => `<button data-a="pin" data-v="${n}">${n}</button>`).join('')}<span></span><button data-a="pin" data-v="0">0</button><button data-a="pin" data-v="del" aria-label="Borrar">⌫</button></div>
@@ -651,7 +725,6 @@ function vParent() {
         <label for="pf-birth-${p.id}">Fecha de nacimiento</label><input type="date" id="pf-birth-${p.id}" data-pf="birth" data-id="${p.id}" value="${esc(p.birth || '')}">
         <span class="lbl">Curso</span><div class="adj"><button class="btn small" data-a="pfAdj" data-v="${p.id}|-1" aria-label="Un curso menos">−</button><b>${courseName(courseOf(p))}</b><button class="btn small" data-a="pfAdj" data-v="${p.id}|1" aria-label="Un curso más">+</button></div>
         <p class="fine">${p.birth ? (p.adj ? `Ajustado ${p.adj > 0 ? '+' : ''}${p.adj} respecto a su año de nacimiento.` : 'Calculado por su año de nacimiento.') : 'Sin fecha de nacimiento.'} Sube solo cada septiembre.</p>
-        <span class="lbl">Animal</span><div class="avs">${AVATARS.map(a => `<button class="avb ${p.avatar === a ? 'on' : ''}" data-a="pfAv" data-v="${p.id}|${a}">${a}</button>`).join('')}</div>
         <div class="row wrap">
           <button class="btn small" data-a="gift10" data-v="${p.id}">🎁 Regalar 10 notas</button>
           <button class="btn small" data-a="more15" data-v="${p.id}">⏱ +15 min hoy</button>
@@ -662,7 +735,7 @@ function vParent() {
     </section>`;
   };
   return `<main class="screen">
-    <div class="zhead"><button class="back" data-a="go" data-v="profiles" aria-label="Salir">‹</button><span class="zi" aria-hidden="true">🔒</span><div><h2>Zona de padres</h2><p>Progreso y ajustes</p></div></div>
+    <div class="zhead"><button class="back" data-a="go" data-v="home" aria-label="Salir">‹</button><span class="zi" aria-hidden="true">🔒</span><div><h2>Zona de padres</h2><p>Progreso y ajustes</p></div></div>
     ${S.profiles.map(profCard).join('')}
     <section class="card">
       <h3>Ajustes generales</h3>
@@ -670,7 +743,6 @@ function vParent() {
       <select id="set-limit" data-set="limit">${[0, 20, 30, 45, 60, 90].map(m => `<option value="${m}" ${S.limit === m ? 'selected' : ''}>${m ? m + ' minutos' : 'Sin límite'}</option>`).join('')}</select>
       <label class="check"><input type="checkbox" id="set-sound" data-set="sound" ${S.sound ? 'checked' : ''}> Efectos de sonido</label>
       <div class="row wrap">
-        ${S.profiles.length < 4 ? '<button class="btn small" data-a="addProfile">➕ Añadir otro perfil</button>' : ''}
         <button class="btn ghost small" data-a="changePin">Cambiar PIN</button>
       </div>
     </section>
@@ -700,6 +772,7 @@ function render() {
     case 'zone': h = topbar(p) + vZone(p) + nav('map'); break;
     case 'island': h = topbar(p) + vIsland(p) + nav('island'); break;
     case 'dance': h = topbar(p) + vDance(p) + nav('dance'); break;
+    case 'me': h = topbar(p) + vMe(p) + nav('me'); break;
     default: h = vProfiles();
   }
   app.innerHTML = h;
@@ -720,7 +793,27 @@ function toast(msg) {
    Acciones
    ============================================================ */
 const ACT = {
-  go(v, b) { if (v === 'zone' && b.dataset.z) { go('zone', { zone: b.dataset.z }); return; } if (v === 'profiles') { S.active = null; save(); } go(v); },
+  go(v, b) {
+    if (v === 'zone' && b.dataset.z) { go('zone', { zone: b.dataset.z }); return; }
+    if (v === 'home') { enter(); return; }
+    if (v === 'profiles') { S.active = null; save(); }
+    go(v);
+  },
+  slot(v) { V.slot = v; render(); },
+  setBase(v) { const p = P(); p.avatar = v; save(); sfx.tap(); render(); },
+  setMove(v) { const p = P(), i = +v; if (i > rankOf(p)) { toast(`Se desbloquea con ${RANKS[i].at} casos resueltos.`); return; } p.look.move = RANKS[i].move; save(); ACT.danceMe(); },
+  wear(v) { const p = P(), [slot, id] = v.split('|'); p.look[slot] = id || null; save(); sfx.tap(); render(); },
+  buyWear(v) {
+    const p = P(), x = WEAR[v]; if (!x) return;
+    if (x.p === 0) { toast(`Se gana al llegar al rango «${RANKS[x.r].n}».`); return; }
+    if (p.notes < x.p) { toast(`Te faltan ${x.p - p.notes} notas. ¡Resuelve más casos!`); return; }
+    p.notes -= x.p; p.ward[x.id] = true; p.look[x.slot] = x.id; save(); sfx.coin(); toast(`¡${x.n}! Ya lo llevas puesto.`); render();
+  },
+  danceMe() {
+    V.dancing = true; render();
+    sfx.play(t => [72, 76, 79, 76, 72, 79, 84].forEach((n, i) => tone(mtof(n), t + i * 0.16, 0.2, 'triangle', 0.1)));
+    clearTimeout(ACT._dt); ACT._dt = setTimeout(() => { if (V.name === 'me') { V.dancing = false; render(); } }, 2600);
+  },
   setupAv(v) { SETUP.avatar = v; render(); },
   setupAdjOpen() { SETUP.adjOpen = true; render(); },
   setupAdj(v) { const b = setupBirth(); if (!b) return; const c = baseCourse(b) + SETUP.adj + (+v); if (c < 1 || c > 10) return; SETUP.adj += +v; render(); },
@@ -733,7 +826,7 @@ const ACT = {
       Object.assign(p, { name, birth, adj: SETUP.adj, avatar: SETUP.avatar }); syncGrade(p); p.lastCourse = p.course;
       S.active = p.id;
     } else {
-      const p = newProfile(name, birth, SETUP.adj, SETUP.avatar); S.profiles.push(p); S.active = p.id;
+      const p = newProfile(name, birth, SETUP.adj, SETUP.avatar); S.profiles = [p]; S.active = p.id;
     }
     SETUP = blankSetup(); save(); enter();
   },
@@ -802,14 +895,12 @@ const ACT = {
     }
     render();
   },
-  pfAv(v) { const [id, a] = v.split('|'); const p = S.profiles.find(x => x.id === id); if (p) { p.avatar = a; save(); render(); } },
   gift10(v) { const p = S.profiles.find(x => x.id === v); p.notes += 10; save(); toast(`${p.name} recibe 10 notas ♪`); render(); },
   more15(v) { const p = S.profiles.find(x => x.id === v); if (p.time.day === dayStr()) p.time.ms = Math.max(0, p.time.ms - 15 * 60000); save(); toast(`${p.name} tiene 15 minutos más hoy.`); render(); },
   confirm(v) { V.confirm = v; render(); },
   noConfirm() { V.confirm = null; render(); },
   doReset(v) { const p = S.profiles.find(x => x.id === v); const fresh = newProfile(p.name, p.birth, p.adj, p.avatar); if (!p.birth) fresh.grade = p.grade; Object.assign(p, fresh, { id: p.id }); V.confirm = null; save(); toast('Progreso reiniciado.'); render(); },
   doDel(v) { S.profiles = S.profiles.filter(x => x.id !== v); if (S.active === v) S.active = null; V.confirm = null; save(); render(); },
-  addProfile() { S.active = null; SETUP = blankSetup(); go('setup'); },
   changePin() { V.stage = 'create'; V.pin = ''; render(); },
   backup() {
     V.showBackup = true; render();

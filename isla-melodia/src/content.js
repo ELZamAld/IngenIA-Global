@@ -652,3 +652,34 @@ const BANK = {
   english: buildBank(ENGLISH, 'english', 'en'),
   science: buildBank(SCIENCE, 'science', 'en'),
 };
+
+/* ============================================================
+   PERSONAJE: animal base, vestuario, rangos y bailes
+   ============================================================ */
+const BASES = [
+  ['🐱', 'Gato'], ['🐶', 'Perro'], ['🐰', 'Conejo'], ['🦊', 'Zorro'], ['🐼', 'Panda'], ['🐨', 'Koala'],
+  ['🐯', 'Tigre'], ['🦁', 'León'], ['🐸', 'Rana'], ['🐵', 'Mono'], ['🦄', 'Unicornio'], ['🐻', 'Oso'],
+];
+/* [id, ranura, emoji, nombre, precio, rango mínimo] — precio 0 + rango = premio de rango */
+const WARDROBE = [
+  ['lupa', 'hand', '🔍', 'Lupa de detective', 0, 0],
+  ['globo', 'hand', '🎈', 'Globo', 6, 0], ['rosa', 'hand', '🌹', 'Rosa', 8, 0], ['micro', 'hand', '🎤', 'Micrófono', 15, 0],
+  ['guitarra', 'hand', '🎸', 'Guitarra', 18, 0], ['trofeo', 'hand', '🏆', 'Trofeo de leyenda', 0, 4],
+  ['flor', 'head', '🌸', 'Flor', 6, 0], ['lazo', 'head', '🎀', 'Lazo', 8, 0], ['gorra', 'head', '🧢', 'Gorra', 10, 0],
+  ['pamela', 'head', '👒', 'Pamela', 12, 0], ['chistera', 'head', '🎩', 'Chistera', 16, 0], ['birrete', 'head', '🎓', 'Birrete', 20, 0],
+  ['corona', 'head', '👑', 'Corona', 0, 3],
+  ['gafas', 'face', '👓', 'Gafas', 10, 0], ['gafasol', 'face', '🕶️', 'Gafas de sol', 14, 0], ['brillos', 'face', '✨', 'Brillos', 0, 1],
+  ['a-coral', 'aura', 'coral', 'Aura coral', 10, 0], ['a-sol', 'aura', 'sol', 'Aura de sol', 10, 0], ['a-mar', 'aura', 'mar', 'Aura de mar', 10, 0],
+  ['a-selva', 'aura', 'selva', 'Aura de selva', 10, 0], ['a-arcoiris', 'aura', 'arcoiris', 'Aura arcoíris', 35, 0], ['a-estrella', 'aura', 'estrella', 'Aura de estrellas', 0, 2],
+  ['a-oro', 'aura', 'oro', 'Aura dorada', 0, 4],
+].map(([id, slot, e, n, p, r]) => ({ id, slot, e, n, p, r }));
+const WEAR = Object.fromEntries(WARDROBE.map(w => [w.id, w]));
+const SLOTS = [['head', 'Cabeza'], ['face', 'Cara'], ['hand', 'Mano'], ['aura', 'Aura']];
+/* Rangos: casos resueltos necesarios, nombre y paso de baile que desbloquea */
+const RANKS = [
+  { at: 0, n: 'Aprendiz', move: 'balanceo', mn: 'Balanceo' },
+  { at: 10, n: 'Detective', move: 'salto', mn: 'Salto' },
+  { at: 20, n: 'Detective estrella', move: 'meneo', mn: 'Meneo' },
+  { at: 35, n: 'Gran detective', move: 'giro', mn: 'Giro' },
+  { at: 50, n: 'Leyenda del Baile', move: 'estrella', mn: 'Estrella' },
+];

@@ -331,3 +331,44 @@ details > .avs, details > .row { display: flex; }
   .zones, .cases { grid-template-columns: 1fr; }
   .srow { grid-template-columns: 7.5em 1fr 4.2em; }
 }
+
+/* ---------- personaje ---------- */
+.char { --cs: 64px; position: relative; display: inline-grid; place-items: center; width: var(--cs); height: var(--cs); flex: none; border-radius: 50%;
+  background: var(--surface-2); border: 2px solid var(--line); line-height: 1; }
+.ch-s { --cs: 44px; } .ch-m { --cs: 72px; } .ch-l { --cs: 104px; } .ch-xl { --cs: 148px; }
+.ch-base { font-size: calc(var(--cs) * .62); display: inline-block; }
+.ch-head { position: absolute; top: calc(var(--cs) * -.2); left: 50%; transform: translateX(-50%) rotate(-10deg); font-size: calc(var(--cs) * .4); }
+.ch-face { position: absolute; top: calc(var(--cs) * .3); left: 50%; transform: translateX(-50%); font-size: calc(var(--cs) * .3); }
+.ch-hand { position: absolute; right: calc(var(--cs) * -.12); bottom: calc(var(--cs) * -.04); font-size: calc(var(--cs) * .34); transform: rotate(12deg); }
+.ch-s .ch-hand, .ch-s .ch-face { display: none; }
+.aura-coral { background: radial-gradient(circle, color-mix(in srgb, var(--coral) 45%, var(--surface)) 0 55%, var(--coral) 100%); border-color: var(--coral); }
+.aura-sol { background: radial-gradient(circle, color-mix(in srgb, var(--sun) 45%, var(--surface)) 0 55%, var(--sun) 100%); border-color: var(--sun); }
+.aura-mar { background: radial-gradient(circle, color-mix(in srgb, var(--sea) 40%, var(--surface)) 0 55%, var(--sea) 100%); border-color: var(--sea); }
+.aura-selva { background: radial-gradient(circle, color-mix(in srgb, var(--leaf) 40%, var(--surface)) 0 55%, var(--leaf) 100%); border-color: var(--leaf); }
+.aura-arcoiris { background: conic-gradient(var(--coral), var(--sun), var(--leaf), var(--sea), var(--pink), var(--coral)); border-color: var(--surface); }
+.aura-estrella { background: radial-gradient(circle at 25% 30%, #fff 0 3%, transparent 4%), radial-gradient(circle at 75% 25%, #fff 0 3%, transparent 4%), radial-gradient(circle at 70% 75%, #fff 0 2.5%, transparent 3.5%), radial-gradient(circle, #3B3F8F 0 60%, #1E2160 100%); border-color: #1E2160; }
+.aura-oro { background: radial-gradient(circle, #FFF2B8 0 45%, #F2B705 100%); border-color: #C99300; box-shadow: 0 0 18px #F2B70588; }
+.aura-dot { display: inline-block; width: 1.4em; height: 1.4em; border-radius: 50%; border: 2px solid var(--line); vertical-align: middle; }
+.dance-balanceo .ch-base { animation: sway 1.07s ease-in-out infinite; }
+.dance-salto .ch-base { animation: hop .54s ease-in-out infinite; }
+.dance-meneo .ch-base { animation: wiggle .54s ease-in-out infinite; }
+.dance-giro .ch-base { animation: spin 1.07s ease-in-out infinite; }
+.dance-estrella { animation: hop .54s ease-in-out infinite; } .dance-estrella .ch-base { animation: spin .8s linear infinite; }
+.hello-row { display: flex; align-items: center; gap: 14px; }
+.rank-chip { display: inline-block; margin-top: 4px; border-radius: 999px; padding: 3px 10px; font-weight: 800; font-size: .82rem; background: color-mix(in srgb, var(--sun) 35%, var(--surface)); }
+.duo { display: flex; align-items: flex-end; justify-content: center; gap: 18px; }
+.island-me { position: absolute; left: 50%; bottom: 6px; transform: translateX(-50%); }
+.island-wrap { padding-bottom: 56px; }
+.me-hero { display: flex; gap: 22px; align-items: center; flex-wrap: wrap; justify-content: center; padding-top: 30px; }
+.me-info { display: flex; flex-direction: column; gap: 8px; min-width: 0; flex: 1 1 180px; }
+.me-info h2 { font-size: 1.6rem; }
+.bar.small { height: 10px; }
+.ward { display: grid; grid-template-columns: repeat(auto-fill, minmax(92px, 1fr)); gap: 8px; }
+.witem { display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 10px 4px; border-radius: 14px; border: 2px solid var(--line); background: var(--surface-2); box-shadow: 0 3px 0 var(--line); min-width: 0; }
+.witem .we { font-size: 2rem; line-height: 1.2; }
+.witem .wn { font-weight: 800; font-size: .8rem; text-align: center; line-height: 1.15; }
+.witem .wp { font-weight: 800; font-size: .75rem; color: var(--muted); text-align: center; }
+.witem.on { border-color: var(--coral); background: color-mix(in srgb, var(--coral) 16%, var(--surface)); }
+.witem.locked { opacity: .55; }
+.setup-char { display: flex; align-items: center; gap: 16px; padding: 18px 4px 6px; }
+.who .char { border-width: 2px; }

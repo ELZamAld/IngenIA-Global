@@ -10,7 +10,8 @@ El Gato Silencio se ha llevado la música de la isla. Cada misterio es un cofre 
 - **Matemáticas generadas**: nunca se repiten. División con «:», euros, romanos, fracciones, decimales, porcentajes…
 - **Sabe el curso solo**: al abrirla por primera vez pregunta el nombre y la fecha de nacimiento. Calcula el curso con el sistema español (por año de nacimiento, cambia en septiembre), permite ajustarlo y lo sube cada septiembre. La dificultad también sube a partir del caso 6.
 - **Cumpleaños**: ese día felicita, toca «Cumpleaños feliz» y regala una tarta para la isla.
-- **Un perfil por móvil**: si solo hay uno, entra directo. Desde la zona de padres se pueden añadir más.
+- **Cada instalación es independiente**: un solo perfil por móvil, sin cuentas y sin internet. Nadie ve a otros jugadores; los datos no salen del dispositivo.
+- **Personaje propio**: el niño elige su animal (12) y lo viste con lo que gana: cabeza, cara, mano y aura. Sube de rango con los casos resueltos (Aprendiz → Detective → Detective estrella → Gran detective → Leyenda del Baile); cada rango enseña un baile nuevo y algunos traen premio. El personaje aparece en el mapa, los casos, la isla y la fiesta.
 - **Repaso del búho**: lo que fallan vuelve 1, 3 y 7 días después (repaso espaciado).
 - **Voz en inglés británico** (🔊) y preguntas de *listening*.
 - **Juego de baile** (copiar la secuencia), con un tope de notas por día.
