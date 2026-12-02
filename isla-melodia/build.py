@@ -9,7 +9,7 @@ ROOT = pathlib.Path(__file__).parent
 src, static, dist = ROOT / 'src', ROOT / 'static', ROOT / 'dist'
 
 css = (src / 'styles.css').read_text()
-js = (src / 'content.js').read_text() + '\n' + (src / 'game.js').read_text()
+js = '\n'.join((src / f).read_text() for f in ('content.js', 'game.js', 'runner.js'))
 body = (src / 'index.html').read_text().replace('/*__CSS__*/', css).replace('/*__JS__*/', js)
 
 version = hashlib.sha1(body.encode()).hexdigest()[:8]

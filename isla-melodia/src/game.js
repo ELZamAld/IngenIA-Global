@@ -8,7 +8,7 @@ const app = document.getElementById('app');
 const DAY = 864e5;
 const AVATARS = BASES.map(b => b[0]);
 const ZONES = ['math', 'lengua', 'english', 'science'];
-const PLAY_VIEWS = ['map', 'zone', 'case', 'island', 'dance', 'me'];
+const PLAY_VIEWS = ['map', 'zone', 'case', 'island', 'dance', 'me', 'run'];
 
 let S = null;
 try { S = JSON.parse(localStorage.getItem(KEY)); } catch (e) { S = null; }
@@ -76,6 +76,33 @@ function blankSetup(pid) {
   return { pid: pid || null, name: p ? p.name : '', y, m: m ? String(+m) : '', d: d ? String(+d) : '', adj: p ? (p.adj || 0) : 0, adjOpen: !!(p && p.adj), avatar: p && AVATARS.includes(p.avatar) ? p.avatar : pick(AVATARS) };
 }
 const setupBirth = () => (SETUP.y && SETUP.m && SETUP.d ? `${SETUP.y}-${String(SETUP.m).padStart(2, '0')}-${String(SETUP.d).padStart(2, '0')}` : null);
+
+/* ============================================================
+   Efectos: confeti y vibración
+   ============================================================ */
+let FX = null;
+function burst(x, y, n = 50) {
+  try { if (matchMedia('(prefers-reduced-motion: reduce)').matches) return; } catch (e) { /* nada */ }
+  if (!FX) { const cv = document.createElement('canvas'); cv.id = 'fx'; cv.setAttribute('aria-hidden', 'true'); document.body.appendChild(cv); FX = { cv, ctx: cv.getContext('2d'), ps: [], raf: 0 }; }
+  const dpr = Math.min(2, window.devicePixelRatio || 1);
+  if (!FX.raf) { FX.cv.width = innerWidth * dpr; FX.cv.height = innerHeight * dpr; FX.ctx.setTransform(dpr, 0, 0, dpr, 0, 0); }
+  const cols = ['#FF6B57', '#FFC233', '#13A0AF', '#2E9E5E', '#E5508C', '#FFFFFF'];
+  for (let i = 0; i < n; i++) FX.ps.push({ x, y, vx: (Math.random() - 0.5) * 640, vy: -220 - Math.random() * 520, life: 1.1 + Math.random() * 0.6, c: pick(cols), s: 6 + Math.random() * 5, r: Math.random() * 6, vr: (Math.random() - 0.5) * 12 });
+  if (FX.raf) return;
+  let last = performance.now();
+  const step = now => {
+    const dt = Math.min(0.05, (now - last) / 1000); last = now;
+    const c = FX.ctx; c.clearRect(0, 0, innerWidth, innerHeight);
+    FX.ps = FX.ps.filter(q => (q.life -= dt) > 0);
+    for (const q of FX.ps) {
+      q.vy += 760 * dt; q.x += q.vx * dt; q.y += q.vy * dt; q.r += q.vr * dt;
+      c.save(); c.globalAlpha = Math.min(1, q.life * 2); c.translate(q.x, q.y); c.rotate(q.r); c.fillStyle = q.c; c.fillRect(-q.s / 2, -q.s * 0.3, q.s, q.s * 0.6); c.restore();
+    }
+    FX.raf = FX.ps.length ? requestAnimationFrame(step) : 0;
+  };
+  FX.raf = requestAnimationFrame(step);
+}
+function buzz(pattern) { try { if (S.sound && navigator.vibrate) navigator.vibrate(pattern); } catch (e) { /* nada */ } }
 
 /* ============================================================
    Personaje
@@ -180,7 +207,7 @@ const BASSN = [36, 43, 45, 41];
 const MELO = [[0, null, 1, null, 2, null, 1, null, 2, null, 1, 0, null, 1, null, null], [2, null, null, 1, null, 2, null, 0, 1, null, 0, null, 1, 2, null, null]];
 function startFiesta() {
   const a = ac(); if (!a) { toast('Este móvil no puede reproducir música.'); return; }
-  const p = P(); MUS.inst = new Set(p.grid.filter(Boolean));
+  const p = P(); MUS.inst = new Set(p.grid.filter(Boolean)); MUS.bpm = 112;
   MUS.master = a.createGain(); MUS.master.gain.value = MUS.inst.has('🔊') ? 0.95 : 0.6; MUS.master.connect(a.destination);
   MUS.on = true; MUS.step = 0; MUS.next = a.currentTime + 0.08;
   MUS.timer = setInterval(scheduleMusic, 25);
@@ -191,7 +218,7 @@ function stopFiesta() {
   try { const m = MUS.master; m.gain.setTargetAtTime(0.0001, AC.currentTime, 0.08); setTimeout(() => m.disconnect(), 600); } catch (e) { /* nada */ }
 }
 function scheduleMusic() {
-  const spb = 60 / 112 / 4;
+  const spb = 60 / (MUS.bpm || 112) / 4;
   while (MUS.next < AC.currentTime + 0.12) { playStep(MUS.step, MUS.next, spb); MUS.next += spb; MUS.step = (MUS.step + 1) % 64; }
 }
 function playStep(st, t, spb) {
@@ -309,14 +336,17 @@ function answer(given) {
   C.given = given; C.ok = ok; C.phase = 'fb';
   C.praise = pick(['¡Muy bien!', '¡Genial!', '¡Eso es!', '¡Bravo!', '¡Perfecto!', '¡Lo has clavado!']);
   if (ok) {
-    C.opened++; sfx.ok();
+    C.opened++; sfx.ok(); buzz(20);
+    C.combo = (C.combo || 0) + 1;
+    if (C.combo >= 3) p.notes += 1;
     if (q.review) reviewOk(p, q);
     if (q.sayAfter && q.lang === 'en') setTimeout(() => speak(q.sayAfter, 'en'), 350);
   } else {
-    C.mistakes++; sfx.ko(); reviewAdd(p, q);
+    C.mistakes++; sfx.ko(); reviewAdd(p, q); buzz([40, 30, 40]); C.combo = 0;
     if (!q.retry) { const copy = { ...q, retry: true }; C.queue.splice(Math.min(2, C.queue.length), 0, copy); }
   }
   save(); render();
+  if (ok) { const el = document.querySelector('.fb'); const rc = el && el.getBoundingClientRect(); burst(innerWidth / 2, rc ? rc.top + 20 : innerHeight / 2, C.combo >= 3 ? 70 : 40); }
 }
 function finishCase() {
   const p = P(), z = C.zone, i = C.idx;
@@ -346,6 +376,7 @@ function go(name, extra) {
   if (name !== 'island') stopFiesta();
   V = { name, ...(extra || {}) };
   if (PLAY_VIEWS.includes(name) && overLimit()) V = { name: 'rest' };
+  V.fresh = true;
   render(); window.scrollTo(0, 0);
 }
 function overLimit() {
@@ -361,7 +392,7 @@ function topbar(p) {
   </header>`;
 }
 function nav(cur) {
-  const it = [['map', '🗺️', 'Misterios'], ['island', '🏝️', 'Mi isla'], ['dance', '💃', 'Baile'], ['me', '⭐', 'Yo']];
+  const it = [['map', '🗺️', 'Misterios'], ['run', '🏃', 'Carrera'], ['island', '🏝️', 'Isla'], ['dance', '💃', 'Baile'], ['me', '⭐', 'Yo']];
   return `<nav class="nav" aria-label="Secciones">${it.map(([v, i, l]) => `<button data-a="go" data-v="${v}" class="${cur === v ? 'on' : ''}" ${cur === v ? 'aria-current="page"' : ''}><span class="ni">${i}</span>${l}</button>`).join('')}</nav>`;
 }
 
@@ -442,6 +473,7 @@ function vMap(p) {
   const stageOpen = unlocked(p, 'stage', 0);
   return `<main class="screen">
     <div class="hello-row">${charHTML(p, 'm', { dance: true })}<div><h2 class="hello">¡Hola, ${esc(p.name)}!</h2><span class="rank-chip">${RANKS[rankOf(p)].n}</span></div></div>
+    <button class="run-hero" data-a="go" data-v="run"><span class="rh-emoji" aria-hidden="true">🏃</span><span class="zt"><b>Carrera de las Respuestas</b><span>Corre, esquiva y cruza la puerta correcta${p.runBest ? ` · récord ${p.runBest}` : ''}</span></span><span class="go-arrow" aria-hidden="true">›</span></button>
     ${story}
     ${due ? `<button class="review card" data-a="review"><span class="zi" aria-hidden="true">🦉</span><span class="zt"><b>Repaso del búho</b><span>${due} ${due === 1 ? 'pregunta te espera' : 'preguntas te esperan'} para que no se te olviden · ♪ extra</span></span><span class="go-arrow" aria-hidden="true">›</span></button>` : ''}
     <div class="zones">${ZONES.map(zoneCard).join('')}</div>
@@ -552,8 +584,8 @@ function qHTML(p) {
   if (fb) {
     const corr = q.type === 'num' ? fmt(q.correct) : q.correct;
     h += C.ok
-      ? `<div class="fb ok"><b>${C.praise} Candado abierto 🔓</b>${q.x ? `<p>${esc(q.x)}</p>` : ''}<button class="btn big primary" data-a="next">Continuar</button></div>`
-      : `<div class="fb ko"><b>¡Casi! La respuesta es: <span class="ans" lang="${q.lang}">${esc(corr)}</span></b>${q.x ? `<p>${esc(q.x)}</p>` : ''}
+      ? `<div class="fb ok"><div class="fb-head">${charHTML(p, 'm', { dance: true })}<div><b>${C.praise} Candado abierto 🔓</b>${C.combo >= 2 ? `<span class="combo">🔥 Racha x${C.combo}${C.combo >= 3 ? ' · +1 ♪' : ''}</span>` : ''}</div></div>${q.x ? `<p>${esc(q.x)}</p>` : ''}<button class="btn big primary" data-a="next">Continuar</button></div>`
+      : `<div class="fb ko"><div class="fb-head">${charHTML(p, 'm')}<b>¡Casi! La respuesta es: <span class="ans" lang="${q.lang}">${esc(corr)}</span></b></div>${q.x ? `<p>${esc(q.x)}</p>` : ''}
          <p class="fine">${q.retry ? 'La guardo en el Repaso del búho.' : 'Te la volveré a preguntar dentro de un momento.'}</p><button class="btn big primary" data-a="next">Continuar</button></div>`;
   }
   return h + '</section>';
@@ -744,7 +776,7 @@ function vParent() {
     const mins = p.time.day === dayStr() ? Math.round(p.time.ms / 60000) : 0;
     const conf = V.confirm;
     return `<section class="card pcard-parent">
-      <div class="pp-head"><span class="pav">${p.avatar}</span><div><h3>${esc(p.name)}</h3><span class="fine">${courseName(courseOf(p))}${p.birth ? ` · ${ageOf(p)} años` : ''} · ${totalSolved(p) + solvedIn(p, 'stage')}/50 casos · ♪ ${p.notes} · hoy ${mins} min · ${dueReviews(p).length} en repaso</span></div></div>
+      <div class="pp-head"><span class="pav">${p.avatar}</span><div><h3>${esc(p.name)}</h3><span class="fine">${courseName(courseOf(p))}${p.birth ? ` · ${ageOf(p)} años` : ''} · ${totalSolved(p) + solvedIn(p, 'stage')}/50 casos · ♪ ${p.notes} · hoy ${mins} min · ${dueReviews(p).length} en repaso · ${p.runs || 0} carreras</span></div></div>
       ${subj}
       <h4>Temas para reforzar</h4>
       ${w.length ? `<ul class="weak">${w.map(x => `<li><span>${SUBJECTS[x.z].icon} ${esc(TOPIC_NAMES[x.t] || cap(x.t))}</span><b>${x.pct} %</b><small>${x.n} resp.</small></li>`).join('')}</ul>` : '<p class="fine">Aún no hay suficientes respuestas (o todo va de maravilla).</p>'}
@@ -801,12 +833,16 @@ function render() {
     case 'island': h = topbar(p) + vIsland(p) + nav('island'); break;
     case 'dance': h = topbar(p) + vDance(p) + nav('dance'); break;
     case 'me': h = topbar(p) + vMe(p) + nav('me'); break;
+    case 'run': h = RUN.phase === 'play' ? vRun(p) : topbar(p) + vRun(p) + nav('run'); break;
     default: h = vProfiles();
   }
   app.innerHTML = h;
   app.dataset.view = V.name;
+  if (V.fresh) { V.fresh = false; app.classList.remove('view-in'); void app.offsetWidth; app.classList.add('view-in'); }
+  if (V.name === 'run' && RUN.phase === 'play') runCanvasInit();
   if (V.name === 'case' && C && C.phase === 'q' && C.cur.auto && !C.cur.spoken) {
-    C.cur.spoken = true; setTimeout(() => speak(C.cur.say, 'en'), 300);
+    const q = C.cur; q.spoken = true;
+    setTimeout(() => { if (V.name === 'case' && C && C.cur === q) speak(q.say, 'en'); }, 300);
   }
 }
 
@@ -835,7 +871,7 @@ const ACT = {
     const p = P(), x = WEAR[v]; if (!x) return;
     if (x.p === 0) { toast(`Se gana al llegar al rango «${RANKS[x.r].n}».`); return; }
     if (p.notes < x.p) { toast(`Te faltan ${x.p - p.notes} notas. ¡Resuelve más casos!`); return; }
-    p.notes -= x.p; p.ward[x.id] = true; p.look[x.slot] = x.id; save(); sfx.coin(); toast(`¡${x.n}! Ya lo llevas puesto.`); render();
+    p.notes -= x.p; p.ward[x.id] = true; p.look[x.slot] = x.id; save(); sfx.coin(); toast(`¡${x.n}! Ya lo llevas puesto.`); render(); burst(innerWidth / 2, innerHeight * 0.25, 40);
   },
   danceMe() {
     V.dancing = true; render();
@@ -888,13 +924,17 @@ const ACT = {
   tok(v) { if (!C.sel.includes(+v)) C.sel.push(+v); sfx.tap(); render(); },
   untok(v) { C.sel.splice(+v, 1); render(); },
   checkOrder() { answer(C.sel.map(i => C.cur.tokens[i]).join(' ')); },
-  next() { if (C.opened >= C.need) finishCase(); else nextQ(); render(); window.scrollTo(0, 0); },
+  next() {
+    if (C.opened >= C.need) finishCase(); else nextQ();
+    render(); window.scrollTo(0, 0);
+    if (C.phase === 'done') setTimeout(() => burst(innerWidth / 2, innerHeight * 0.28, 130), 60);
+  },
   speak() { const q = C.cur; speak(q.say || q.q, q.say ? 'en' : q.lang); },
   fiesta() { MUS.on ? stopFiesta() : startFiesta(); render(); },
   tab(v) { V.tab = v; render(); },
   buy(v) {
     const p = P(), it = ITEM[v]; if (!it || p.notes < it.p) return;
-    p.notes -= it.p; p.inv[v] = (p.inv[v] || 0) + 1; V.sel = v; V.tile = null; save(); sfx.coin();
+    p.notes -= it.p; p.inv[v] = (p.inv[v] || 0) + 1; V.sel = v; V.tile = null; save(); sfx.coin(); setTimeout(() => burst(innerWidth / 2, innerHeight * 0.3, 30), 30);
     toast(`¡${it.n} a la mochila! Toca un hueco de la isla para colocarlo.`); render();
   },
   selInv(v) { V.sel = V.sel === v ? null : v; V.tile = null; sfx.tap(); render(); },
@@ -1026,4 +1066,3 @@ if ('speechSynthesis' in window) { try { speechSynthesis.getVoices(); speechSynt
 if ('serviceWorker' in navigator && location.protocol === 'https:' && !/claude|anthropic|claudeusercontent/.test(location.hostname)) {
   window.addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
 }
-boot();

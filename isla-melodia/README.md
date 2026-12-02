@@ -6,6 +6,9 @@ El Gato Silencio se ha llevado la música de la isla. Cada misterio es un cofre 
 
 ## Qué trae
 
+- **Carrera de las Respuestas** (modo de acción): el personaje corre por la isla en perspectiva, cambia de carril, salta troncos, recoge notas y cruza la puerta con la respuesta correcta para ganar un turbo. 8 puertas por carrera, música con banda completa, controles táctiles, por deslizamiento y por teclado.
+- **Retos entre amigos sin servidor**: cada carrera genera un código (`TIGRE-13KY-ZKC6F`) con la semilla de la pista, la puntuación y el animal. Quien lo escribe corre exactamente la misma pista e intenta superar la puntuación. Sin chat ni datos personales.
+- **Efectos**: confeti, rachas de aciertos con nota extra, vibración, reacciones del personaje y transiciones entre pantallas.
 - **5 zonas y 50 casos**: Matemáticas, Lengua, English, Science (en inglés, como en el cole) y el Gran Escenario (de todo).
 - **Matemáticas generadas**: nunca se repiten. División con «:», euros, romanos, fracciones, decimales, porcentajes…
 - **Sabe el curso solo**: al abrirla por primera vez pregunta el nombre y la fecha de nacimiento. Calcula el curso con el sistema español (por año de nacimiento, cambia en septiembre), permite ajustarlo y lo sube cada septiembre. La dificultad también sube a partir del caso 6.
@@ -21,7 +24,7 @@ El Gato Silencio se ha llevado la música de la isla. Cada misterio es un cofre 
 
 ## Estructura
 
-- `src/`: código fuente (`content.js` = preguntas, `game.js` = juego, `styles.css`, `index.html`).
+- `src/`: código fuente (`content.js` = preguntas, `game.js` = juego, `runner.js` = carrera, `styles.css`, `index.html`).
 - `static/`: service worker, manifest e iconos.
 - `build.py`: genera `dist/` (la web instalable) y `artifact.html` (vista previa).
 
