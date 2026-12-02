@@ -394,6 +394,12 @@ details > .avs, details > .row { display: flex; }
 .setup-char { display: flex; align-items: center; gap: 16px; padding: 18px 4px 6px; }
 .who .char { border-width: 2px; }
 
+/* ---------- puerta parental ---------- */
+.gate-q { font-family: var(--f-display); font-size: 1.35rem; font-weight: 800; background: var(--surface); border: 2px solid var(--line); border-radius: 14px; padding: 12px 16px; max-width: 26ch; }
+.gate-wait { font-weight: 800; color: var(--ko); }
+.numbox.shake { animation: shake .4s; }
+[data-view="parent"] .numbox { width: min(300px, 100%); }
+
 </style>
 <div id="app"></div>
 <div id="toast" role="status" aria-live="polite"></div>
@@ -1482,6 +1488,7 @@ function vSetup() {
     </section>
     <button class="btn big primary" data-a="setupDone">${editing ? 'Guardar' : '¡A la isla! 🏝️'}</button>
     <p class="fine center">Todo se guarda solo en este móvil. No hace falta crear cuentas ni dar correos.</p>
+    ${S.pin ? '' : '<button class="link center" data-a="go" data-v="parent">👪 ¿Eres madre, padre o tutor? Crea primero el PIN de control parental</button>'}
   </main>`;
 }
 
@@ -1778,9 +1785,36 @@ function vRest(p) {
   </main>`;
 }
 
+/* ---------- Puerta parental ----------
+   Antes de crear (o recuperar) el PIN hay que resolver una operación escrita con palabras.
+   Es un filtro para niños pequeños, no una cerradura perfecta: por eso conviene que
+   el adulto cree el PIN el mismo día de la instalación. */
+const NUM_ES = ['cero', 'uno', 'dos', 'tres', 'cuatro', 'cinco', 'seis', 'siete', 'ocho', 'nueve', 'diez', 'once', 'doce', 'trece', 'catorce', 'quince',
+  'dieciséis', 'diecisiete', 'dieciocho', 'diecinueve', 'veinte', 'veintiuno', 'veintidós', 'veintitrés', 'veinticuatro', 'veinticinco', 'veintiséis', 'veintisiete', 'veintiocho', 'veintinueve'];
+const TENS_ES = { 3: 'treinta', 4: 'cuarenta', 5: 'cincuenta', 6: 'sesenta', 7: 'setenta', 8: 'ochenta', 9: 'noventa' };
+const numES = n => (n < 30 ? NUM_ES[n] : TENS_ES[Math.floor(n / 10)] + (n % 10 ? ' y ' + NUM_ES[n % 10] : ''));
+function newGate() { const a = R(23, 89), b = R(4, 9), c = R(11, 29); return { a, b, c, ans: a * b + c, input: '' }; }
+const gateWait = () => Math.max(0, Math.ceil(((S.gateLock || 0) - Date.now()) / 1000));
+
 /* ---------- Zona de padres ---------- */
 function vParent() {
-  const st = V.stage || (S.pin ? 'enter' : 'create');
+  const st = V.stage || (S.pin ? 'enter' : 'gate');
+  if (st === 'gate') {
+    V.gate ||= newGate();
+    const g = V.gate, wait = gateWait();
+    return `<main class="screen center">
+      <button class="back abs" data-a="go" data-v="home" aria-label="Volver">‹</button>
+      <div class="isle-mark small" aria-hidden="true">👪</div><h2>Solo para personas adultas</h2>
+      <p class="sub">${V.reset ? 'Para crear un PIN nuevo,' : 'Para crear el PIN de control parental,'} escribe en números el resultado de:</p>
+      <p class="gate-q">«${numES(g.a)} por ${numES(g.b)}, más ${numES(g.c)}»</p>
+      ${wait ? `<p class="gate-wait">Demasiados intentos. Espera ${wait} segundos.</p><button class="btn" data-a="gateRetry">Volver a intentarlo</button>` : `
+      <div class="numbox ${V.bad ? 'wrong shake' : ''}" aria-label="Tu respuesta">${esc(g.input) || '<span class="ph">Resultado</span>'}</div>
+      <div class="keypad pin">${[1, 2, 3, 4, 5, 6, 7, 8, 9].map(n => `<button data-a="gkey" data-v="${n}">${n}</button>`).join('')}
+        <button data-a="gkey" data-v="del" aria-label="Borrar">⌫</button><button data-a="gkey" data-v="0">0</button>
+        <button class="ok" data-a="gkey" data-v="ok" aria-label="Comprobar" ${g.input ? '' : 'disabled'}>✓</button></div>`}
+      <p class="fine">Con el PIN podrás ver su progreso por materia, poner un límite de tiempo diario y cambiar su curso. Las niñas y los niños no lo necesitan para jugar.</p>
+    </main>`;
+  }
   if (st !== 'panel') {
     const title = st === 'create' ? 'Crea un PIN de 4 cifras' : 'Escribe el PIN';
     return `<main class="screen center">
@@ -1788,7 +1822,7 @@ function vParent() {
       <div class="isle-mark small" aria-hidden="true">🔒</div><h2>Zona de padres</h2><p class="sub">${title}</p>
       <div class="pindots ${V.bad ? 'shake' : ''}" aria-label="${(V.pin || '').length} de 4 cifras">${[0, 1, 2, 3].map(i => `<i class="${(V.pin || '').length > i ? 'on' : ''}"></i>`).join('')}</div>
       <div class="keypad pin">${[1, 2, 3, 4, 5, 6, 7, 8, 9].map(n => `<button data-a="pin" data-v="${n}">${n}</button>`).join('')}<span></span><button data-a="pin" data-v="0">0</button><button data-a="pin" data-v="del" aria-label="Borrar">⌫</button></div>
-      ${st === 'create' ? '<p class="fine">Este PIN protege los ajustes y el progreso. No hace falta para jugar.</p>' : ''}
+      ${st === 'create' ? '<p class="fine">Elige 4 cifras que el niño no sepa. Este PIN protege los ajustes y el progreso.</p>' : `<button class="link" data-a="forgotPin">¿Has olvidado el PIN?</button>`}
     </main>`;
   }
   const profCard = p => {
@@ -1975,8 +2009,13 @@ const ACT = {
     V.pin = V.pin || ''; V.bad = false;
     if (v === 'del') V.pin = V.pin.slice(0, -1); else if (V.pin.length < 4) V.pin += v;
     if (V.pin.length === 4) {
-      const st = V.stage || (S.pin ? 'enter' : 'create');
-      if (st === 'create') { S.pin = V.pin; save(); V.stage = 'panel'; V.pin = ''; toast('PIN guardado. ¡No lo olvides!'); }
+      const st = V.stage || (S.pin ? 'enter' : 'gate');
+      if (st === 'create') {
+        S.pin = V.pin; save(); V.pin = '';
+        toast(V.reset ? 'PIN nuevo guardado.' : 'PIN guardado. ¡No lo olvides!');
+        if (!S.profiles.length) { go('setup'); return; }
+        V.stage = 'panel'; V.reset = false;
+      }
       else if (V.pin === S.pin) { V.stage = 'panel'; V.pin = ''; }
       else { V.pin = ''; V.bad = true; }
     }
@@ -1989,6 +2028,21 @@ const ACT = {
   doReset(v) { const p = S.profiles.find(x => x.id === v); const fresh = newProfile(p.name, p.birth, p.adj, p.avatar); if (!p.birth) fresh.grade = p.grade; Object.assign(p, fresh, { id: p.id }); V.confirm = null; save(); toast('Progreso reiniciado.'); render(); },
   doDel(v) { S.profiles = S.profiles.filter(x => x.id !== v); if (S.active === v) S.active = null; V.confirm = null; save(); render(); },
   changePin() { V.stage = 'create'; V.pin = ''; render(); },
+  forgotPin() { V = { name: 'parent', stage: 'gate', reset: true }; render(); },
+  gateRetry() { if (gateWait()) { toast(`Espera ${gateWait()} segundos.`); return; } V.gate = newGate(); V.bad = false; render(); },
+  gkey(v) {
+    if (gateWait()) { render(); return; }
+    const g = V.gate; V.bad = false;
+    if (v === 'del') g.input = g.input.slice(0, -1);
+    else if (v !== 'ok') { if (g.input.length < 5) g.input += v; }
+    else if (+g.input === g.ans) { S.gateFails = 0; save(); V.stage = 'create'; V.pin = ''; V.gate = null; }
+    else {
+      S.gateFails = (S.gateFails || 0) + 1;
+      if (S.gateFails >= 3) { S.gateFails = 0; S.gateLock = Date.now() + 60000; }
+      save(); V.gate = newGate(); V.bad = true;
+    }
+    render();
+  },
   backup() {
     V.showBackup = true; render();
     const box = document.getElementById('backup-box'), txt = JSON.stringify(S);

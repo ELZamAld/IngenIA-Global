@@ -15,6 +15,7 @@ El Gato Silencio se ha llevado la música de la isla. Cada misterio es un cofre 
 - **Repaso del búho**: lo que fallan vuelve 1, 3 y 7 días después (repaso espaciado).
 - **Voz en inglés británico** (🔊) y preguntas de *listening*.
 - **Juego de baile** (copiar la secuencia), con un tope de notas por día.
+- **Puerta parental**: para crear o recuperar el PIN hay que resolver una operación escrita con palabras («ochenta y cuatro por nueve, más once»). Tres fallos bloquean un minuto, también si se recarga la app.
 - **Zona de padres con PIN**: progreso por materia, temas para reforzar, límite de minutos al día, copia de seguridad.
 - **Funciona sin internet** una vez instalada (PWA).
 
