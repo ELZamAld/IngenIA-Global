@@ -115,6 +115,9 @@ tr.hit td{color:var(--accent);font-weight:600}
   <main id="main"></main>
 </div>
 <script>
+window.addEventListener('error', (e) => { const m = document.getElementById('main'); if (m && !m.firstChild) m.innerHTML = '<p style="padding:16px;color:#ff9f43">Error al iniciar: ' + String(e.message).replace(/[<>&]/g, '') + '</p>'; });
+</script>
+<script>
 'use strict';
 /* ============ utilidades ============ */
 const $ = (s, r = document) => r.querySelector(s);
@@ -145,7 +148,18 @@ function beep(freq = 880, dur = 0.12, vol = 0.2) {
   try { const a = audio(), o = a.createOscillator(), g = a.createGain(); o.frequency.value = freq; g.gain.value = vol; o.connect(g).connect(a.destination); o.start(); g.gain.exponentialRampToValueAtTime(0.0001, a.currentTime + dur); o.stop(a.currentTime + dur + 0.02); } catch {}
 }
 /* Puente con la app Android (Capacitor). En la web, NATIVE es null. */
-const NATIVE = window.Capacitor?.isNativePlatform?.() ? window.Capacitor.registerPlugin('IngeniaNative') : null;
+const NATIVE = (() => {
+  try {
+    const cap = window.Capacitor;
+    if (!cap || typeof cap.isNativePlatform !== 'function' || !cap.isNativePlatform() || typeof cap.nativePromise !== 'function') return null;
+    const call = (m, o) => cap.nativePromise('IngeniaNative', m, o || {});
+    return {
+      hasSensor: (o) => call('hasSensor', o), startSensor: (o) => call('startSensor', o), stopSensor: (o) => call('stopSensor', o),
+      torch: (o) => call('torch', o), keepAwake: (o) => call('keepAwake', o), shareFile: (o) => call('shareFile', o),
+      addListener: async (ev, fn) => cap.addListener('IngeniaNative', ev, fn),
+    };
+  } catch { return null; }
+})();
 async function nativeSensor(type, onData) {
   if (!NATIVE) return false;
   try { if (!(await NATIVE.hasSensor({ type })).available) return false;
