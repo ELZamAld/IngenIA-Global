@@ -480,6 +480,12 @@ section.card h3 { justify-content: flex-start; }
 section.card h3 > .fine { margin-left: auto; }
 .story-cat, .se-emoji, .rh-emoji, .zi, .cw, .pav, .we { flex: none; }
 
+/* respuestas de la carrera: se pueden tocar */
+.rb-opt { background: var(--lc); color: #16323F; border: 3px solid transparent; border-radius: 10px; padding: 8px 4px; min-height: 44px; font-weight: 800; font-size: .88rem; text-align: center; line-height: 1.15; overflow-wrap: anywhere; box-shadow: 0 3px 0 rgba(0,0,0,.18); touch-action: manipulation; }
+.rb-opts.emo .rb-opt { font-size: 1.7rem; }
+.rb-opt.on { border-color: #16323F; transform: translateY(-2px) scale(1.04); box-shadow: 0 0 0 3px #fff, 0 4px 0 rgba(0,0,0,.25); }
+.rb-help { grid-column: 1 / -1; text-align: center; font-size: .78rem !important; font-weight: 700 !important; color: var(--muted); margin-top: -2px; }
+
 </style>
 <div id="app"></div>
 <div id="toast" role="status" aria-live="polite"></div>
@@ -2917,7 +2923,7 @@ function runDraw() {
 }
 
 /* ---------- Controles: botones, deslizar y teclado ---------- */
-function runMove(d) { if (RUN.phase !== 'play' || RUN.paused) return; RUN.lane = Math.max(-1, Math.min(1, RUN.lane + d)); sfx.play(t => tone(mtof(79 + d * 2), t, 0.05, 'sine', 0.04)); }
+function runMove(d) { if (RUN.phase !== 'play' || RUN.paused) return; RUN.lane = Math.max(-1, Math.min(1, RUN.lane + d)); runLaneHud(); sfx.play(t => tone(mtof(79 + d * 2), t, 0.05, 'sine', 0.04)); }
 function runJump() { if (RUN.phase !== 'play' || RUN.paused || RUN.jump > 0) return; RUN.jump = 0.75; sfx.play(t => { tone(mtof(72), t, 0.08, 'triangle', 0.08); tone(mtof(84), t + 0.06, 0.1, 'triangle', 0.07); }); }
 function bindRunControls(cv) {
   let sx = 0, sy = 0, st = 0;
@@ -2950,11 +2956,20 @@ function runHud() {
     const q = g.q, subj = SUBJECTS[q.s];
     el.innerHTML = `<div class="rb-q"><span class="chip">${subj.icon} ${subj.name}</span><button class="icon-btn small" data-a="runSpeak" aria-label="Escuchar">🔊</button>
       ${q.big ? `<div class="rb-big">${esc(q.big)}</div>` : ''}<p lang="${q.lang}">${fmtQ(q.q)}</p>
-      <div class="rb-opts ${q.emojiOpts ? 'emo' : ''}">${q.opts.map((o, i) => `<span style="--lc:var(${LANE_VARS[i]})" aria-label="Carril ${LANE_NAMES[i]}">${esc(o)}</span>`).join('')}</div></div>`;
-    fluentize(el); el.hidden = false; return;
+      <div class="rb-opts ${q.emojiOpts ? 'emo' : ''}">${q.opts.map((o, i) => `<button type="button" class="rb-opt ${Math.round(r.lane) === i - 1 ? 'on' : ''}" data-lane="${i - 1}" style="--lc:var(${LANE_VARS[i]})" aria-label="Elegir: ${esc(o)} (carril ${LANE_NAMES[i]})">${esc(o)}</button>`).join('')}</div>
+      <p class="rb-help">Toca tu respuesta o corre hacia su puerta</p></div>`;
+    fluentize(el); el.hidden = false;
+    // Tocar una respuesta lleva al personaje a su carril
+    el.querySelectorAll('[data-lane]').forEach(b => b.addEventListener('pointerdown', e => {
+      e.preventDefault(); if (RUN.paused) return;
+      const to = +b.dataset.lane; if (to !== RUN.lane) { RUN.lane = to; sfx.play(t => tone(mtof(79 + to * 2), t, 0.06, 'sine', 0.05)); }
+      runLaneHud();
+    }));
+    return;
   }
   el.hidden = true; el.innerHTML = '';
 }
+function runLaneHud() { document.querySelectorAll('.rb-opt').forEach(b => b.classList.toggle('on', +b.dataset.lane === RUN.lane)); }
 function recordAnswer(q, ok) {
   const p = P();
   const st = p.stats[q.s] || (p.stats[q.s] = { ok: 0, ko: 0, t: {} });
