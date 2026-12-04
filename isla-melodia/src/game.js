@@ -121,7 +121,9 @@ const setupBirth = () => (SETUP.y && SETUP.m && SETUP.d ? `${SETUP.y}-${String(S
    no carga, vuelve a mostrarse el emoji normal.
    ============================================================ */
 const FE_SKIP = new Set(['◀', '▶', '⏸', '⏹', '↔', '▲', '▼', '⤒', '©', '®', '™', '↩']);
-const EMOJI_RE = /(?:\p{Extended_Pictographic}|[\u{1F1E6}-\u{1F1FF}])(?:\uFE0F|\u200D\p{Extended_Pictographic}\uFE0F?|[\u{1F3FB}-\u{1F3FF}])*/gu;
+// Chrome anterior a la 75 no conoce \p{Extended_Pictographic}: en ese caso se usa un rango aproximado
+const PIC = (() => { try { new RegExp('\\p{Extended_Pictographic}', 'u'); return '\\p{Extended_Pictographic}'; } catch (e) { return '[\\u203C-\\u3299\\u{1F000}-\\u{1FAFF}]'; } })();
+const EMOJI_RE = new RegExp(`(?:${PIC}|[\\u{1F1E6}-\\u{1F1FF}])(?:\\uFE0F|\\u200D${PIC}\\uFE0F?|[\\u{1F3FB}-\\u{1F3FF}])*`, 'gu');
 function feName(e) {
   if (typeof FE_FILES === 'undefined' || FE_SKIP.has(e.replace(/\uFE0F/g, ''))) return null;
   const cp = [...e].map(c => c.codePointAt(0).toString(16));
@@ -262,7 +264,7 @@ function speak(text, lang) {
   try {
     if (!('speechSynthesis' in window) || !text) return;
     speechSynthesis.cancel();
-    const clean = String(text).replace(/___/g, ' … ').replace(/\p{Extended_Pictographic}|️|‍/gu, ' ').replace(/[«»]/g, '');
+    const clean = String(text).replace(/___/g, ' … ').replace(new RegExp(`${PIC}|\\uFE0F|\\u200D`, 'gu'), ' ').replace(/[«»]/g, '');
     const u = new SpeechSynthesisUtterance(clean);
     u.lang = lang === 'en' ? (CTRY().en === 'GB' ? 'en-GB' : 'en-US') : (CTRY().loc.length > 2 ? CTRY().loc : 'es-ES');
     u.rate = lang === 'en' ? 0.85 : 0.95;

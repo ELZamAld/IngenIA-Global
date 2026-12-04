@@ -471,3 +471,9 @@ section.card h3 > .fine { margin-left: auto; }
 .rb-opts.emo .rb-opt { font-size: 1.7rem; }
 .rb-opt.on { border-color: #16323F; transform: translateY(-2px) scale(1.04); box-shadow: 0 0 0 3px #fff, 0 4px 0 rgba(0,0,0,.25); }
 .rb-help { grid-column: 1 / -1; text-align: center; font-size: .78rem !important; font-weight: 700 !important; color: var(--muted); margin-top: -2px; }
+
+/* Móviles con Chrome antiguo (sin aspect-ratio): alturas fijas equivalentes */
+@supports not (aspect-ratio: 1) {
+  .tile { height: 15vw; max-height: 86px; }
+  .pad { height: 34vw; max-height: 190px; }
+}

@@ -1,0 +1,9 @@
+{
+  "name": "isla-melodia",
+  "private": true,
+  "description": "Herramientas de construcción de Isla Melodía",
+  "devDependencies": {
+    "esbuild": "0.24.0",
+    "acorn": "8.14.0"
+  }
+}

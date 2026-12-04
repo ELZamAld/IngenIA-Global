@@ -41,8 +41,11 @@ El Gato Silencio se ha llevado la música de la isla. Cada misterio es un cofre 
 - `build.py`: genera `dist/` (la web instalable) y `artifact.html` (vista previa).
 
 ```bash
+npm install        # una vez: instala esbuild (adapta el juego a Chrome 70+)
 python3 build.py
 ```
+
+La construcción traduce el código a una versión que entienden los móviles con Chrome 70 o posterior (por ejemplo, Android 9 sin actualizar) y añade colores alternativos para los navegadores que no conocen `color-mix()`.
 
 ## Publicarla
 
