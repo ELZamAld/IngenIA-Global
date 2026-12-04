@@ -949,7 +949,7 @@ function render() {
   }
   app.innerHTML = h;
   fluentize(app);
-  app.dataset.view = V.name;
+  app.dataset.view = V.name === 'run' && RUN.phase === 'play' ? 'runplay' : V.name;
   if (V.fresh) { V.fresh = false; app.classList.remove('view-in'); void app.offsetWidth; app.classList.add('view-in'); }
   if (V.name === 'run' && RUN.phase === 'play') runCanvasInit();
   if (V.name === 'case' && C && C.phase === 'q' && C.cur.auto && !C.cur.spoken) {
@@ -972,6 +972,7 @@ const ACT = {
   go(v, b) {
     if (v === 'zone' && b.dataset.z) { go('zone', { zone: b.dataset.z }); return; }
     if (v === 'home') { enter(); return; }
+    if (v === 'run' && RUN.phase === 'end') RUN = { phase: 'menu' };
     if (v === 'profiles') { S.active = null; save(); }
     go(v);
   },

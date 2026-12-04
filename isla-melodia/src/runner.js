@@ -429,13 +429,13 @@ function vRun(p) {
         <p class="gain">+${r.earned} notas ♪</p>
         ${r.rankUp != null ? `<div class="gift rankup"><span aria-hidden="true">🏅</span><div><b>¡Nuevo rango: ${RANKS[r.rankUp].n}!</b></div></div>` : ''}
       </section>
+      <div class="row"><button class="btn big primary" data-a="runAgain">🏃 Otra carrera</button>${ch ? `<button class="btn big" data-a="runRetry">Repetir el reto</button>` : ''}</div>
       <section class="card challenge">
         <h3>Reta a un amigo 🤝</h3>
         <p class="fine">Dale este código. Correrá la misma pista e intentará superar tus ${Math.round(r.score)} puntos.</p>
         <div class="code-box" id="ch-code">${esc(r.code)}</div>
         <button class="btn" data-a="shareCode">📤 Compartir código</button>
       </section>
-      <div class="row"><button class="btn big primary" data-a="runAgain">🏃 Otra carrera</button>${ch ? `<button class="btn big" data-a="runRetry">Repetir el reto</button>` : ''}</div>
     </main>`;
   }
   return `<main class="screen">

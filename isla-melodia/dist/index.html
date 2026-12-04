@@ -2187,12 +2187,8 @@ details > .row {
   transform: translateY(3px);
   box-shadow: 0 2px 0 var(--line);
 }
-#app[data-view=run] {
+#app[data-view=runplay] {
   padding-bottom: calc(24px + env(safe-area-inset-bottom, 0px));
-}
-#app[data-view=run]:has(.run-menu),
-#app[data-view=run]:has(.run-end) {
-  padding-bottom: calc(96px + env(safe-area-inset-bottom, 0px));
 }
 .run-menu {
   display: flex;
@@ -5082,7 +5078,7 @@ function render() {
   }
   app.innerHTML = h;
   fluentize(app);
-  app.dataset.view = V.name;
+  app.dataset.view = V.name === "run" && RUN.phase === "play" ? "runplay" : V.name;
   if (V.fresh) {
     V.fresh = false;
     app.classList.remove("view-in");
@@ -5118,6 +5114,7 @@ const ACT = {
       enter();
       return;
     }
+    if (v === "run" && RUN.phase === "end") RUN = { phase: "menu" };
     if (v === "profiles") {
       S.active = null;
       save();
@@ -6414,13 +6411,13 @@ function vRun(p) {
         <p class="gain">+${r.earned} notas ♪</p>
         ${r.rankUp != null ? `<div class="gift rankup"><span aria-hidden="true">🏅</span><div><b>¡Nuevo rango: ${RANKS[r.rankUp].n}!</b></div></div>` : ""}
       </section>
+      <div class="row"><button class="btn big primary" data-a="runAgain">🏃 Otra carrera</button>${ch ? `<button class="btn big" data-a="runRetry">Repetir el reto</button>` : ""}</div>
       <section class="card challenge">
         <h3>Reta a un amigo 🤝</h3>
         <p class="fine">Dale este código. Correrá la misma pista e intentará superar tus ${Math.round(r.score)} puntos.</p>
         <div class="code-box" id="ch-code">${esc(r.code)}</div>
         <button class="btn" data-a="shareCode">📤 Compartir código</button>
       </section>
-      <div class="row"><button class="btn big primary" data-a="runAgain">🏃 Otra carrera</button>${ch ? `<button class="btn big" data-a="runRetry">Repetir el reto</button>` : ""}</div>
     </main>`;
   }
   return `<main class="screen">

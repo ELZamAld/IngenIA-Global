@@ -420,8 +420,7 @@ details > .avs, details > .row { display: flex; }
 .run-ctrl { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 10px; }
 .run-ctrl button { min-height: 64px; border-radius: 18px; border: 2px solid var(--line); background: var(--surface); font-size: 1.9rem; font-weight: 800; box-shadow: 0 5px 0 var(--line); touch-action: manipulation; user-select: none; -webkit-user-select: none; }
 .run-ctrl button:active { transform: translateY(3px); box-shadow: 0 2px 0 var(--line); }
-#app[data-view="run"] { padding-bottom: calc(24px + env(safe-area-inset-bottom, 0px)); }
-#app[data-view="run"]:has(.run-menu), #app[data-view="run"]:has(.run-end) { padding-bottom: calc(96px + env(safe-area-inset-bottom, 0px)); }
+#app[data-view="runplay"] { padding-bottom: calc(24px + env(safe-area-inset-bottom, 0px)); }
 .run-menu { display: flex; flex-direction: column; gap: 12px; align-items: center; text-align: center; }
 .run-menu h2 { font-size: 1.7rem; }
 .run-hero-art { display: flex; align-items: center; gap: 18px; padding-top: 18px; }
